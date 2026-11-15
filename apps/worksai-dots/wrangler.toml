@@ -1,0 +1,32 @@
+name = "worksai-dots"
+main = "dist/worksai-dots-worker.mjs"
+compatibility_date = "2026-03-01"
+compatibility_flags = ["nodejs_compat"]
+
+routes = [
+  { pattern = "it.worksai.org", custom_domain = true }
+]
+
+[ai]
+binding = "AI"
+
+[[r2_buckets]]
+binding = "WORKSAI_DATA_LAKE"
+bucket_name = "worksai-datalake"
+
+[vars]
+CANONICAL_HOST = "it.worksai.org"
+RELEASE_VERSION = "4.4.1"
+OPENROUTER_API_BASE_URL = "https://openrouter.ai/api/v1"
+OPENROUTER_DEFAULT_FREE_MODEL = "openrouter/free"
+
+# Required Cloudflare Secrets (bind via wrangler secret put or @Cfapi secret_text; never place values here):
+# - OPENROUTER_API_KEY (Required for OpenRouter Free route: /api/v1/chat/completions, /api/v1/responses, /api/v1/messages)
+# - EXAONE_API_KEY (Required for EXAONE primary route)
+# - BETTER_AUTH_SECRET
+# - JWT_SECRET
+
+# Separate Planned Change (Do not enable without separate owner approval):
+# [[services]]
+# binding = "INTERPRETER_SERVICE"
+# service = "worksai-live-interpreter"

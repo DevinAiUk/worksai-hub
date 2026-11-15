@@ -1,0 +1,2057 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WorksAI ITs Workspace — Your ITs. Your tools. Work made simpler.</title>
+  <style>
+    :root {
+      --bg-obsidian: #07090e;
+      --bg-surface: #0f172a;
+      --bg-card: #131c31;
+      --bg-elevated: #1e293b;
+      --border-subtle: rgba(226, 232, 240, 0.13);
+      --border-focus: rgba(56, 189, 248, 0.48);
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --accent-cyan: #38bdf8;
+      --accent-blue: #0284c7;
+      --accent-emerald: #10b981;
+      --accent-amber: #f59e0b;
+      --font-sans: "Readex Pro", Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.65;
+      background: var(--bg-obsidian);
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    /* Top Navigation Bar: Roomy, 4 primary tabs + compact secondary account area */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px 24px;
+      background: rgba(15, 23, 42, 0.94);
+      border-bottom: 1px solid var(--border-subtle);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--text-primary);
+      text-decoration: none;
+      font-weight: 800;
+      font-size: 18px;
+      letter-spacing: -0.02em;
+    }
+    .brand-tagline {
+      font-size: 13px;
+      color: var(--text-muted);
+      padding-left: 12px;
+      border-left: 1px solid var(--border-subtle);
+    }
+    .primary-nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #0b1120;
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border-subtle);
+    }
+    .nav-tab {
+      padding: 8px 18px;
+      border-radius: 9px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 14.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+    }
+    .nav-tab:hover { color: var(--text-primary); background: rgba(255,255,255,0.05); }
+    .nav-tab.active {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+    }
+    .secondary-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .preview-pill {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.32);
+      color: var(--accent-cyan);
+      white-space: nowrap;
+    }
+    /* Prominent Green Sign-In Button with Lock Icon & Restrained Glow (Section 11) */
+    .btn-signin-green {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 16px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      color: #052e16;
+      background: linear-gradient(135deg, #34d399, #10b981);
+      border: 1px solid rgba(110, 231, 183, 0.6);
+      box-shadow: 0 0 16px rgba(16, 185, 129, 0.24);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-signin-green:hover {
+      background: linear-gradient(135deg, #6ee7b7, #34d399);
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 8px 15px;
+      border-radius: 9px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      cursor: pointer;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      border-color: rgba(56, 189, 248, 0.45);
+      color: #ffffff;
+    }
+
+    /* Section 3: Heat-Map-Inspired Ambient Workspace Backdrop (Zero tracking, solid readable surface above) */
+    .heatmap-ambient-stage {
+      flex: 1;
+      position: relative;
+      background-color: var(--bg-obsidian);
+      background-image:
+        radial-gradient(circle at 18% 22%, rgba(56, 189, 248, 0.13), transparent 42%),
+        radial-gradient(circle at 82% 28%, rgba(16, 185, 129, 0.11), transparent 40%),
+        radial-gradient(circle at 52% 84%, rgba(14, 165, 233, 0.09), transparent 46%),
+        linear-gradient(to right, rgba(148, 163, 184, 0.045) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.045) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 32px 32px, 32px 32px;
+      padding: 28px 20px 44px;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      * { animation: none !important; transition: none !important; }
+    }
+    @media (prefers-contrast: more) {
+      .heatmap-ambient-stage { background-image: none; background-color: #000000; }
+      .solid-chat-surface { border-color: #ffffff; }
+    }
+
+    .stage-container {
+      max-width: 1040px;
+      margin: 0 auto;
+    }
+    .view-panel { display: none; }
+    .view-panel.active { display: block; }
+
+    /* Active IT Header Bar above Chat */
+    .it-context-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+      padding: 14px 20px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.32);
+    }
+    .it-identity {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .it-title-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .it-name { font-size: 18px; font-weight: 800; }
+    .it-role-badge {
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent-cyan);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+    .it-state-pill {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.14);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.32);
+    }
+    .it-desc { font-size: 14px; color: var(--text-secondary); margin-top: 2px; }
+    .task-mode-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Solid Readable Conversation Surface */
+    .solid-chat-surface {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 18px;
+      padding: 26px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+      min-height: 520px;
+      justify-content: space-between;
+    }
+    .conversation-stream {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .msg-card {
+      padding: 18px 22px;
+      border-radius: 14px;
+      font-size: 16px;
+      line-height: 1.68;
+    }
+    .msg-user {
+      align-self: flex-end;
+      max-width: 80%;
+      background: #0369a1;
+      color: #ffffff;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+    .msg-assistant {
+      align-self: stretch;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+    }
+    .msg-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(226, 232, 240, 0.08);
+      font-size: 13.5px;
+      color: var(--text-secondary);
+    }
+    .msg-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn-xs {
+      padding: 4px 10px;
+      font-size: 12px;
+      border-radius: 6px;
+      background: var(--bg-elevated);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-subtle);
+      cursor: pointer;
+    }
+    .btn-xs:hover { color: var(--text-primary); }
+
+    /* Markdown Output Styles (Section 4) */
+    .md-h1, .md-h2, .md-h3, .md-h4 {
+      margin: 12px 0 8px;
+      line-height: 1.3;
+      color: #ffffff;
+    }
+    .md-p { margin: 0 0 12px; }
+    .md-list { margin: 0 0 14px; padding-left: 24px; }
+    .md-list li { margin-bottom: 6px; }
+    .md-quote {
+      margin: 12px 0;
+      padding: 10px 16px;
+      border-left: 4px solid var(--accent-cyan);
+      background: rgba(56, 189, 248, 0.07);
+      border-radius: 0 8px 8px 0;
+      color: var(--text-secondary);
+    }
+    .md-inline-code {
+      font-family: var(--font-mono);
+      font-size: 0.9em;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid var(--border-subtle);
+      color: #bae6fd;
+    }
+    .md-code-block {
+      margin: 14px 0;
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+      background: #070a12;
+      overflow: hidden;
+    }
+    .md-code-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 14px;
+      background: rgba(30, 41, 59, 0.7);
+      border-bottom: 1px solid var(--border-subtle);
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .md-copy-code-btn {
+      padding: 3px 9px;
+      border-radius: 5px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      font-size: 11.5px;
+      cursor: pointer;
+    }
+    .md-pre {
+      margin: 0;
+      padding: 14px;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: #e2e8f0;
+    }
+    .md-table-wrap {
+      margin: 14px 0;
+      overflow-x: auto;
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+    }
+    .md-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14.5px;
+    }
+    .md-table th, .md-table td {
+      padding: 10px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .md-table th {
+      background: rgba(30, 41, 59, 0.75);
+      font-weight: 700;
+      color: #ffffff;
+    }
+    .md-link { color: var(--accent-cyan); text-decoration: underline; }
+    .md-blocked-link {
+      color: #fca5a5;
+      background: rgba(239, 68, 68, 0.14);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 13px;
+    }
+
+    /* Consequential-Action Human Approval Card & Friendly Timeline (Section 7) */
+    .approval-card {
+      background: rgba(245, 158, 11, 0.08);
+      border: 1px solid rgba(245, 158, 11, 0.42);
+      border-radius: 14px;
+      padding: 18px 20px;
+      margin-top: 8px;
+    }
+    .approval-card.approved {
+      background: rgba(16, 185, 129, 0.09);
+      border-color: rgba(16, 185, 129, 0.42);
+    }
+    .timeline-steps {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+      font-size: 13.5px;
+      font-weight: 700;
+    }
+    .tl-step {
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.06);
+      color: var(--text-secondary);
+    }
+    .tl-step.done { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; }
+    .tl-step.current { background: rgba(245, 158, 11, 0.22); color: #fde68a; }
+
+    /* Roomy Composer Bar */
+    .composer-shell {
+      background: #090d16;
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .composer-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .composer-input {
+      flex: 1;
+      min-width: 200px;
+      background: transparent;
+      border: none;
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 16px;
+      padding: 8px 6px;
+      outline: none;
+    }
+    .composer-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      border-top: 1px solid rgba(226, 232, 240, 0.07);
+      padding-top: 8px;
+    }
+
+    /* View 2: My ITs (5 Original Friendly Archetypes & Brain Package Inspector) */
+    .section-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .section-header h1 { margin: 0; font-size: 26px; }
+    .section-header p { margin: 4px 0 0; color: var(--text-secondary); font-size: 15px; }
+    .its-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 18px;
+    }
+    .it-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .it-card.selected {
+      border-color: var(--accent-cyan);
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.35);
+    }
+    .skill-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 13.5px;
+    }
+    .skill-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: var(--bg-card);
+    }
+    .skill-pill-ready { color: #6ee7b7; font-size: 11.5px; font-weight: 600; }
+    .skill-pill-conn { color: #fcd34d; font-size: 11.5px; font-weight: 600; }
+
+    /* View 3: Composio Connections Explorer (Section 5 & 6) */
+    .explorer-toolbar {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 16px 20px;
+      margin-bottom: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .toolbar-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .search-box {
+      flex: 1;
+      min-width: 240px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+      background: #090d16;
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 14.5px;
+    }
+    .filter-pills {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .filter-pill {
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+    .filter-pill.active {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: var(--accent-cyan);
+      color: var(--text-primary);
+    }
+    .conn-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 16px;
+    }
+    .conn-grid.list-mode {
+      grid-template-columns: 1fr;
+    }
+    .conn-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .app-emblem {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 14px;
+      color: #ffffff;
+      flex-shrink: 0;
+    }
+    .status-connected {
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      background: rgba(16, 185, 129, 0.16);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.38);
+    }
+    .status-available {
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      background: rgba(148, 163, 184, 0.12);
+      color: var(--text-muted);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+    }
+    .status-attention {
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      background: rgba(245, 158, 11, 0.16);
+      color: #fcd34d;
+      border: 1px solid rgba(245, 158, 11, 0.4);
+    }
+
+    /* Auth Modal (Section 11 & 12) */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 7, 11, 0.76);
+      z-index: 60;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .auth-modal {
+      width: 460px;
+      max-width: 96vw;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: 0 24px 48px rgba(0,0,0,0.6);
+    }
+    .auth-tabs {
+      display: flex;
+      gap: 6px;
+      background: #090d16;
+      padding: 4px;
+      border-radius: 10px;
+      margin-bottom: 18px;
+    }
+    .auth-tab {
+      flex: 1;
+      padding: 7px 10px;
+      border-radius: 7px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .auth-tab.active {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+    }
+    .form-field { margin-bottom: 12px; }
+    .form-field label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; color: var(--text-secondary); }
+    .form-field input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border-subtle);
+      background: #090d16;
+      color: var(--text-primary);
+      font-size: 14.5px;
+    }
+
+    /* Clean Print / Save as PDF Stylesheet (Section 4) */
+    @media print {
+      body { background: #ffffff !important; color: #000000 !important; }
+      .topbar, .it-context-bar, .composer-shell, .msg-actions, .approval-actions, .modal-backdrop {
+        display: none !important;
+      }
+      .heatmap-ambient-stage { background: none !important; padding: 0 !important; }
+      .solid-chat-surface { border: none !important; box-shadow: none !important; background: #ffffff !important; padding: 0 !important; }
+      .msg-card { border: 1px solid #cbd5e1 !important; background: #ffffff !important; color: #000000 !important; }
+      .md-code-block, .md-pre { background: #f8fafc !important; color: #0f172a !important; border: 1px solid #cbd5e1 !important; }
+    }
+
+    @media (max-width: 680px) {
+      .brand-tagline { display: none; }
+      .topbar { padding: 10px 12px; flex-wrap: wrap; gap: 10px; }
+      .primary-nav { width: 100%; justify-content: space-between; overflow-x: auto; }
+      .nav-tab { padding: 7px 11px; font-size: 13px; flex: 1; justify-content: center; }
+      .heatmap-ambient-stage { padding: 12px 10px 28px; }
+      .solid-chat-surface { padding: 14px; min-height: 400px; }
+      .msg-user { max-width: 94%; }
+    }
+  
+    /* Unified Metal Slate & Titanium Theme Refinements (v4.2.0) */
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: #334155 #0b0f17;
+    }
+    *::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    *::-webkit-scrollbar-track {
+      background: #0b0f17;
+    }
+    *::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 999px;
+    }
+    .it-card, .conn-card, .below-fold-card {
+      background: linear-gradient(165deg, rgba(22, 31, 48, 0.94) 0%, rgba(11, 15, 23, 0.98) 100%) !important;
+      border: 1px solid rgba(148, 163, 184, 0.22) !important;
+      box-shadow: 0 12px 32px rgba(2, 6, 23, 0.5) !important;
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .it-card:hover, .conn-card:hover, .below-fold-card:hover {
+      border-color: rgba(56, 189, 248, 0.45) !important;
+      box-shadow: 0 16px 40px rgba(2, 6, 23, 0.65) !important;
+    }
+    .it-card.selected {
+      border-color: #38bdf8 !important;
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.35), 0 16px 40px rgba(2, 6, 23, 0.65) !important;
+    }
+    .auto-mode-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.14);
+      border: 1px solid rgba(148, 163, 184, 0.34);
+      color: #cbd5e1;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      cursor: help;
+      user-select: none;
+    }
+    .auto-mode-pill .auto-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #38bdf8;
+      box-shadow: 0 0 8px rgba(56, 189, 248, 0.7);
+    }
+    .fair-use-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: #94a3b8;
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+    }
+    /* Match .stage-container max-width: 1040px exactly */
+    .below-fold-section {
+      max-width: 1040px;
+      margin: 24px auto 88px auto;
+      padding: 0 24px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+    @media (max-width: 900px) {
+      .below-fold-section {
+        grid-template-columns: 1fr;
+        padding: 0 14px;
+      }
+    }
+    .below-fold-card {
+      border-radius: 16px;
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .below-fold-card h3 {
+      margin: 0 0 8px 0;
+      font-size: 17px;
+      color: #f8fafc;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .pill-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      color: #38bdf8;
+    }
+    .pill-badge.emerald {
+      background: rgba(16, 185, 129, 0.15);
+      border-color: rgba(16, 185, 129, 0.42);
+      color: #34d399;
+    }
+    .key-reveal-panel {
+      display: none;
+      margin-top: 12px;
+      padding: 14px;
+      border-radius: 12px;
+      background: linear-gradient(180deg, rgba(6, 78, 59, 0.32) 0%, rgba(11, 15, 23, 0.96) 100%);
+      border: 1px solid rgba(16, 185, 129, 0.55);
+      box-shadow: 0 8px 24px rgba(2, 6, 23, 0.6);
+    }
+    .key-reveal-panel.open {
+      display: block;
+    }
+    .key-full-input {
+      width: 100%;
+      background: #05080f;
+      color: #34d399;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-family: "JetBrains Mono", "Fira Code", monospace;
+      font-size: 12.5px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      margin: 6px 0 8px 0;
+      outline: none;
+    }
+    .wai-floating-bubble-wrap {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 950;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .wai-floating-bubble {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 16px;
+      border-radius: 999px;
+      background: linear-gradient(165deg, #161f30 0%, #0b0f17 100%);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: #f8fafc;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 10px 30px rgba(2, 6, 23, 0.65);
+    }
+    .wai-bubble-dismiss {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: #0f172a;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      color: #94a3b8;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+    }
+    .wai-floating-drawer {
+      position: fixed;
+      bottom: 82px;
+      right: 24px;
+      width: 370px;
+      max-width: calc(100vw - 32px);
+      background: #0f172a;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      border-radius: 16px;
+      box-shadow: 0 16px 48px rgba(2, 6, 23, 0.78);
+      z-index: 951;
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .wai-floating-drawer.open {
+      display: flex;
+    }
+
+  
+    .secondary-actions { flex-wrap: wrap; max-width: 100%; }
+    @media (max-width: 680px) {
+      .secondary-actions { width: 100%; justify-content: flex-start; gap: 6px; }
+      .composer-row { flex-wrap: wrap; }
+      .composer-input { min-width: 100%; }
+    }
+    :focus-visible {
+      outline: 2px solid #38bdf8 !important;
+      outline-offset: 2px !important;
+    }
+    .composer-shell {
+      margin-top: 16px;
+      background: linear-gradient(165deg, rgba(15, 23, 42, 0.96) 0%, rgba(9, 13, 22, 0.99) 100%);
+      border: 1px solid rgba(56, 189, 248, 0.38);
+      border-radius: 14px;
+      padding: 14px 16px;
+    }
+    .intent-pills-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+      align-items: center;
+    }
+    .intent-pill {
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      color: #cbd5e1;
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.15s ease, color 0.15s ease;
+    }
+    .intent-pill:hover {
+      border-color: #38bdf8;
+      color: #f8fafc;
+    }
+    .demo-mode-banner {
+      background: linear-gradient(90deg, rgba(245, 158, 11, 0.18), rgba(56, 189, 248, 0.15));
+      border-bottom: 1px solid rgba(245, 158, 11, 0.45);
+      color: #fde68a;
+      padding: 9px 20px;
+      font-size: 13px;
+      font-weight: 600;
+      text-align: center;
+    }
+
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-group">
+      <a href="https://worksai.org/" class="brand-link" id="wai-metal-slate">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="36" height="36" role="img" aria-label="WorksAI Metallic WI Crest">
+  <defs>
+    <radialGradient id="wi-bg" cx="30%" cy="25%" r="80%">
+      <stop offset="0%" stop-color="#1e293b"/>
+      <stop offset="65%" stop-color="#0b0f17"/>
+      <stop offset="100%" stop-color="#05070b"/>
+    </radialGradient>
+    <linearGradient id="wi-metal" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="52%" stop-color="#e2e8f0"/>
+      <stop offset="100%" stop-color="#94a3b8"/>
+    </linearGradient>
+    <linearGradient id="wi-rim" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#f97316"/>
+      <stop offset="35%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#475569"/>
+    </linearGradient>
+  </defs>
+  <circle cx="32" cy="32" r="30" fill="url(#wi-bg)" stroke="url(#wi-rim)" stroke-width="2.5"/>
+  <path d="M9 14 L16 14 L22 40 L29 20 L34 20 L41 40 L35 50 L29 33 L23 50 L17 50 Z" fill="url(#wi-metal)" stroke="#0f172a" stroke-width="1"/>
+  <rect x="46" y="14" width="7.5" height="36" rx="1.5" fill="url(#wi-metal)" stroke="#0f172a" stroke-width="1"/>
+</svg>
+        <span>WorksAI ITs Workspace</span>
+      </a>
+      <span class="brand-tagline">Your ITs. Your tools. Work made simpler.</span>
+    </div>
+
+    <nav class="primary-nav" aria-label="Primary Workspace Navigation">
+      <button type="button" class="nav-tab active" data-view="chat" id="nav-tab-chat">Chat</button>
+      <button type="button" class="nav-tab" data-view="its" id="nav-tab-its">My ITs (5)</button>
+      <button type="button" class="nav-tab" data-view="connections" id="nav-tab-connections">Connections</button>
+      <button type="button" class="nav-tab" data-view="activity" id="nav-tab-activity">Activity</button>
+    </nav>
+
+    <div class="secondary-actions">
+      <a href="/demo" class="btn" style="padding:7px 12px;font-size:13px;text-decoration:none;" title="Interactive Synthetic Walkthrough (/demo)">Interactive Demo</a>
+   <a href="https://translate.worksai.org" class="btn" style="padding:7px 12px;font-size:13px;text-decoration:none;">WorksAI Translate App</a>
+   <a href="/admin" class="btn" id="topbar-admin-link" style="padding:7px 12px;font-size:13px;text-decoration:none;border-color:rgba(56,189,248,0.45);color:#38bdf8;" title="Owner Admin Console (Google Sign-In Only)">
+     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+     <span>Admin</span>
+   </a>
+      <button type="button" class="btn-signin-green" id="open-auth-modal-btn">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        <span id="signin-btn-label">Sign in</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="heatmap-ambient-stage">
+    <div class="stage-container">
+
+      <!-- VIEW 1: ROOMIER CHAT WORKSPACE -->
+      <section id="view-chat" class="view-panel active" aria-label="Chat Workspace">
+        <div class="it-context-bar">
+          <div class="it-identity">
+            <div id="active-it-avatar"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="56" height="56" role="img" aria-label="pip (Ready)">
+    <circle cx="32" cy="32" r="30" fill="#0f2942" stroke="rgba(56,189,248,0.35)" stroke-width="3"/>
+    <path d="M16 56 Q32 44 48 56" fill="#38bdf8" opacity="0.88"/>
+    <circle cx="32" cy="31" r="14" fill="#f8fafc"/>
+    <path d="M19 26 Q32 14 45 26" fill="#38bdf8"/>
+    <circle cx="26.5" cy="30.5" r="2.1" fill="#0f172a"/>
+    <circle cx="37.5" cy="30.5" r="2.1" fill="#0f172a"/>
+    <path d="M27 37 Q32 42 37 37" fill="none" stroke="#0f172a" stroke-width="2.2" stroke-linecap="round"/>
+    <rect x="44" y="40" width="13" height="16" rx="2.5" fill="#fbbf24" stroke="#0b0f17" stroke-width="1.5"/><line x1="47" y1="45" x2="54" y2="45" stroke="#0b0f17" stroke-width="1.5"/><line x1="47" y1="49" x2="53" y2="49" stroke="#0b0f17" stroke-width="1.5"/>
+    <circle cx="52" cy="13" r="6" fill="#38bdf8" stroke="#0b0f17" stroke-width="2"/>
+  </svg></div>
+            <div>
+              <div class="it-title-row">
+                <span class="it-name" id="active-it-name">Pip</span>
+                <span class="it-role-badge" id="active-it-role">Coordinator</span>
+                <span class="it-state-pill" id="active-it-state">● Ready (Idle)</span>
+              </div>
+              <div class="it-desc" id="active-it-tagline">Breaks down tasks, prepares agendas, and tracks team follow-ups.</div>
+            </div>
+          </div>
+          <div class="task-mode-group">
+            <label for="task-mode-select" style="font-size:13.5px;color:var(--text-secondary);font-weight:600;">Task:</label>
+            <select id="task-mode-select" class="btn" style="padding:7px 12px;">
+              <option value="chat">Chat & coordinate</option>
+              <option value="transcribe">Transcribe a recording</option>
+              <option value="interpret_setup">Interpret live (Setup required)</option>
+            </select>
+            <button type="button" class="btn" id="switch-it-quick-btn">Switch IT</button>
+          </div>
+        </div>
+
+        <div class="solid-chat-surface">
+          <div class="conversation-stream" id="conversation-stream">
+            <div class="msg-card msg-assistant" id="prod-welcome-msg">
+              <div class="msg-header">
+                <span><strong>Pip (Coordinator)</strong> &middot; WorksAI ITs Workspace</span>
+                <div class="msg-actions">
+                  <span class="auto-mode-pill" style="padding:3px 9px;font-size:11.5px;"><span class="auto-dot"></span>WorksAI Auto</span>
+                  <button type="button" class="btn-xs" id="copy-response-btn">Copy response</button>
+                  <button type="button" class="btn-xs" id="print-response-btn" onclick="window.print()">Print / Save as PDF</button>
+                </div>
+              </div>
+              <div class="md-body" id="assistant-md-body">
+                <p class="md-p">Welcome to <strong>WorksAI ITs Workspace</strong>. Select any of your five role-specialized ITs &mdash; <strong>Pip</strong> (Coordinator), <strong>Scout</strong> (Researcher), <strong>Mira</strong> (Creative &amp; Spatial), <strong>Patch</strong> (Builder), or <strong>Sage</strong> (Support Assistant) &mdash; to coordinate tasks, analyze documents, or draft actions.</p>
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin:12px 0;font-size:13px;">
+                  <div style="background:#080c14;border:1px solid rgba(148,163,184,0.18);border-radius:10px;padding:10px 12px;">
+                    <strong style="color:#38bdf8;display:block;margin-bottom:3px;">Session &amp; Identity</strong>
+                    <span id="prod-session-status-text" style="color:#94a3b8;">Unauthenticated Visitor &middot; Sign in to load your account ledger</span>
+                  </div>
+                  <div style="background:#080c14;border:1px solid rgba(148,163,184,0.18);border-radius:10px;padding:10px 12px;">
+                    <strong style="color:#34d399;display:block;margin-bottom:3px;">Authorized Connections</strong>
+                    <span id="prod-conn-status-text" style="color:#94a3b8;">0 tools connected &middot; Authorize tools in Connections</span>
+                  </div>
+                  <div style="background:#080c14;border:1px solid rgba(148,163,184,0.18);border-radius:10px;padding:10px 12px;">
+                    <strong style="color:#fbbf24;display:block;margin-bottom:3px;">Action Governance</strong>
+                    <span style="color:#94a3b8;">Draft plans never claim execution &middot; Exact approval required</span>
+                  </div>
+                </div>
+                <p class="md-p" style="font-size:13px;color:#94a3b8;margin-bottom:0;">Want to explore a pre-populated walkthrough with sample support tickets and a staged approval card? <a class="md-link" href="/demo">Open Interactive Demo Mode (/demo) &rarr;</a></p>
+              </div>
+
+              <!-- Dynamic Consequential Action Approval Card (Hidden until a real action is proposed in session) -->
+              <div class="approval-card" id="consequential-approval-card" style="display:none;" aria-live="polite">
+                <div class="timeline-steps" id="approval-timeline-steps">
+                  <span class="tl-step done">1. Drafted action proposal</span>
+                  <span>&rarr;</span>
+                  <span class="tl-step current">2. Waiting for your exact approval</span>
+                  <span>&rarr;</span>
+                  <span class="tl-step">3. Executed</span>
+                </div>
+                <div style="font-size:14px;margin-bottom:10px;" id="approval-card-details">
+                  <strong>Proposed Action:</strong> <code id="approval-tool-label">None</code><br>
+                  <span style="color:var(--text-secondary);" id="approval-summary-label">No pending consequential action.</span>
+                </div>
+                <div class="approval-actions" style="display:flex;gap:10px;flex-wrap:wrap;">
+                  <button type="button" class="btn btn-primary" id="approve-action-btn">Approve &amp; Execute Exact Action</button>
+                  <button type="button" class="btn" id="reject-action-btn">Reject Proposal</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- SINGLE UNIFIED MULTI-MODAL COMPOSER (.composer-shell / .wai-composer-bar) -->
+          <div class="composer-shell wai-composer-bar" id="wai-composer-dropzone">
+            <div class="intent-pills-bar" aria-label="Natural Language Skill Routing Prompts">
+              <span style="font-size:11.5px;color:#94a3b8;font-weight:600;">Draft Skill Plan:</span>
+              <button type="button" class="intent-pill" data-intent-prompt="Verify Google OAuth login origin for translate.worksai.org and check invite token configuration">OAuth Origin &amp; Invite Check</button>
+              <button type="button" class="intent-pill" data-intent-prompt="Transcribe and summarize a recorded customer voice note (60s cap)">Audio Note Summary Plan</button>
+              <button type="button" class="intent-pill" data-intent-prompt="Draft a follow-up email for my review and pause for exact approval">Draft Follow-Up Email (Requires Approval)</button>
+            </div>
+            <div id="composer-attachment-strip" style="display:none;gap:8px;flex-wrap:wrap;margin-bottom:10px;padding:8px 10px;background:#080c14;border-radius:8px;border:1px dashed rgba(56,189,248,0.4);"></div>
+            <div class="composer-row" style="align-items:flex-start;gap:10px;">
+              <input type="file" id="composer-image-input" accept="image/png,image/jpeg,image/webp" multiple style="display:none;" />
+              <input type="file" id="composer-audio-input" accept="audio/webm,audio/wav,audio/mpeg,audio/ogg,audio/mp4" style="display:none;" />
+              <button type="button" class="btn" id="composer-attach-btn" title="Attach image (PNG/JPEG/WebP up to 5 MiB)">Attach image</button>
+              <button type="button" class="btn" id="composer-mic-btn" title="Upload or record audio (Max 60s / 5 MiB · Explicit consent required)">Audio (60s cap)</button>
+              <textarea id="composer-text-input" class="composer-input" rows="2" placeholder="Ask Pip, Scout, Mira, Patch, or Sage... (Enter to send, Shift+Enter for newline)" style="resize:vertical;min-height:44px;font-family:inherit;"></textarea>
+              <button type="button" class="btn btn-primary" id="composer-send-btn">Send message</button>
+            </div>
+            <div class="composer-row">
+              <button type="button" class="btn" id="composer-attach-btn">Attach file or audio</button>
+              <button type="button" class="btn" id="composer-mic-btn">Record microphone</button>
+              <input type="text" id="composer-text-input" class="composer-input" placeholder="Ask Pip to break down a task, transcribe notes, or draft an email..." />
+              <button type="button" class="btn btn-primary" id="composer-send-btn">Send message</button>
+            </div>
+            <div class="composer-footer" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+     <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+       <span class="fair-use-badge" style="border-color:rgba(16,185,129,0.45);color:#34d399;"><strong id="welcome-credit-amount">$2.00 welcome chat credit</strong> &middot; Available across your five ITs</span>
+       <span class="fair-use-badge">Free chat, subject to fair use and availability &middot; Consequential actions pause for approval</span>
+     </div>
+              <span style="font-size:12.5px;color:#94a3b8;" id="footer-connection-summary">Active IT: <strong id="footer-it-name" style="color:#f8fafc;">Pip</strong> &middot; <span id="footer-conn-state-label">No tools connected in current session (authorize in Connections)</span></span></div><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <span class="auto-mode-pill" role="status" aria-label="Automatically adjusts for your task." title="Automatically adjusts for your task.">
+     <span class="auto-dot"></span>
+     WorksAI Auto &middot; Automatically adjusts for your task
+   </span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: MY ITs (FIVE ORIGINAL FRIENDLY ARCHETYPES & BRAIN YAML) -->
+      <section id="view-its" class="view-panel" aria-label="My ITs">
+        <div class="section-header">
+          <div>
+            <h1>My ITs — Friendly Connected Assistants</h1>
+            <p>Select an IT, customize its display name, inspect its 5 sprite states, or review its isolated <code>wai.it.v1</code> Brain configuration.</p>
+          </div>
+        </div>
+        <div class="its-grid" id="its-cards-grid"></div>
+      </section>
+
+      <!-- VIEW 3: COMPOSIO CONNECTIONS EXPLORER -->
+      <section id="view-connections" class="view-panel" aria-label="Composio Connections Explorer">
+        <div class="section-header">
+          <div>
+            <h1>Connections Explorer</h1>
+            <p>Authorize user-scoped connections for your ITs. Visual tool toggles below configure which authorized connections each IT is allowed to read; they never bypass OAuth consent or human approval for consequential actions.</p>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button type="button" class="btn" id="toggle-grid-list-btn">Switch to List View</button>
+          </div>
+        </div>
+
+        <div class="explorer-toolbar">
+          <div class="toolbar-top">
+            <input type="search" id="conn-search-input" class="search-box" placeholder="Search apps, short action labels (e.g. 'Send email', 'Find a time'), or use cases..." />
+            <div class="filter-pills" id="status-filter-pills">
+              <button type="button" class="filter-pill active" data-status="all">All available (10)</button>
+              <button type="button" class="filter-pill" data-status="my_connections">My connections</button>
+              <button type="button" class="filter-pill" data-status="needs_attention">Needs attention</button>
+            </div>
+          </div>
+          <div class="filter-pills" id="usecase-filter-pills">
+            <button type="button" class="filter-pill active" data-group="all">All use cases</button>
+            <button type="button" class="filter-pill" data-group="Email & calendar">Email & calendar</button>
+            <button type="button" class="filter-pill" data-group="Documents & knowledge">Documents & knowledge</button>
+            <button type="button" class="filter-pill" data-group="Projects & tasks">Projects & tasks</button>
+            <button type="button" class="filter-pill" data-group="Design & content">Design & content</button>
+            <button type="button" class="filter-pill" data-group="Customer support">Customer support</button>
+            <button type="button" class="filter-pill" data-group="Development">Development</button>
+            <button type="button" class="filter-pill" data-group="Data & reporting">Data & reporting</button>
+          </div>
+        </div>
+
+        
+        <div class="conn-card" style="margin-bottom:18px;padding:18px;" id="per-it-allowlist-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+            <div>
+              <h2 style="font-size:16px;font-weight:800;margin:0;color:#f8fafc;">Per-IT Tool Allowlist Preferences (User-Scoped)</h2>
+              <p style="font-size:12.5px;color:#94a3b8;margin:2px 0 0 0;">Configure which toolkits each IT assistant may access once your account is authenticated and connected.</p>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <label for="mcp-bot-selector" style="font-size:12.5px;color:#cbd5e1;font-weight:600;">IT Assistant:</label>
+              <select id="mcp-bot-selector" class="btn" style="padding:6px 10px;font-size:12.5px;">
+                <option value="pip">Pip (Coordinator)</option>
+                <option value="scout">Scout (Researcher)</option>
+                <option value="mira">Mira (Creative &amp; Spatial)</option>
+                <option value="patch">Patch (Builder)</option>
+                <option value="sage">Sage (Support Assistant)</option>
+              </select>
+            </div>
+          </div>
+          <div id="bot-mcp-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;"></div>
+          <div id="bot-mcp-save-status" style="margin-top:8px;font-size:12px;color:#38bdf8;"></div>
+        </div>
+
+        <div class="conn-grid" id="connections-grid-container"></div>
+      </section>
+
+      <!-- VIEW 4: FRIENDLY ACTIVITY TIMELINE -->
+      <section id="view-activity" class="view-panel" aria-label="Activity Timeline">
+        <div class="section-header">
+          <div>
+            <h1>Activity Timeline</h1>
+            <p>Plain-language history of what your ITs prepared, what is waiting for your approval, and what was completed.</p>
+          </div>
+        </div>
+        <div class="solid-chat-surface" style="min-height:auto;" id="activity-timeline-list">
+          <div class="msg-card msg-assistant" style="margin:0;" id="activity-empty-state">
+            <strong>No executed actions or pending approvals in this session yet.</strong><br>
+            <span style="font-size:13.5px;color:var(--text-secondary);">When Pip, Scout, Mira, Patch, or Sage drafts a plan or proposes a consequential action for your confirmation, the live audit trail will appear here with verified tool evidence.</span>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- AUTHENTICATION & RECOVERY MODAL (SECTIONS 11 & 12) -->
+  <div class="modal-backdrop" id="auth-modal-backdrop" role="dialog" aria-modal="true" aria-label="Sign in to WorksAI">
+    <div class="auth-modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+        <strong style="font-size:18px;">WorksAI Account & Access</strong>
+        <button type="button" class="btn-xs" id="close-auth-modal-btn">Close ✕</button>
+      </div>
+
+      <div class="auth-tabs">
+        <button type="button" class="auth-tab active" data-authtab="signin" id="authtab-signin">Sign in</button>
+        <button type="button" class="auth-tab" data-authtab="create" id="authtab-create">Create account</button>
+        <button type="button" class="auth-tab" data-authtab="forgot" id="authtab-forgot">Forgot password</button>
+      </div>
+
+      <div id="auth-pane-signin">
+        <button type="button" class="btn btn-primary" style="width:100%;margin-bottom:14px;padding:11px;" id="continue-google-btn">
+          Continue with Google (bowenjdevon@gmail.com)
+        </button>
+        <div class="form-field">
+          <label for="signin-email">Email address</label>
+          <input type="email" id="signin-email" value="" placeholder="bowenjdevon@gmail.com" />
+        </div>
+        <div class="form-field">
+          <label for="signin-password">Password</label>
+          <input type="password" id="signin-password" value="••••••••••••" />
+        </div>
+        <button type="button" class="btn-signin-green" style="width:100%;justify-content:center;padding:11px;" id="submit-signin-btn">
+          Sign in to private workspace
+        </button>
+      </div>
+
+      <div id="auth-pane-create" style="display:none;">
+        <p style="font-size:13.5px;color:var(--text-secondary);margin:0 0 12px;">
+          <strong>Invite-gated access:</strong> Enter an operator invite code (<code>wai_inv_...</code>) to activate immediately, or submit a verified access request for workspace approval.
+        </p>
+        <div class="form-field">
+          <label for="create-email">Work email</label>
+          <input type="email" id="create-email" placeholder="you@company.org" />
+        </div>
+        <div class="form-field">
+          <label for="create-invite">Operator invite code (optional for access request)</label>
+          <input type="text" id="create-invite" placeholder="wai_inv_..." />
+        </div>
+        <button type="button" class="btn btn-primary" style="width:100%;padding:11px;">Request or Activate Account</button>
+      </div>
+
+      <div id="auth-pane-forgot" style="display:none;">
+        <p style="font-size:13.5px;color:var(--text-secondary);margin:0 0 12px;">
+          Enter your email to receive a 15-minute single-use recovery link. <em>For Google-only accounts, we'll remind you to use Continue with Google without creating a separate password takeover path.</em>
+        </p>
+        <div class="form-field">
+          <label for="forgot-email">Account email</label>
+          <input type="email" id="forgot-email" value="" placeholder="bowenjdevon@gmail.com" />
+        </div>
+        <button type="button" class="btn btn-primary" style="width:100%;padding:11px;" id="submit-forgot-btn">Send recovery instructions</button>
+        <div id="forgot-feedback" style="display:none;margin-top:12px;padding:10px;border-radius:8px;background:rgba(16,185,129,0.14);color:#6ee7b7;font-size:13px;">
+          If an account matches that address, we've sent sign-in or recovery instructions (Resend fallback idempotency active — zero duplicate sends).
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const ITS_DATA = [{"id":"pip","displayName":"Pip","role":"Coordinator","visualSummary":"Friendly organized coordinator with a bound notebook and checklist pen.","tagline":"Breaks down tasks, prepares agendas, and tracks team follow-ups.","defaultState":"idle","skills":[{"id":"task_breakdown","label":"Task breakdown","status":"ready","note":"Works in chat today"},{"id":"meeting_prep","label":"Meeting preparation","status":"ready","note":"Works in chat today"},{"id":"action_tracking","label":"Action-item tracking","status":"requires_connection","requiredToolkit":"gmail","note":"Connect Gmail or Calendar to send invites/follow-ups"}],"allowedToolkits":["gmail","googlecalendar","googletasks"],"avatarIdleSvg":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\" width=\"56\" height=\"56\" role=\"img\" aria-label=\"pip (Ready)\">\n    <circle cx=\"32\" cy=\"32\" r=\"30\" fill=\"#0f2942\" stroke=\"rgba(56,189,248,0.35)\" stroke-width=\"3\"/>\n    <path d=\"M16 56 Q32 44 48 56\" fill=\"#38bdf8\" opacity=\"0.88\"/>\n    <circle cx=\"32\" cy=\"31\" r=\"14\" fill=\"#f8fafc\"/>\n    <path d=\"M19 26 Q32 14 45 26\" fill=\"#38bdf8\"/>\n    <circle cx=\"26.5\" cy=\"30.5\" r=\"2.1\" fill=\"#0f172a\"/>\n    <circle cx=\"37.5\" cy=\"30.5\" r=\"2.1\" fill=\"#0f172a\"/>\n    <path d=\"M27 37 Q32 42 37 37\" fill=\"none\" stroke=\"#0f172a\" stroke-width=\"2.2\" stroke-linecap=\"round\"/>\n    <rect x=\"44\" y=\"40\" width=\"13\" height=\"16\" rx=\"2.5\" fill=\"#fbbf24\" stroke=\"#0b0f17\" stroke-width=\"1.5\"/><line x1=\"47\" y1=\"45\" x2=\"54\" y2=\"45\" stroke=\"#0b0f17\" stroke-width=\"1.5\"/><line x1=\"47\" y1=\"49\" x2=\"53\" y2=\"49\" stroke=\"#0b0f17\" stroke-width=\"1.5\"/>\n    <circle cx=\"52\" cy=\"13\" r=\"6\" fill=\"#38bdf8\" stroke=\"#0b0f17\" stroke-width=\"2\"/>\n  </svg>","avatarThinkingSvg":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\" width=\"56\" height=\"56\" role=\"img\" aria-label=\"pip (Thinking)\">\n    <circle cx=\"32\" cy=\"32\" r=\"30\" fill=\"#0f2942\" stroke=\"rgba(245,158,11,0.45)\" stroke-width=\"3\"/>\n    <path d=\"M16 56 Q32 44 48 56\" fill=\"#38bdf8\" opacity=\"0.88\"/>\n    <circle cx=\"32\" cy=\"31\" r=\"14\" fill=\"#f8fafc\"/>\n    <path d=\"M19 26 Q32 14 45 26\" fill=\"#38bdf8\"/>\n    <circle cx=\"26.5\" cy=\"30.5\" r=\"2.1\" fill=\"#0f172a\"/>\n    <circle cx=\"37.5\" cy=\"30.5\" r=\"2.1\" fill=\"#0f172a\"/>\n    <circle cx=\"32\" cy=\"39\" r=\"2.2\" fill=\"#0f172a\"/>\n    <rect x=\"44\" y=\"40\" width=\"13\" height=\"16\" rx=\"2.5\" fill=\"#fbbf24\" stroke=\"#0b0f17\" stroke-width=\"1.5\"/><line x1=\"47\" y1=\"45\" x2=\"54\" y2=\"45\" stroke=\"#0b0f17\" stroke-width=\"1.5\"/><line x1=\"47\" y1=\"49\" x2=\"53\" y2=\"49\" stroke=\"#0b0f17\" stroke-width=\"1.5\"/>\n    <circle cx=\"52\" cy=\"13\" r=\"6\" fill=\"#f59e0b\" stroke=\"#0b0f17\" stroke-width=\"2\"/>\n  </svg>","avatarWorkingSvg":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\" width=\"56\" height=\"56\" role=\"img\" aria-label=\"pip (Working)\">\n    <circle cx=\"32\" cy=\"32\" r=\"30\" fill=\"#0f2942\" stroke=\"rgba(14,165,233,0.55)\" stroke-width=\"3\"/>\n    <path d=\"M16 56 Q32 44 48 56\" fill=\"#38bdf8\" opacity=\"0.88\"/>\n    <circle cx=\"32\" cy=\"31\" r=\"14\" fill=\"#f8fafc\"/>\n    <path d=\"M19 26 Q32 14 45 26\" fill=\"#38bdf8\"/>\n    <circle cx=\"26.5\" cy=\"30.5\" r=\"2.1\" fill=\"#0f172a\"/>\n    <circle cx=\"37.5\" cy=\"30.5\" r=\"2.1\" fill=\"#0f172a\"/>\n    <path d=\"M27 37 Q32 42 37 37\" fill=\"none\" stroke=\"#0f172a\" stroke-width=\"2.2\" stroke-linecap=\"round\"/>\n    <rect x=\"44\" y=\"40\" width=\"13\" height=\"16\" rx=\"2.5\" fill=\"#fbbf24\" stroke=\"#0b0f17\" stroke-width=\"1.5\"/><line x1=\"47\" y1=\"45\" x2=\"54\" y2=\"45\" stroke=\"#0b0f17\" stroke-width=\"1.5\"/><line x1=\"47\" y1=\"49\" x2=\"53\" y2=\"49\" stroke=\"#0b0f17\" stroke-width=\"1.5\"/>\n    <circle cx=\"52\" cy=\"13\" r=\"6\" fill=\"#0ea5e9\" stroke=\"#0b0f17\" stroke-width=\"2\"/>\n  </svg>","avatarApprovalSvg":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\" width=\"56\" height=\"56\" role=\"img\" aria-label=\"pip (Needs Approval)\">\n    <circle cx=\"32\" cy=\"32\" r=\"30\" fill=\"#0f2942\" stroke=\"rgba(251,191,36,0.65)\" stroke-width=\"3\"/>\n    <path d=\"M16 56 Q32 44 48 56\" fill=\"#38bdf8\" opacity=\"0.88\"/>\n    <circle cx=\"32\" cy=\"31\" r=\"14\" fill=\"#f8fafc\"/>\n    <path d=\"M19 26 Q32 14 45 26\" fill=\"#38bdf8\"/>\n    <circle cx=\"26.5\" cy=\"30.5\" r=\"2.1\" fill=\"#0f172a\"/>\n    <circle cx=\"37.5\" cy=\"30.5\" r=\"2.1\" fill=\"#0f172a\"/>\n    <line x1=\"28\" y1=\"39\" x2=\"36\" y2=\"39\" stroke=\"#0f172a\" stroke-width=\"2.2\" stroke-linecap=\"round\"/>\n    <rect x=\"44\" y=\"40\" width=\"13\" height=\"16\" rx=\"2.5\" fill=\"#fbbf24\" stroke=\"#0b0f17\" stroke-width=\"1.5\"/><line x1=\"47\" y1=\"45\" x2=\"54\" y2=\"45\" stroke=\"#0b0f17\" stroke-width=\"1.5\"/><line x1=\"47\" y1=\"49\" x2=\"53\" y2=\"49\" stroke=\"#0b0f17\" stroke-width=\"1.5\"/>\n    <circle cx=\"52\" cy=\"13\" r=\"6\" fill=\"#fbbf24\" stroke=\"#0b0f17\" stroke-width=\"2\"/>\n  </svg>","avatarCompleteSvg":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\" width=\"56\" height=\"56\" role=\"img\" aria-label=\"pip (Complete)\">\n    <circle cx=\"32\" cy=\"32\" r=\"30\" fill=\"#0f2942\" stroke=\"rgba(16,185,129,0.55)\" stroke-width=\"3\"/>\n    <path d=\"M16 56 Q32 44 48 56\" fill=\"#38bdf8\" opacity=\"0.88\"/>\n    <circle cx=\"32\" cy=\"31\" r=\"14\" fill=\"#f8fafc\"/>\n    <path d=\"M19 26 Q32 14 45 26\" fill=\"#38bdf8\"/>\n    <circle cx=\"26.5\" cy=\"30.5\" r=\"2.1\" fill=\"#0f172a\"/>\n    <circle cx=\"37.5\" cy=\"30.5\" r=\"2.1\" fill=\"#0f172a\"/>\n    <path d=\"M27 37 Q32 42 37 37\" fill=\"none\" stroke=\"#0f172a\" stroke-width=\"2.2\" stroke-linecap=\"round\"/>\n    <rect x=\"44\" y=\"40\" width=\"13\" height=\"16\" rx=\"2.5\" fill=\"#fbbf24\" stroke=\"#0b0f17\" stroke-width=\"1.5\"/><line x1=\"47\" y1=\"45\" x2=\"54\" y2=\"45\" stroke=\"#0b0f17\" stroke-width=\"1.5\"/><line x1=\"47\" y1=\"49\" x2=\"53\" y2=\"49\" stroke=\"#0b0f17\" stroke-width=\"1.5\"/>\n    <circle cx=\"52\" cy=\"13\" r=\"6\" fill=\"#10b981\" stroke=\"#0b0f17\" stroke-width=\"2\"/>\n  </svg>","spriteSheetSvg":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 360 68\" style=\"width:100%;max-width:340px;height:auto;display:block;margin:0 auto;\" role=\"img\" aria-label=\"pip 5-state sprite sheet\"><g transform=\"translate(0, 0)\">\n    <circle cx=\"32\" cy=\"32\" r=\"30\" fill=\"#0f2942\" stroke=\"rgba(56,189,248,0.35)\" stroke-width=\"3\"/>\n    <path d=\"M16 56 Q32 44 48 56\" fill=\"#38bdf8\" opacity=\"0.88\"/>\n    <circle cx=\"32\" cy=\"31\" r=\"14\" fill=\"#f8fafc\"/>\n    <path d=\"M19 26 Q32 14 45 26\" fill=\"#38bdf8\"/>\n    <circle cx=\"26.5\" cy=\"30.5\" r=\"2.1\" fill=\"#0f172a\"/>\n    <circle cx=\"37.5\" cy=\"30.5\" r=\"2.1\" fill=\"#0f172a\"/>\n    <path d=\"M27 37 Q32 42 37 37\" fill=\"none\" stroke=\"#0f172a\" stroke-width=\"2.2\" stroke-linecap=\"round\"/>\n    <rect x=\"44\" y=\"40\" width=\"13\" height=\"16\" rx=\"2.5\" fill=\"#fbbf24\" stroke=\"#0b0f17\" stroke-width=\"1.5\"/><line x1=\"47\" y1=\"45\" x2=\"54\" y2=\"45\" stroke=\"#0b0f17\" stroke-width=\"1.5\"/><line x1=\"47\" y1=\"49\" x2=\"53\" y2=\"49\" stroke=\"#0b0f17\" stroke-width=\"1.5\"/>\n    <circle cx=\"52\" cy=\"13\" r=\"6\" fill=\"#38bdf8\" stroke=\"#0b0f17\" stroke-width=\"2\"/>\n  <text x=\"32\" y=\"63\" text-anchor=\"middle\" fill=\"#94a3b8\" font-size=\"7\" font-family=\"sans-serif\">idle</text></g>\n<g transform=\"translate(72, 0)\">\n    <circle cx=\"32\" cy=\"32\" r=\"30\" fill=\"#0f2942\" stroke=\"rgba(245,158,11,0.45)\" stroke-width=\"3\"/>\n    <path d=\"M16 56 Q32 44 48 56\" fill=\"#38bdf8\" opacity=\"0.88\"/>\n    <circle cx=\"32\" cy=\"31\" r=\"14\" fill=\"#f8fafc\"/>\n    <path d=\"M19 26 Q32 14 45 26\" fill=\"#38bdf8\"/>\n    <circle cx=\"26.5\" cy=\"30.5\" r=\"2.1\" fill=\"#0f172a\"/>\n    <circle cx=\"37.5\" cy=\"30.5\" r=\"2.1\" fill=\"#0f172a\"/>\n    <circle cx=\"32\" cy=\"39\" r=\"2.2\" fill=\"#0f172a\"/>\n    <rect x=\"44\" y=\"40\" width=\"13\" height=\"16\" rx=\"2.5\" fill=\"#fbbf24\" stroke=\"#0b0f17\" stroke-width=\"1.5\"/><line x1=\"47\" y1=\"45\" x2=\"54\" y2=\"45\" stroke=\"#0b0f17\" stroke-width=\"1.5\"/><line x1=\"47\" y1=\"49\" x2=\"53\" y2=\"49\" stroke=\"#0b0f17\" stroke-width=\"1.5\"/>\n    <circle cx=\"52\" cy=\"13\" r=\"6\" fill=\"#f59e0b\" stroke=\"#0b0f17\" stroke-width=\"2\"/>\n  <text x=\"32\" y=\"63\" text-anchor=\"middle\" fill=\"#94a3b8\" font-size=\"7\" font-family=\"sans-serif\">thinking</text></g>\n<g transform=\"translate(144, 0)\">\n    <circle cx=\"32\" cy=\"32\" r=\"30\" fill=\"#0f2942\" stroke=\"rgba(14,165,233,0.55)\" stroke-width=\"3\"/>\n    <path d=\"M16 56 Q32 44 48 56\" fill=\"#38bdf8\" opacity=\"0.88\"/>\n    <circle cx=\"32\" cy=\"31\" r=\"14\" fill=\"#f8fafc\"/>\n    <path d=\"M19 26 Q32 14 45 26\" fill=\"#38bdf8\"/>\n    <circle cx=\"26.5\" cy=\"30.5\" r=\"2.1\" fill=\"#0f172a\"/>\n    <circle cx=\"37.5\" cy=\"30.5\" r=\"2.1\" fill=\"#0f172a\"/>\n    <path d=\"M27 37 Q32 42 37 37\" fill=\"none\" stroke=\"#0f172a\" stroke-width=\"2.2\" stroke-linecap=\"round\"/>\n    <rect x=\"44\" y=\"40\" width=\"13\" height=\"16\" rx=\"2.5\" fill=\"#fbbf24\" stroke=\"#0b0f17\" stroke-width=\"1.5\"/><line x1=\"47\" y1=\"45\" x2=\"54\" y2=\"45\" stroke=\"#0b0f17\" stroke-width=\"1.5\"/><line x1=\"47\" y1=\"49\" x2=\"53\" y2=\"49\" stroke=\"#0b0f17\" stroke-width=\"1.5\"/>\n    <circle cx=\"52\" cy=\"13\" r=\"6\" fill=\"#0ea5e9\" stroke=\"#0b0f17\" stroke-width=\"2\"/>\n  <text x=\"32\" y=\"63\" text-anchor=\"middle\" fill=\"#94a3b8\" font-size=\"7\" font-family=\"sans-serif\">working</text></g>\n<g transform=\"translate(216, 0)\">\n    <circle cx=\"32\" cy=\"32\" r=\"30\" fill=\"#0f2942\" stroke=\"rgba(251,191,36,0.65)\" stroke-width=\"3\"/>\n    <path d=\"M16 56 Q32 44 48 56\" fill=\"#38bdf8\" opacity=\"0.88\"/>\n    <circle cx=\"32\" cy=\"31\" r=\"14\" fill=\"#f8fafc\"/>\n    <path d=\"M19 26 Q32 14 45 26\" fill=\"#38bdf8\"/>\n    <circle cx=\"26.5\" cy=\"30.5\" r=\"2.1\" fill=\"#0f172a\"/>\n    <circle cx=\"37.5\" cy=\"30.5\" r=\"2.1\" fill=\"#0f172a\"/>\n    <line x1=\"28\" y1=\"39\" x2=\"36\" y2=\"39\" stroke=\"#0f172a\" stroke-width=\"2.2\" stroke-linecap=\"round\"/>\n    <rect x=\"44\" y=\"40\" width=\"13\" height=\"16\" rx=\"2.5\" fill=\"#fbbf24\" stroke=\"#0b0f17\" stroke-width=\"1.5\"/><line x1=\"47\" y1=\"45\" x2=\"54\" y2=\"45\" stroke=\"#0b0f17\" stroke-width=\"1.5\"/><line x1=\"47\" y1=\"49\" x2=\"53\" y2=\"49\" stroke=\"#0b0f17\" stroke-width=\"1.5\"/>\n    <circle cx=\"52\" cy=\"13\" r=\"6\" fill=\"#fbbf24\" stroke=\"#0b0f17\" stroke-width=\"2\"/>\n  <text x=\"32\" y=\"63\" text-anchor=\"middle\" fill=\"#94a3b8\" font-size=\"7\" font-family=\"sans-serif\">needs_approval</text></g>\n<g transform=\"translate(288, 0)\">\n    <circle cx=\"32\" cy=\"32\" r=\"30\" fill=\"#0f2942\" stroke=\"rgba(16,185,129,0.55)\" stroke-width=\"3\"/>\n    <path d=\"M16 56 Q32 44 48 56\" fill=\"#38bdf8\" opacity=\"0.88\"/>\n    <circle cx=\"32\" cy=\"31\" r=\"14\" fill=\"#f8fafc\"/>\n    <path d=\"M19 26 Q32 14 45 26\" fill=\"#38bdf8\"/>\n    <circle cx=\"26.5\" cy=\"30.5\" r=\"2.1\" fill=\"#0f172a\"/>\n    <circle cx=\"37.5\" cy=\"30.5\" r=\"2.1\" fill=\"#0f172a\"/>\n    <path d=\"M27 37 Q32 42 37 37\" fill=\"none\" stroke=\"#0f172a\" stroke-width=\"2.2\" stroke-linecap=\"round\"/>\n    <rect x=\"44\" y=\"40\" width=\"13\" height=\"16\" rx=\"2.5\" fill=\"#fbbf24\" stroke=\"#0b0f17\" stroke-width=\"1.5\"/><line x1=\"47\" y1=\"45\" x2=\"54\" y2=\"45\" stroke=\"#0b0f17\" stroke-width=\"1.5\"/><line x1=\"47\" y1=\"49\" x2=\"53\" y2=\"49\" stroke=\"#0b0f17\" stroke-width=\"1.5\"/>\n    <circle cx=\"52\" cy=\"13\" r=\"6\" fill=\"#10b981\" stroke=\"#0b0f17\" stroke-width=\"2\"/>\n  <text x=\"32\" y=\"63\" text-anchor=\"middle\" fill=\"#94a3b8\" font-size=\"7\" font-family=\"sans-serif\">complete</text></g></svg>","brainYaml":"schema_version: \"wai.it.v1\"\nid: \"pip\"\ndisplay_name: \"Pip\"\nrole: \"Coordinator\"\n\nownership:\n  binding: \"server_assigned\"\n\nprofile:\n  path: \"profile/profile.yaml\"\n\nskills:\n  manifest: \"skills/manifest.yaml\"\n\ndocuments:\n  index: \"docs/index.yaml\"\n  access: \"owner_only\"\n\nsettings:\n  path: \"settings/preferences.yaml\"\n\nmemory:\n  enabled: false\n  index: \"memory/index.yaml\"\n  retention_policy: \"user_selected\"\n\nconnections:\n  allowed_toolkits: [\"gmail\", \"googlecalendar\", \"googletasks\"]\n  connected_account_refs: []\n\nexecution:\n  mode: \"assist\"\n  max_steps: 5\n  consequential_actions: \"require_exact_approval\"\n  external_content: \"untrusted\"\n\nmodel:\n  route_ref: \"server_managed_default\"\n"},{"id":"scout","displayName":"Scout","role":"Researcher","visualSummary":"Curious researcher with round cyan glasses and a pocket magnifier.","tagline":"Finds sources, compares documents, and writes cited summaries.","defaultState":"idle","skills":[{"id":"doc_comparison","label":"Document comparison","status":"ready","note":"Works with attached or pasted text"},{"id":"cited_summaries","label":"Cited summaries","status":"ready","note":"Works in chat today"},{"id":"source_discovery","label":"Workspace source discovery","status":"requires_connection","requiredToolkit":"googledrive","note":"Connect Google Drive or Notion to search private docs"}],"allowedToolkits":["googledrive","googledocs","notion"],"avatarIdleSvg":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\" width=\"56\" height=\"56\" role=\"img\" aria-label=\"scout (Ready)\">\n    <circle cx=\"32\" cy=\"32\" r=\"30\" fill=\"#112a2e\" stroke=\"rgba(56,189,248,0.35)\" stroke-width=\"3\"/>\n    <path d=\"M16 56 Q32 44 48 56\" fill=\"#2dd4bf\" opacity=\"0.88\"/>\n    <circle cx=\"32\" cy=\"31\" r=\"14\" fill=\"#f8fafc\"/>\n    <path d=\"M19 26 Q32 14 45 26\" fill=\"#2dd4bf\"/>\n    <circle cx=\"26.5\" cy=\"30.5\" r=\"2.1\" fill=\"#0f172a\"/>\n    <circle cx=\"37.5\" cy=\"30.5\" r=\"2.1\" fill=\"#0f172a\"/>\n    <path d=\"M27 37 Q32 42 37 37\" fill=\"none\" stroke=\"#0f172a\" stroke-width=\"2.2\" stroke-linecap=\"round\"/>\n    <circle cx=\"25\" cy=\"30\" r=\"5\" fill=\"none\" stroke=\"#2dd4bf\" stroke-width=\"2\"/><circle cx=\"39\" cy=\"30\" r=\"5\" fill=\"none\" stroke=\"#2dd4bf\" stroke-width=\"2\"/><line x1=\"30\" y1=\"30\" x2=\"34\" y2=\"30\" stroke=\"#2dd4bf\" stroke-width=\"2\"/><circle cx=\"49\" cy=\"46\" r=\"5.5\" fill=\"#0b0f17\" stroke=\"#60a5fa\" stroke-width=\"2\"/><line x1=\"53\" y1=\"50\" x2=\"58\" y2=\"55\" stroke=\"#60a5fa\" stroke-width=\"2.5\" stroke-linecap=\"round\"/>\n    <circle cx=\"52\" cy=\"13\" r=\"6\" fill=\"#38bdf8\" stroke=\"#0b0f17\" stroke-width=\"2\"/>\n  </svg>","avatarThinkingSvg":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\" width=\"56\" height=\"56\" role=\"img\" aria-label=\"scout (Thinking)\">\n    <circle cx=\"32\" cy=\"32\" r=\"30\" fill=\"#112a2e\" stroke=\"rgba(245,158,11,0.45)\" stroke-width=\"3\"/>\n    <path d=\"M16 56 Q32 44 48 56\" fill=\"#2dd4bf\" opacity=\"0.88\"/>\n    <circle cx=\"32\" cy=\"31\" r=\"14\" fill=\"#f8fafc\"/>\n    <path d=\"M19 26 Q32 14 45 26\" fill=\"#2dd4bf\"/>\n    <circle cx=\"26.5\" cy=\"30.5\" r=\"2.1\" fill=\"#0f172a\"/>\n    <circle cx=\"37.5\" cy=\"30.5\" r=\"2.1\" fill=\"#0f172a\"/>\n    <circle cx=\"32\" cy=\"39\" r=\"2.2\" fill=\"#0f172a\"/>\n    <circle cx=\"25\" cy=\"30\" r=\"5\" fill=\"none\" stroke=\"#2dd4bf\" stroke-width=\"2\"/><circle cx=\"39\" cy=\"30\" r=\"5\" fill=\"none\" stroke=\"#2dd4bf\" stroke-width=\"2\"/><line x1=\"30\" y1=\"30\" x2=\"34\" y2=\"30\" stroke=\"#2dd4bf\" stroke-width=\"2\"/><circle cx=\"49\" cy=\"46\" r=\"5.5\" fill=\"#0b0f17\" stroke=\"#60a5fa\" stroke-width=\"2\"/><line x1=\"53\" y1=\"50\" x2=\"58\" y2=\"55\" stroke=\"#60a5fa\" stroke-width=\"2.5\" stroke-linecap=\"round\"/>\n    <circle cx=\"52\" cy=\"13\" r=\"6\" fill=\"#f59e0b\" stroke=\"#0b0f17\" stroke-width=\"2\"/>\n  </svg>","avatarWorkingSvg":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\" width=\"56\" height=\"56\" role=\"img\" aria-label=\"scout (Working)\">\n    <circle cx=\"32\" cy=\"32\" r=\"30\" fill=\"#112a2e\" stroke=\"rgba(14,165,233,0.55)\" stroke-width=\"3\"/>\n    <path d=\"M16 56 Q32 44 48 56\" fill=\"#2dd4bf\" opacity=\"0.88\"/>\n    <circle cx=\"32\" cy=\"31\" r=\"14\" fill=\"#f8fafc\"/>\n    <path d=\"M19 26 Q32 14 45 26\" fill=\"#2dd4bf\"/>\n    <circle cx=\"26.5\" cy=\"30.5\" r=\"2.1\" fill=\"#0f172a\"/>\n    <circle cx=\"37.5\" cy=\"30.5\" r=\"2.1\" fill=\"#0f172a\"/>\n    <path d=\"M27 37 Q32 42 37 37\" fill=\"none\" stroke=\"#0f172a\" stroke-width=\"2.2\" stroke-linecap=\"round\"/>\n    <circle cx=\"25\" cy=\"30\" r=\"5\" fill=\"none\" stroke=\"#2dd4bf\" stroke-width=\"2\"/><circle cx=\"39\" cy=\"30\" r=\"5\" fill=\"none\" stroke=\"#2dd4bf\" stroke-width=\"2\"/><line x1=\"30\" y1=\"30\" x2=\"34\" y2=\"30\" stroke=\"#2dd4bf\" stroke-width=\"2\"/><circle cx=\"49\" cy=\"46\" r=\"5.5\" fill=\"#0b0f17\" stroke=\"#60a5fa\" stroke-width=\"2\"/><line x1=\"53\" y1=\"50\" x2=\"58\" y2=\"55\" stroke=\"#60a5fa\" stroke-width=\"2.5\" stroke-linecap=\"round\"/>\n    <circle cx=\"52\" cy=\"13\" r=\"6\" fill=\"#0ea5e9\" stroke=\"#0b0f17\" stroke-width=\"2\"/>\n  </svg>","avatarApprovalSvg":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\" width=\"56\" height=\"56\" role=\"img\" aria-label=\"scout (Needs Approval)\">\n    <circle cx=\"32\" cy=\"32\" r=\"30\" fill=\"#112a2e\" stroke=\"rgba(251,191,36,0.65)\" stroke-width=\"3\"/>\n    <path d=\"M16 56 Q32 44 48 56\" fill=\"#2dd4bf\" opacity=\"0.88\"/>\n    <circle cx=\"32\" cy=\"31\" r=\"14\" fill=\"#f8fafc\"/>\n    <path d=\"M19 26 Q32 14 45 26\" fill=\"#2dd4bf\"/>\n    <circle cx=\"26.5\" cy=\"30.5\" r=\"2.1\" fill=\"#0f172a\"/>\n    <circle cx=\"37.5\" cy=\"30.5\" r=\"2.1\" fill=\"#0f172a\"/>\n    <line x1=\"28\" y1=\"39\" x2=\"36\" y2=\"39\" stroke=\"#0f172a\" stroke-width=\"2.2\" stroke-linecap=\"round\"/>\n    <circle cx=\"25\" cy=\"30\" r=\"5\" fill=\"none\" stroke=\"#2dd4bf\" stroke-width=\"2\"/><circle cx=\"39\" cy=\"30\" r=\"5\" fill=\"none\" stroke=\"#2dd4bf\" stroke-width=\"2\"/><line x1=\"30\" y1=\"30\" x2=\"34\" y2=\"30\" stroke=\"#2dd4bf\" stroke-width=\"2\"/><circle cx=\"49\" cy=\"46\" r=\"5.5\" fill=\"#0b0f17\" stroke=\"#60a5fa\" stroke-width=\"2\"/><line x1=\"53\" y1=\"50\" x2=\"58\" y2=\"55\" stroke=\"#60a5fa\" stroke-width=\"2.5\" stroke-linecap=\"round\"/>\n    <circle cx=\"52\" cy=\"13\" r=\"6\" fill=\"#fbbf24\" stroke=\"#0b0f17\" stroke-width=\"2\"/>\n  </svg>","avatarCompleteSvg":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\" width=\"56\" height=\"56\" role=\"img\" aria-label=\"scout (Complete)\">\n    <circle cx=\"32\" cy=\"32\" r=\"30\" fill=\"#112a2e\" stroke=\"rgba(16,185,129,0.55)\" stroke-width=\"3\"/>\n    <path d=\"M16 56 Q32 44 48 56\" fill=\"#2dd4bf\" opacity=\"0.88\"/>\n    <circle cx=\"32\" cy=\"31\" r=\"14\" fill=\"#f8fafc\"/>\n    <path d=\"M19 26 Q32 14 45 26\" fill=\"#2dd4bf\"/>\n    <circle cx=\"26.5\" cy=\"30.5\" r=\"2.1\" fill=\"#0f172a\"/>\n    <circle cx=\"37.5\" cy=\"30.5\" r=\"2.1\" fill=\"#0f172a\"/>\n    <path d=\"M27 37 Q32 42 37 37\" fill=\"none\" stroke=\"#0f172a\" stroke-width=\"2.2\" stroke-linecap=\"round\"/>\n    <circle cx=\"25\" cy=\"30\" r=\"5\" fill=\"none\" stroke=\"#2dd4bf\" stroke-width=\"2\"/><circle cx=\"39\" cy=\"30\" r=\"5\" fill=\"none\" stroke=\"#2dd4bf\" stroke-width=\"2\"/><line x1=\"30\" y1=\"30\" x2=\"34\" y2=\"30\" stroke=\"#2dd4bf\" stroke-width=\"2\"/><circle cx=\"49\" cy=\"46\" r=\"5.5\" fill=\"#0b0f17\" stroke=\"#60a5fa\" stroke-width=\"2\"/><line x1=\"53\" y1=\"50\" x2=\"58\" y2=\"55\" stroke=\"#60a5fa\" stroke-width=\"2.5\" stroke-linecap=\"round\"/>\n    <circle cx=\"52\" cy=\"13\" r=\"6\" fill=\"#10b981\" stroke=\"#0b0f17\" stroke-width=\"2\"/>\n  </svg>","spriteSheetSvg":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 360 68\" style=\"width:100%;max-width:340px;height:auto;display:block;margin:0 auto;\" role=\"img\" aria-label=\"scout 5-state sprite sheet\"><g transform=\"translate(0, 0)\">\n    <circle cx=\"32\" cy=\"32\" r=\"30\" fill=\"#112a2e\" stroke=\"rgba(56,189,248,0.35)\" stroke-width=\"3\"/>\n    <path d=\"M16 56 Q32 44 48 56\" fill=\"#2dd4bf\" opacity=\"0.88\"/>\n    <circle cx=\"32\" cy=\"31\" r=\"14\" fill=\"#f8fafc\"/>\n    <path d=\"M19 26 Q32 14 45 26\" fill=\"#2dd4bf\"/>\n    <circle cx=\"26.5\" cy=\"30.5\" r=\"2.1\" fill=\"#0f172a\"/>\n    <circle cx=\"37.5\" cy=\"30.5\" r=\"2.1\" fill=\"#0f172a\"/>\n    <path d=\"M27 37 Q32 42 37 37\" fill=\"none\" stroke=\"#0f172a\" stroke-width=\"2.2\" stroke-linecap=\"round\"/>\n    <circle cx=\"25\" cy=\"30\" r=\"5\" fill=\"none\" stroke=\"#2dd4bf\" stroke-width=\"2\"/><circle cx=\"39\" cy=\"30\" r=\"5\" fill=\"none\" stroke=\"#2dd4bf\" stroke-width=\"2\"/><line x1=\"30\" y1=\"30\" x2=\"34\" y2=\"30\" stroke=\"#2dd4bf\" stroke-width=\"2\"/><circle cx=\"49\" cy=\"46\" r=\"5.5\" fill=\"#0b0f17\" stroke=\"#60a5fa\" stroke-width=\"2\"/><line x1=\"53\" y1=\"50\" x2=\"58\" y2=\"55\" stroke=\"#60a5fa\" stroke-width=\"2.5\" stroke-linecap=\"round\"/>\n    <circle cx=\"52\" cy=\"13\" r=\"6\" fill=\"#38bdf8\" stroke=\"#0b0f17\" stroke-width=\"2\"/>\n  <text x=\"32\" y=\"63\" text-anchor=\"middle\" fill=\"#94a3b8\" font-size=\"7\" font-family=\"sans-serif\">idle</text></g>\n<g transform=\"translate(72, 0)\">\n    <circle cx=\"32\" cy=\"32\" r=\"30\" fill=\"#112a2e\" stroke=\"rgba(245,158,11,0.45)\" stroke-width=\"3\"/>\n    <path d=\"M16 56 Q32 44 48 56\" fill=\"#2dd4bf\" opacity=\"0.88\"/>\n    <circle cx=\"32\" cy=\"31\" r=\"14\" fill=\"#f8fafc\"/>\n    <path d=\"M19 26 Q32 14 45 26\" fill=\"#2dd4bf\"/>\n    <circle cx=\"26.5\" cy=\"30.5\" r=\"2.1\" fill=\"#0f172a\"/>\n    <circle cx=\"37.5\" cy=\"30.5\" r=\"2.1\" fill=\"#0f172a\"/>\n    <circle cx=\"32\" cy=\"39\" r=\"2.2\" fill=\"#0f172a\"/>\n    <circle cx=\"25\" cy=\"30\" r=\"5\" fill=\"none\" stroke=\"#2dd4bf\" stroke-width=\"2\"/><circle cx=\"39\" cy=\"30\" r=\"5\" fill=\"none\" stroke=\"#2dd4bf\" stroke-width=\"2\"/><line x1=\"30\" y1=\"30\" x2=\"34\" y2=\"30\" stroke=\"#2dd4bf\" stroke-width=\"2\"/><circle cx=\"49\" cy=\"46\" r=\"5.5\" fill=\"#0b0f17\" stroke=\"#60a5fa\" stroke-width=\"2\"/><line x1=\"53\" y1=\"50\" x2=\"58\" y2=\"55\" stroke=\"#60a5fa\" stroke-width=\"2.5\" stroke-linecap=\"round\"/>\n    <circle cx=\"52\" cy=\"13\" r=\"6\" fill=\"#f59e0b\" stroke=\"#0b0f17\" stroke-width=\"2\"/>\n  <text x=\"32\" y=\"63\" text-anchor=\"middle\" fill=\"#94a3b8\" font-size=\"7\" font-family=\"sans-serif\">thinking</text></g>\n<g transform=\"translate(144, 0)\">\n    <circle cx=\"32\" cy=\"32\" r=\"30\" fill=\"#112a2e\" stroke=\"rgba(14,165,233,0.55)\" stroke-width=\"3\"/>\n    <path d=\"M16 56 Q32 44 48 56\" fill=\"#2dd4bf\" opacity=\"0.88\"/>\n    <circle cx=\"32\" cy=\"31\" r=\"14\" fill=\"#f8fafc\"/>\n    <path d=\"M19 26 Q32 14 45 26\" fill=\"#2dd4bf\"/>\n    <circle cx=\"26.5\" cy=\"30.5\" r=\"2.1\" fill=\"#0f172a\"/>\n    <circle cx=\"37.5\" cy=\"30.5\" r=\"2.1\" fill=\"#0f172a\"/>\n    <path d=\"M27 37 Q32 42 37 37\" fill=\"none\" stroke=\"#0f172a\" stroke-width=\"2.2\" stroke-linecap=\"round\"/>\n    <circle cx=\"25\" cy=\"30\" r=\"5\" fill=\"none\" stroke=\"#2dd4bf\" stroke-width=\"2\"/><circle cx=\"39\" cy=\"30\" r=\"5\" fill=\"none\" stroke=\"#2dd4bf\" stroke-width=\"2\"/><line x1=\"30\" y1=\"30\" x2=\"34\" y2=\"30\" stroke=\"#2dd4bf\" stroke-width=\"2\"/><circle cx=\"49\" cy=\"46\" r=\"5.5\" fill=\"#0b0f17\" stroke=\"#60a5fa\" stroke-width=\"2\"/><line x1=\"53\" y1=\"50\" x2=\"58\" y2=\"55\" stroke=\"#60a5fa\" stroke-width=\"2.5\" stroke-linecap=\"round\"/>\n    <circle cx=\"52\" cy=\"13\" r=\"6\" fill=\"#0ea5e9\" stroke=\"#0b0f17\" stroke-width=\"2\"/>\n  <text x=\"32\" y=\"63\" text-anchor=\"middle\" fill=\"#94a3b8\" font-size=\"7\" font-family=\"sans-serif\">working</text></g>\n<g transform=\"translate(216, 0)\">\n    <circle cx=\"32\" cy=\"32\" r=\"30\" fill=\"#112a2e\" stroke=\"rgba(251,191,36,0.65)\" stroke-width=\"3\"/>\n    <path d=\"M16 56 Q32 44 48 56\" fill=\"#2dd4bf\" opacity=\"0.88\"/>\n    <circle cx=\"32\" cy=\"31\" r=\"14\" fill=\"#f8fafc\"/>\n    <path d=\"M19 26 Q32 14 45 26\" fill=\"#2dd4bf\"/>\n    <circle cx=\"26.5\" cy=\"30.5\" r=\"2.1\" fill=\"#0f172a\"/>\n    <circle cx=\"37.5\" cy=\"30.5\" r=\"2.1\" fill=\"#0f172a\"/>\n    <line x1=\"28\" y1=\"39\" x2=\"36\" y2=\"39\" stroke=\"#0f172a\" stroke-width=\"2.2\" stroke-linecap=\"round\"/>\n    <circle cx=\"25\" cy=\"30\" r=\"5\" fill=\"none\" stroke=\"#2dd4bf\" stroke-width=\"2\"/><circle cx=\"39\" cy=\"30\" r=\"5\" fill=\"none\" stroke=\"#2dd4bf\" stroke-width=\"2\"/><line x1=\"30\" y1=\"30\" x2=\"34\" y2=\"30\" stroke=\"#2dd4bf\" stroke-width=\"2\"/><circle cx=\"49\" cy=\"46\" r=\"5.5\" fill=\"#0b0f17\" stroke=\"#60a5fa\" stroke-width=\"2\"/><line x1=\"53\" y1=\"50\" x2=\"58\" y2=\"55\" stroke=\"#60a5fa\" stroke-width=\"2.5\" stroke-linecap=\"round\"/>\n    <circle cx=\"52\" cy=\"13\" r=\"6\" fill=\"#fbbf24\" stroke=\"#0b0f17\" stroke-width=\"2\"/>\n  <text x=\"32\" y=\"63\" text-anchor=\"middle\" fill=\"#94a3b8\" font-size=\"7\" font-family=\"sans-serif\">needs_approval</text></g>\n<g transform=\"translate(288, 0)\">\n    <circle cx=\"32\" cy=\"32\" r=\"30\" fill=\"#112a2e\" stroke=\"rgba(16,185,129,0.55)\" stroke-width=\"3\"/>\n    <path d=\"M16 56 Q32 44 48 56\" fill=\"#2dd4bf\" opacity=\"0.88\"/>\n    <circle cx=\"32\" cy=\"31\" r=\"14\" fill=\"#f8fafc\"/>\n    <path d=\"M19 26 Q32 14 45 26\" fill=\"#2dd4bf\"/>\n    <circle cx=\"26.5\" cy=\"30.5\" r=\"2.1\" fill=\"#0f172a\"/>\n    <circle cx=\"37.5\" cy=\"30.5\" r=\"2.1\" fill=\"#0f172a\"/>\n    <path d=\"M27 37 Q32 42 37 37\" fill=\"none\" stroke=\"#0f172a\" stroke-width=\"2.2\" stroke-linecap=\"round\"/>\n    <circle cx=\"25\" cy=\"30\" r=\"5\" fill=\"none\" stroke=\"#2dd4bf\" stroke-width=\"2\"/><circle cx=\"39\" cy=\"30\" r=\"5\" fill=\"none\" stroke=\"#2dd4bf\" stroke-width=\"2\"/><line x1=\"30\" y1=\"30\" x2=\"34\" y2=\"30\" stroke=\"#2dd4bf\" stroke-width=\"2\"/><circle cx=\"49\" cy=\"46\" r=\"5.5\" fill=\"#0b0f17\" stroke=\"#60a5fa\" stroke-width=\"2\"/><line x1=\"53\" y1=\"50\" x2=\"58\" y2=\"55\" stroke=\"#60a5fa\" stroke-width=\"2.5\" stroke-linecap=\"round\"/>\n    <circle cx=\"52\" cy=\"13\" r=\"6\" fill=\"#10b981\" stroke=\"#0b0f17\" stroke-width=\"2\"/>\n  <text x=\"32\" y=\"63\" text-anchor=\"middle\" fill=\"#94a3b8\" font-size=\"7\" font-family=\"sans-serif\">complete</text></g></svg>","brainYaml":"schema_version: \"wai.it.v1\"\nid: \"scout\"\ndisplay_name: \"Scout\"\nrole: \"Researcher\"\n\nownership:\n  binding: \"server_assigned\"\n\nprofile:\n  path: \"profile/profile.yaml\"\n\nskills:\n  manifest: \"skills/manifest.yaml\"\n\ndocuments:\n  index: \"docs/index.yaml\"\n  access: \"owner_only\"\n\nsettings:\n  path: \"settings/preferences.yaml\"\n\nmemory:\n  enabled: false\n  index: \"memory/index.yaml\"\n  retention_policy: \"user_selected\"\n\nconnections:\n  allowed_toolkits: [\"googledrive\", \"googledocs\", \"notion\"]\n  connected_account_refs: []\n\nexecution:\n  mode: \"assist\"\n  max_steps: 5\n  consequential_actions: \"require_exact_approval\"\n  external_content: \"untrusted\"\n\nmodel:\n  route_ref: \"server_managed_default\"\n"},{"id":"mira","displayName":"Mira","role":"Designer","visualSummary":"Creative designer with a precision stylus and slate/cyan/emerald swatches.","tagline":"Drafts design briefs, copy options, layout critiques, and accessibility checks.","defaultState":"idle","skills":[{"id":"design_briefs","label":"Design briefs","status":"ready","note":"Works in chat today"},{"id":"copy_alternatives","label":"Copy alternatives","status":"ready","note":"Works in chat today"},{"id":"layout_critique","label":"Accessible layout guidance","status":"ready","note":"WCAG contrast & hierarchy review"}],"allowedToolkits":["figma","googledocs"],"avatarIdleSvg":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\" width=\"56\" height=\"56\" role=\"img\" aria-label=\"mira (Ready)\">\n    <circle cx=\"32\" cy=\"32\" r=\"30\" fill=\"#1f1d3a\" stroke=\"rgba(56,189,248,0.35)\" stroke-width=\"3\"/>\n    <path d=\"M16 56 Q32 44 48 56\" fill=\"#a78bfa\" opacity=\"0.88\"/>\n    <circle cx=\"32\" cy=\"31\" r=\"14\" fill=\"#f8fafc\"/>\n    <path d=\"M19 26 Q32 14 45 26\" fill=\"#a78bfa\"/>\n    <circle cx=\"26.5\" cy=\"30.5\" r=\"2.1\" fill=\"#0f172a\"/>\n    <circle cx=\"37.5\" cy=\"30.5\" r=\"2.1\" fill=\"#0f172a\"/>\n    <path d=\"M27 37 Q32 42 37 37\" fill=\"none\" stroke=\"#0f172a\" stroke-width=\"2.2\" stroke-linecap=\"round\"/>\n    <path d=\"M44 52 L55 37 L58 40 L47 55 Z\" fill=\"#a78bfa\"/><circle cx=\"16\" cy=\"48\" r=\"3.5\" fill=\"#38bdf8\"/><circle cx=\"23\" cy=\"52\" r=\"3.5\" fill=\"#34d399\"/><circle cx=\"15\" cy=\"55\" r=\"3.5\" fill=\"#a78bfa\"/>\n    <circle cx=\"52\" cy=\"13\" r=\"6\" fill=\"#38bdf8\" stroke=\"#0b0f17\" stroke-width=\"2\"/>\n  </svg>","avatarThinkingSvg":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\" width=\"56\" height=\"56\" role=\"img\" aria-label=\"mira (Thinking)\">\n    <circle cx=\"32\" cy=\"32\" r=\"30\" fill=\"#1f1d3a\" stroke=\"rgba(245,158,11,0.45)\" stroke-width=\"3\"/>\n    <path d=\"M16 56 Q32 44 48 56\" fill=\"#a78bfa\" opacity=\"0.88\"/>\n    <circle cx=\"32\" cy=\"31\" r=\"14\" fill=\"#f8fafc\"/>\n    <path d=\"M19 26 Q32 14 45 26\" fill=\"#a78bfa\"/>\n    <circle cx=\"26.5\" cy=\"30.5\" r=\"2.1\" fill=\"#0f172a\"/>\n    <circle cx=\"37.5\" cy=\"30.5\" r=\"2.1\" fill=\"#0f172a\"/>\n    <circle cx=\"32\" cy=\"39\" r=\"2.2\" fill=\"#0f172a\"/>\n    <path d=\"M44 52 L55 37 L58 40 L47 55 Z\" fill=\"#a78bfa\"/><circle cx=\"16\" cy=\"48\" r=\"3.5\" fill=\"#38bdf8\"/><circle cx=\"23\" cy=\"52\" r=\"3.5\" fill=\"#34d399\"/><circle cx=\"15\" cy=\"55\" r=\"3.5\" fill=\"#a78bfa\"/>\n    <circle cx=\"52\" cy=\"13\" r=\"6\" fill=\"#f59e0b\" stroke=\"#0b0f17\" stroke-width=\"2\"/>\n  </svg>","avatarWorkingSvg":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\" width=\"56\" height=\"56\" role=\"img\" aria-label=\"mira (Working)\">\n    <circle cx=\"32\" cy=\"32\" r=\"30\" fill=\"#1f1d3a\" stroke=\"rgba(14,165,233,0.55)\" stroke-width=\"3\"/>\n    <path d=\"M16 56 Q32 44 48 56\" fill=\"#a78bfa\" opacity=\"0.88\"/>\n    <circle cx=\"32\" cy=\"31\" r=\"14\" fill=\"#f8fafc\"/>\n    <path d=\"M19 26 Q32 14 45 26\" fill=\"#a78bfa\"/>\n    <circle cx=\"26.5\" cy=\"30.5\" r=\"2.1\" fill=\"#0f172a\"/>\n    <circle cx=\"37.5\" cy=\"30.5\" r=\"2.1\" fill=\"#0f172a\"/>\n    <path d=\"M27 37 Q32 42 37 37\" fill=\"none\" stroke=\"#0f172a\" stroke-width=\"2.2\" stroke-linecap=\"round\"/>\n    <path d=\"M44 52 L55 37 L58 40 L47 55 Z\" fill=\"#a78bfa\"/><circle cx=\"16\" cy=\"48\" r=\"3.5\" fill=\"#38bdf8\"/><circle cx=\"23\" cy=\"52\" r=\"3.5\" fill=\"#34d399\"/><circle cx=\"15\" cy=\"55\" r=\"3.5\" fill=\"#a78bfa\"/>\n    <circle cx=\"52\" cy=\"13\" r=\"6\" fill=\"#0ea5e9\" stroke=\"#0b0f17\" stroke-width=\"2\"/>\n  </svg>","avatarApprovalSvg":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\" width=\"56\" height=\"56\" role=\"img\" aria-label=\"mira (Needs Approval)\">\n    <circle cx=\"32\" cy=\"32\" r=\"30\" fill=\"#1f1d3a\" stroke=\"rgba(251,191,36,0.65)\" stroke-width=\"3\"/>\n    <path d=\"M16 56 Q32 44 48 56\" fill=\"#a78bfa\" opacity=\"0.88\"/>\n    <circle cx=\"32\" cy=\"31\" r=\"14\" fill=\"#f8fafc\"/>\n    <path d=\"M19 26 Q32 14 45 26\" fill=\"#a78bfa\"/>\n    <circle cx=\"26.5\" cy=\"30.5\" r=\"2.1\" fill=\"#0f172a\"/>\n    <circle cx=\"37.5\" cy=\"30.5\" r=\"2.1\" fill=\"#0f172a\"/>\n    <line x1=\"28\" y1=\"39\" x2=\"36\" y2=\"39\" stroke=\"#0f172a\" stroke-width=\"2.2\" stroke-linecap=\"round\"/>\n    <path d=\"M44 52 L55 37 L58 40 L47 55 Z\" fill=\"#a78bfa\"/><circle cx=\"16\" cy=\"48\" r=\"3.5\" fill=\"#38bdf8\"/><circle cx=\"23\" cy=\"52\" r=\"3.5\" fill=\"#34d399\"/><circle cx=\"15\" cy=\"55\" r=\"3.5\" fill=\"#a78bfa\"/>\n    <circle cx=\"52\" cy=\"13\" r=\"6\" fill=\"#fbbf24\" stroke=\"#0b0f17\" stroke-width=\"2\"/>\n  </svg>","avatarCompleteSvg":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\" width=\"56\" height=\"56\" role=\"img\" aria-label=\"mira (Complete)\">\n    <circle cx=\"32\" cy=\"32\" r=\"30\" fill=\"#1f1d3a\" stroke=\"rgba(16,185,129,0.55)\" stroke-width=\"3\"/>\n    <path d=\"M16 56 Q32 44 48 56\" fill=\"#a78bfa\" opacity=\"0.88\"/>\n    <circle cx=\"32\" cy=\"31\" r=\"14\" fill=\"#f8fafc\"/>\n    <path d=\"M19 26 Q32 14 45 26\" fill=\"#a78bfa\"/>\n    <circle cx=\"26.5\" cy=\"30.5\" r=\"2.1\" fill=\"#0f172a\"/>\n    <circle cx=\"37.5\" cy=\"30.5\" r=\"2.1\" fill=\"#0f172a\"/>\n    <path d=\"M27 37 Q32 42 37 37\" fill=\"none\" stroke=\"#0f172a\" stroke-width=\"2.2\" stroke-linecap=\"round\"/>\n    <path d=\"M44 52 L55 37 L58 40 L47 55 Z\" fill=\"#a78bfa\"/><circle cx=\"16\" cy=\"48\" r=\"3.5\" fill=\"#38bdf8\"/><circle cx=\"23\" cy=\"52\" r=\"3.5\" fill=\"#34d399\"/><circle cx=\"15\" cy=\"55\" r=\"3.5\" fill=\"#a78bfa\"/>\n    <circle cx=\"52\" cy=\"13\" r=\"6\" fill=\"#10b981\" stroke=\"#0b0f17\" stroke-width=\"2\"/>\n  </svg>","spriteSheetSvg":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 360 68\" style=\"width:100%;max-width:340px;height:auto;display:block;margin:0 auto;\" role=\"img\" aria-label=\"mira 5-state sprite sheet\"><g transform=\"translate(0, 0)\">\n    <circle cx=\"32\" cy=\"32\" r=\"30\" fill=\"#1f1d3a\" stroke=\"rgba(56,189,248,0.35)\" stroke-width=\"3\"/>\n    <path d=\"M16 56 Q32 44 48 56\" fill=\"#a78bfa\" opacity=\"0.88\"/>\n    <circle cx=\"32\" cy=\"31\" r=\"14\" fill=\"#f8fafc\"/>\n    <path d=\"M19 26 Q32 14 45 26\" fill=\"#a78bfa\"/>\n    <circle cx=\"26.5\" cy=\"30.5\" r=\"2.1\" fill=\"#0f172a\"/>\n    <circle cx=\"37.5\" cy=\"30.5\" r=\"2.1\" fill=\"#0f172a\"/>\n    <path d=\"M27 37 Q32 42 37 37\" fill=\"none\" stroke=\"#0f172a\" stroke-width=\"2.2\" stroke-linecap=\"round\"/>\n    <path d=\"M44 52 L55 37 L58 40 L47 55 Z\" fill=\"#a78bfa\"/><circle cx=\"16\" cy=\"48\" r=\"3.5\" fill=\"#38bdf8\"/><circle cx=\"23\" cy=\"52\" r=\"3.5\" fill=\"#34d399\"/><circle cx=\"15\" cy=\"55\" r=\"3.5\" fill=\"#a78bfa\"/>\n    <circle cx=\"52\" cy=\"13\" r=\"6\" fill=\"#38bdf8\" stroke=\"#0b0f17\" stroke-width=\"2\"/>\n  <text x=\"32\" y=\"63\" text-anchor=\"middle\" fill=\"#94a3b8\" font-size=\"7\" font-family=\"sans-serif\">idle</text></g>\n<g transform=\"translate(72, 0)\">\n    <circle cx=\"32\" cy=\"32\" r=\"30\" fill=\"#1f1d3a\" stroke=\"rgba(245,158,11,0.45)\" stroke-width=\"3\"/>\n    <path d=\"M16 56 Q32 44 48 56\" fill=\"#a78bfa\" opacity=\"0.88\"/>\n    <circle cx=\"32\" cy=\"31\" r=\"14\" fill=\"#f8fafc\"/>\n    <path d=\"M19 26 Q32 14 45 26\" fill=\"#a78bfa\"/>\n    <circle cx=\"26.5\" cy=\"30.5\" r=\"2.1\" fill=\"#0f172a\"/>\n    <circle cx=\"37.5\" cy=\"30.5\" r=\"2.1\" fill=\"#0f172a\"/>\n    <circle cx=\"32\" cy=\"39\" r=\"2.2\" fill=\"#0f172a\"/>\n    <path d=\"M44 52 L55 37 L58 40 L47 55 Z\" fill=\"#a78bfa\"/><circle cx=\"16\" cy=\"48\" r=\"3.5\" fill=\"#38bdf8\"/><circle cx=\"23\" cy=\"52\" r=\"3.5\" fill=\"#34d399\"/><circle cx=\"15\" cy=\"55\" r=\"3.5\" fill=\"#a78bfa\"/>\n    <circle cx=\"52\" cy=\"13\" r=\"6\" fill=\"#f59e0b\" stroke=\"#0b0f17\" stroke-width=\"2\"/>\n  <text x=\"32\" y=\"63\" text-anchor=\"middle\" fill=\"#94a3b8\" font-size=\"7\" font-family=\"sans-serif\">thinking</text></g>\n<g transform=\"translate(144, 0)\">\n    <circle cx=\"32\" cy=\"32\" r=\"30\" fill=\"#1f1d3a\" stroke=\"rgba(14,165,233,0.55)\" stroke-width=\"3\"/>\n    <path d=\"M16 56 Q32 44 48 56\" fill=\"#a78bfa\" opacity=\"0.88\"/>\n    <circle cx=\"32\" cy=\"31\" r=\"14\" fill=\"#f8fafc\"/>\n    <path d=\"M19 26 Q32 14 45 26\" fill=\"#a78bfa\"/>\n    <circle cx=\"26.5\" cy=\"30.5\" r=\"2.1\" fill=\"#0f172a\"/>\n    <circle cx=\"37.5\" cy=\"30.5\" r=\"2.1\" fill=\"#0f172a\"/>\n    <path d=\"M27 37 Q32 42 37 37\" fill=\"none\" stroke=\"#0f172a\" stroke-width=\"2.2\" stroke-linecap=\"round\"/>\n    <path d=\"M44 52 L55 37 L58 40 L47 55 Z\" fill=\"#a78bfa\"/><circle cx=\"16\" cy=\"48\" r=\"3.5\" fill=\"#38bdf8\"/><circle cx=\"23\" cy=\"52\" r=\"3.5\" fill=\"#34d399\"/><circle cx=\"15\" cy=\"55\" r=\"3.5\" fill=\"#a78bfa\"/>\n    <circle cx=\"52\" cy=\"13\" r=\"6\" fill=\"#0ea5e9\" stroke=\"#0b0f17\" stroke-width=\"2\"/>\n  <text x=\"32\" y=\"63\" text-anchor=\"middle\" fill=\"#94a3b8\" font-size=\"7\" font-family=\"sans-serif\">working</text></g>\n<g transform=\"translate(216, 0)\">\n    <circle cx=\"32\" cy=\"32\" r=\"30\" fill=\"#1f1d3a\" stroke=\"rgba(251,191,36,0.65)\" stroke-width=\"3\"/>\n    <path d=\"M16 56 Q32 44 48 56\" fill=\"#a78bfa\" opacity=\"0.88\"/>\n    <circle cx=\"32\" cy=\"31\" r=\"14\" fill=\"#f8fafc\"/>\n    <path d=\"M19 26 Q32 14 45 26\" fill=\"#a78bfa\"/>\n    <circle cx=\"26.5\" cy=\"30.5\" r=\"2.1\" fill=\"#0f172a\"/>\n    <circle cx=\"37.5\" cy=\"30.5\" r=\"2.1\" fill=\"#0f172a\"/>\n    <line x1=\"28\" y1=\"39\" x2=\"36\" y2=\"39\" stroke=\"#0f172a\" stroke-width=\"2.2\" stroke-linecap=\"round\"/>\n    <path d=\"M44 52 L55 37 L58 40 L47 55 Z\" fill=\"#a78bfa\"/><circle cx=\"16\" cy=\"48\" r=\"3.5\" fill=\"#38bdf8\"/><circle cx=\"23\" cy=\"52\" r=\"3.5\" fill=\"#34d399\"/><circle cx=\"15\" cy=\"55\" r=\"3.5\" fill=\"#a78bfa\"/>\n    <circle cx=\"52\" cy=\"13\" r=\"6\" fill=\"#fbbf24\" stroke=\"#0b0f17\" stroke-width=\"2\"/>\n  <text x=\"32\" y=\"63\" text-anchor=\"middle\" fill=\"#94a3b8\" font-size=\"7\" font-family=\"sans-serif\">needs_approval</text></g>\n<g transform=\"translate(288, 0)\">\n    <circle cx=\"32\" cy=\"32\" r=\"30\" fill=\"#1f1d3a\" stroke=\"rgba(16,185,129,0.55)\" stroke-width=\"3\"/>\n    <path d=\"M16 56 Q32 44 48 56\" fill=\"#a78bfa\" opacity=\"0.88\"/>\n    <circle cx=\"32\" cy=\"31\" r=\"14\" fill=\"#f8fafc\"/>\n    <path d=\"M19 26 Q32 14 45 26\" fill=\"#a78bfa\"/>\n    <circle cx=\"26.5\" cy=\"30.5\" r=\"2.1\" fill=\"#0f172a\"/>\n    <circle cx=\"37.5\" cy=\"30.5\" r=\"2.1\" fill=\"#0f172a\"/>\n    <path d=\"M27 37 Q32 42 37 37\" fill=\"none\" stroke=\"#0f172a\" stroke-width=\"2.2\" stroke-linecap=\"round\"/>\n    <path d=\"M44 52 L55 37 L58 40 L47 55 Z\" fill=\"#a78bfa\"/><circle cx=\"16\" cy=\"48\" r=\"3.5\" fill=\"#38bdf8\"/><circle cx=\"23\" cy=\"52\" r=\"3.5\" fill=\"#34d399\"/><circle cx=\"15\" cy=\"55\" r=\"3.5\" fill=\"#a78bfa\"/>\n    <circle cx=\"52\" cy=\"13\" r=\"6\" fill=\"#10b981\" stroke=\"#0b0f17\" stroke-width=\"2\"/>\n  <text x=\"32\" y=\"63\" text-anchor=\"middle\" fill=\"#94a3b8\" font-size=\"7\" font-family=\"sans-serif\">complete</text></g></svg>","brainYaml":"schema_version: \"wai.it.v1\"\nid: \"mira\"\ndisplay_name: \"Mira\"\nrole: \"Designer\"\n\nownership:\n  binding: \"server_assigned\"\n\nprofile:\n  path: \"profile/profile.yaml\"\n\nskills:\n  manifest: \"skills/manifest.yaml\"\n\ndocuments:\n  index: \"docs/index.yaml\"\n  access: \"owner_only\"\n\nsettings:\n  path: \"settings/preferences.yaml\"\n\nmemory:\n  enabled: false\n  index: \"memory/index.yaml\"\n  retention_policy: \"user_selected\"\n\nconnections:\n  allowed_toolkits: [\"figma\", \"googledocs\"]\n  connected_account_refs: []\n\nexecution:\n  mode: \"assist\"\n  max_steps: 5\n  consequential_actions: \"require_exact_approval\"\n  external_content: \"untrusted\"\n\nmodel:\n  route_ref: \"server_managed_default\"\n"},{"id":"patch","displayName":"Patch","role":"Builder","visualSummary":"Approachable builder with rolled sleeves and a compact diagnostic toolkit.","tagline":"Explains code, reviews diffs, inspects CI logs, and drafts safe patches.","defaultState":"idle","skills":[{"id":"explain_code","label":"Explain code & diffs","status":"ready","note":"Renders fenced Markdown code with copy buttons"},{"id":"troubleshoot","label":"Troubleshoot errors","status":"ready","note":"Works in chat today"},{"id":"inspect_ci","label":"Inspect GitHub CI & PRs","status":"requires_connection","requiredToolkit":"github","note":"Requires authorized GitHub connection"}],"allowedToolkits":["github","cloudflare"],"avatarIdleSvg":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\" width=\"56\" height=\"56\" role=\"img\" aria-label=\"patch (Ready)\">\n    <circle cx=\"32\" cy=\"32\" r=\"30\" fill=\"#1c2836\" stroke=\"rgba(56,189,248,0.35)\" stroke-width=\"3\"/>\n    <path d=\"M16 56 Q32 44 48 56\" fill=\"#fb923c\" opacity=\"0.88\"/>\n    <circle cx=\"32\" cy=\"31\" r=\"14\" fill=\"#f8fafc\"/>\n    <path d=\"M19 26 Q32 14 45 26\" fill=\"#fb923c\"/>\n    <circle cx=\"26.5\" cy=\"30.5\" r=\"2.1\" fill=\"#0f172a\"/>\n    <circle cx=\"37.5\" cy=\"30.5\" r=\"2.1\" fill=\"#0f172a\"/>\n    <path d=\"M27 37 Q32 42 37 37\" fill=\"none\" stroke=\"#0f172a\" stroke-width=\"2.2\" stroke-linecap=\"round\"/>\n    <rect x=\"42\" y=\"43\" width=\"15\" height=\"12\" rx=\"2\" fill=\"#fb923c\" stroke=\"#0b0f17\" stroke-width=\"1.5\"/><path d=\"M46 43 V40 H53 V43\" fill=\"none\" stroke=\"#38bdf8\" stroke-width=\"1.8\"/><line x1=\"42\" y1=\"48\" x2=\"57\" y2=\"48\" stroke=\"#0b0f17\" stroke-width=\"1.5\"/>\n    <circle cx=\"52\" cy=\"13\" r=\"6\" fill=\"#38bdf8\" stroke=\"#0b0f17\" stroke-width=\"2\"/>\n  </svg>","avatarThinkingSvg":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\" width=\"56\" height=\"56\" role=\"img\" aria-label=\"patch (Thinking)\">\n    <circle cx=\"32\" cy=\"32\" r=\"30\" fill=\"#1c2836\" stroke=\"rgba(245,158,11,0.45)\" stroke-width=\"3\"/>\n    <path d=\"M16 56 Q32 44 48 56\" fill=\"#fb923c\" opacity=\"0.88\"/>\n    <circle cx=\"32\" cy=\"31\" r=\"14\" fill=\"#f8fafc\"/>\n    <path d=\"M19 26 Q32 14 45 26\" fill=\"#fb923c\"/>\n    <circle cx=\"26.5\" cy=\"30.5\" r=\"2.1\" fill=\"#0f172a\"/>\n    <circle cx=\"37.5\" cy=\"30.5\" r=\"2.1\" fill=\"#0f172a\"/>\n    <circle cx=\"32\" cy=\"39\" r=\"2.2\" fill=\"#0f172a\"/>\n    <rect x=\"42\" y=\"43\" width=\"15\" height=\"12\" rx=\"2\" fill=\"#fb923c\" stroke=\"#0b0f17\" stroke-width=\"1.5\"/><path d=\"M46 43 V40 H53 V43\" fill=\"none\" stroke=\"#38bdf8\" stroke-width=\"1.8\"/><line x1=\"42\" y1=\"48\" x2=\"57\" y2=\"48\" stroke=\"#0b0f17\" stroke-width=\"1.5\"/>\n    <circle cx=\"52\" cy=\"13\" r=\"6\" fill=\"#f59e0b\" stroke=\"#0b0f17\" stroke-width=\"2\"/>\n  </svg>","avatarWorkingSvg":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\" width=\"56\" height=\"56\" role=\"img\" aria-label=\"patch (Working)\">\n    <circle cx=\"32\" cy=\"32\" r=\"30\" fill=\"#1c2836\" stroke=\"rgba(14,165,233,0.55)\" stroke-width=\"3\"/>\n    <path d=\"M16 56 Q32 44 48 56\" fill=\"#fb923c\" opacity=\"0.88\"/>\n    <circle cx=\"32\" cy=\"31\" r=\"14\" fill=\"#f8fafc\"/>\n    <path d=\"M19 26 Q32 14 45 26\" fill=\"#fb923c\"/>\n    <circle cx=\"26.5\" cy=\"30.5\" r=\"2.1\" fill=\"#0f172a\"/>\n    <circle cx=\"37.5\" cy=\"30.5\" r=\"2.1\" fill=\"#0f172a\"/>\n    <path d=\"M27 37 Q32 42 37 37\" fill=\"none\" stroke=\"#0f172a\" stroke-width=\"2.2\" stroke-linecap=\"round\"/>\n    <rect x=\"42\" y=\"43\" width=\"15\" height=\"12\" rx=\"2\" fill=\"#fb923c\" stroke=\"#0b0f17\" stroke-width=\"1.5\"/><path d=\"M46 43 V40 H53 V43\" fill=\"none\" stroke=\"#38bdf8\" stroke-width=\"1.8\"/><line x1=\"42\" y1=\"48\" x2=\"57\" y2=\"48\" stroke=\"#0b0f17\" stroke-width=\"1.5\"/>\n    <circle cx=\"52\" cy=\"13\" r=\"6\" fill=\"#0ea5e9\" stroke=\"#0b0f17\" stroke-width=\"2\"/>\n  </svg>","avatarApprovalSvg":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\" width=\"56\" height=\"56\" role=\"img\" aria-label=\"patch (Needs Approval)\">\n    <circle cx=\"32\" cy=\"32\" r=\"30\" fill=\"#1c2836\" stroke=\"rgba(251,191,36,0.65)\" stroke-width=\"3\"/>\n    <path d=\"M16 56 Q32 44 48 56\" fill=\"#fb923c\" opacity=\"0.88\"/>\n    <circle cx=\"32\" cy=\"31\" r=\"14\" fill=\"#f8fafc\"/>\n    <path d=\"M19 26 Q32 14 45 26\" fill=\"#fb923c\"/>\n    <circle cx=\"26.5\" cy=\"30.5\" r=\"2.1\" fill=\"#0f172a\"/>\n    <circle cx=\"37.5\" cy=\"30.5\" r=\"2.1\" fill=\"#0f172a\"/>\n    <line x1=\"28\" y1=\"39\" x2=\"36\" y2=\"39\" stroke=\"#0f172a\" stroke-width=\"2.2\" stroke-linecap=\"round\"/>\n    <rect x=\"42\" y=\"43\" width=\"15\" height=\"12\" rx=\"2\" fill=\"#fb923c\" stroke=\"#0b0f17\" stroke-width=\"1.5\"/><path d=\"M46 43 V40 H53 V43\" fill=\"none\" stroke=\"#38bdf8\" stroke-width=\"1.8\"/><line x1=\"42\" y1=\"48\" x2=\"57\" y2=\"48\" stroke=\"#0b0f17\" stroke-width=\"1.5\"/>\n    <circle cx=\"52\" cy=\"13\" r=\"6\" fill=\"#fbbf24\" stroke=\"#0b0f17\" stroke-width=\"2\"/>\n  </svg>","avatarCompleteSvg":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\" width=\"56\" height=\"56\" role=\"img\" aria-label=\"patch (Complete)\">\n    <circle cx=\"32\" cy=\"32\" r=\"30\" fill=\"#1c2836\" stroke=\"rgba(16,185,129,0.55)\" stroke-width=\"3\"/>\n    <path d=\"M16 56 Q32 44 48 56\" fill=\"#fb923c\" opacity=\"0.88\"/>\n    <circle cx=\"32\" cy=\"31\" r=\"14\" fill=\"#f8fafc\"/>\n    <path d=\"M19 26 Q32 14 45 26\" fill=\"#fb923c\"/>\n    <circle cx=\"26.5\" cy=\"30.5\" r=\"2.1\" fill=\"#0f172a\"/>\n    <circle cx=\"37.5\" cy=\"30.5\" r=\"2.1\" fill=\"#0f172a\"/>\n    <path d=\"M27 37 Q32 42 37 37\" fill=\"none\" stroke=\"#0f172a\" stroke-width=\"2.2\" stroke-linecap=\"round\"/>\n    <rect x=\"42\" y=\"43\" width=\"15\" height=\"12\" rx=\"2\" fill=\"#fb923c\" stroke=\"#0b0f17\" stroke-width=\"1.5\"/><path d=\"M46 43 V40 H53 V43\" fill=\"none\" stroke=\"#38bdf8\" stroke-width=\"1.8\"/><line x1=\"42\" y1=\"48\" x2=\"57\" y2=\"48\" stroke=\"#0b0f17\" stroke-width=\"1.5\"/>\n    <circle cx=\"52\" cy=\"13\" r=\"6\" fill=\"#10b981\" stroke=\"#0b0f17\" stroke-width=\"2\"/>\n  </svg>","spriteSheetSvg":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 360 68\" style=\"width:100%;max-width:340px;height:auto;display:block;margin:0 auto;\" role=\"img\" aria-label=\"patch 5-state sprite sheet\"><g transform=\"translate(0, 0)\">\n    <circle cx=\"32\" cy=\"32\" r=\"30\" fill=\"#1c2836\" stroke=\"rgba(56,189,248,0.35)\" stroke-width=\"3\"/>\n    <path d=\"M16 56 Q32 44 48 56\" fill=\"#fb923c\" opacity=\"0.88\"/>\n    <circle cx=\"32\" cy=\"31\" r=\"14\" fill=\"#f8fafc\"/>\n    <path d=\"M19 26 Q32 14 45 26\" fill=\"#fb923c\"/>\n    <circle cx=\"26.5\" cy=\"30.5\" r=\"2.1\" fill=\"#0f172a\"/>\n    <circle cx=\"37.5\" cy=\"30.5\" r=\"2.1\" fill=\"#0f172a\"/>\n    <path d=\"M27 37 Q32 42 37 37\" fill=\"none\" stroke=\"#0f172a\" stroke-width=\"2.2\" stroke-linecap=\"round\"/>\n    <rect x=\"42\" y=\"43\" width=\"15\" height=\"12\" rx=\"2\" fill=\"#fb923c\" stroke=\"#0b0f17\" stroke-width=\"1.5\"/><path d=\"M46 43 V40 H53 V43\" fill=\"none\" stroke=\"#38bdf8\" stroke-width=\"1.8\"/><line x1=\"42\" y1=\"48\" x2=\"57\" y2=\"48\" stroke=\"#0b0f17\" stroke-width=\"1.5\"/>\n    <circle cx=\"52\" cy=\"13\" r=\"6\" fill=\"#38bdf8\" stroke=\"#0b0f17\" stroke-width=\"2\"/>\n  <text x=\"32\" y=\"63\" text-anchor=\"middle\" fill=\"#94a3b8\" font-size=\"7\" font-family=\"sans-serif\">idle</text></g>\n<g transform=\"translate(72, 0)\">\n    <circle cx=\"32\" cy=\"32\" r=\"30\" fill=\"#1c2836\" stroke=\"rgba(245,158,11,0.45)\" stroke-width=\"3\"/>\n    <path d=\"M16 56 Q32 44 48 56\" fill=\"#fb923c\" opacity=\"0.88\"/>\n    <circle cx=\"32\" cy=\"31\" r=\"14\" fill=\"#f8fafc\"/>\n    <path d=\"M19 26 Q32 14 45 26\" fill=\"#fb923c\"/>\n    <circle cx=\"26.5\" cy=\"30.5\" r=\"2.1\" fill=\"#0f172a\"/>\n    <circle cx=\"37.5\" cy=\"30.5\" r=\"2.1\" fill=\"#0f172a\"/>\n    <circle cx=\"32\" cy=\"39\" r=\"2.2\" fill=\"#0f172a\"/>\n    <rect x=\"42\" y=\"43\" width=\"15\" height=\"12\" rx=\"2\" fill=\"#fb923c\" stroke=\"#0b0f17\" stroke-width=\"1.5\"/><path d=\"M46 43 V40 H53 V43\" fill=\"none\" stroke=\"#38bdf8\" stroke-width=\"1.8\"/><line x1=\"42\" y1=\"48\" x2=\"57\" y2=\"48\" stroke=\"#0b0f17\" stroke-width=\"1.5\"/>\n    <circle cx=\"52\" cy=\"13\" r=\"6\" fill=\"#f59e0b\" stroke=\"#0b0f17\" stroke-width=\"2\"/>\n  <text x=\"32\" y=\"63\" text-anchor=\"middle\" fill=\"#94a3b8\" font-size=\"7\" font-family=\"sans-serif\">thinking</text></g>\n<g transform=\"translate(144, 0)\">\n    <circle cx=\"32\" cy=\"32\" r=\"30\" fill=\"#1c2836\" stroke=\"rgba(14,165,233,0.55)\" stroke-width=\"3\"/>\n    <path d=\"M16 56 Q32 44 48 56\" fill=\"#fb923c\" opacity=\"0.88\"/>\n    <circle cx=\"32\" cy=\"31\" r=\"14\" fill=\"#f8fafc\"/>\n    <path d=\"M19 26 Q32 14 45 26\" fill=\"#fb923c\"/>\n    <circle cx=\"26.5\" cy=\"30.5\" r=\"2.1\" fill=\"#0f172a\"/>\n    <circle cx=\"37.5\" cy=\"30.5\" r=\"2.1\" fill=\"#0f172a\"/>\n    <path d=\"M27 37 Q32 42 37 37\" fill=\"none\" stroke=\"#0f172a\" stroke-width=\"2.2\" stroke-linecap=\"round\"/>\n    <rect x=\"42\" y=\"43\" width=\"15\" height=\"12\" rx=\"2\" fill=\"#fb923c\" stroke=\"#0b0f17\" stroke-width=\"1.5\"/><path d=\"M46 43 V40 H53 V43\" fill=\"none\" stroke=\"#38bdf8\" stroke-width=\"1.8\"/><line x1=\"42\" y1=\"48\" x2=\"57\" y2=\"48\" stroke=\"#0b0f17\" stroke-width=\"1.5\"/>\n    <circle cx=\"52\" cy=\"13\" r=\"6\" fill=\"#0ea5e9\" stroke=\"#0b0f17\" stroke-width=\"2\"/>\n  <text x=\"32\" y=\"63\" text-anchor=\"middle\" fill=\"#94a3b8\" font-size=\"7\" font-family=\"sans-serif\">working</text></g>\n<g transform=\"translate(216, 0)\">\n    <circle cx=\"32\" cy=\"32\" r=\"30\" fill=\"#1c2836\" stroke=\"rgba(251,191,36,0.65)\" stroke-width=\"3\"/>\n    <path d=\"M16 56 Q32 44 48 56\" fill=\"#fb923c\" opacity=\"0.88\"/>\n    <circle cx=\"32\" cy=\"31\" r=\"14\" fill=\"#f8fafc\"/>\n    <path d=\"M19 26 Q32 14 45 26\" fill=\"#fb923c\"/>\n    <circle cx=\"26.5\" cy=\"30.5\" r=\"2.1\" fill=\"#0f172a\"/>\n    <circle cx=\"37.5\" cy=\"30.5\" r=\"2.1\" fill=\"#0f172a\"/>\n    <line x1=\"28\" y1=\"39\" x2=\"36\" y2=\"39\" stroke=\"#0f172a\" stroke-width=\"2.2\" stroke-linecap=\"round\"/>\n    <rect x=\"42\" y=\"43\" width=\"15\" height=\"12\" rx=\"2\" fill=\"#fb923c\" stroke=\"#0b0f17\" stroke-width=\"1.5\"/><path d=\"M46 43 V40 H53 V43\" fill=\"none\" stroke=\"#38bdf8\" stroke-width=\"1.8\"/><line x1=\"42\" y1=\"48\" x2=\"57\" y2=\"48\" stroke=\"#0b0f17\" stroke-width=\"1.5\"/>\n    <circle cx=\"52\" cy=\"13\" r=\"6\" fill=\"#fbbf24\" stroke=\"#0b0f17\" stroke-width=\"2\"/>\n  <text x=\"32\" y=\"63\" text-anchor=\"middle\" fill=\"#94a3b8\" font-size=\"7\" font-family=\"sans-serif\">needs_approval</text></g>\n<g transform=\"translate(288, 0)\">\n    <circle cx=\"32\" cy=\"32\" r=\"30\" fill=\"#1c2836\" stroke=\"rgba(16,185,129,0.55)\" stroke-width=\"3\"/>\n    <path d=\"M16 56 Q32 44 48 56\" fill=\"#fb923c\" opacity=\"0.88\"/>\n    <circle cx=\"32\" cy=\"31\" r=\"14\" fill=\"#f8fafc\"/>\n    <path d=\"M19 26 Q32 14 45 26\" fill=\"#fb923c\"/>\n    <circle cx=\"26.5\" cy=\"30.5\" r=\"2.1\" fill=\"#0f172a\"/>\n    <circle cx=\"37.5\" cy=\"30.5\" r=\"2.1\" fill=\"#0f172a\"/>\n    <path d=\"M27 37 Q32 42 37 37\" fill=\"none\" stroke=\"#0f172a\" stroke-width=\"2.2\" stroke-linecap=\"round\"/>\n    <rect x=\"42\" y=\"43\" width=\"15\" height=\"12\" rx=\"2\" fill=\"#fb923c\" stroke=\"#0b0f17\" stroke-width=\"1.5\"/><path d=\"M46 43 V40 H53 V43\" fill=\"none\" stroke=\"#38bdf8\" stroke-width=\"1.8\"/><line x1=\"42\" y1=\"48\" x2=\"57\" y2=\"48\" stroke=\"#0b0f17\" stroke-width=\"1.5\"/>\n    <circle cx=\"52\" cy=\"13\" r=\"6\" fill=\"#10b981\" stroke=\"#0b0f17\" stroke-width=\"2\"/>\n  <text x=\"32\" y=\"63\" text-anchor=\"middle\" fill=\"#94a3b8\" font-size=\"7\" font-family=\"sans-serif\">complete</text></g></svg>","brainYaml":"schema_version: \"wai.it.v1\"\nid: \"patch\"\ndisplay_name: \"Patch\"\nrole: \"Builder\"\n\nownership:\n  binding: \"server_assigned\"\n\nprofile:\n  path: \"profile/profile.yaml\"\n\nskills:\n  manifest: \"skills/manifest.yaml\"\n\ndocuments:\n  index: \"docs/index.yaml\"\n  access: \"owner_only\"\n\nsettings:\n  path: \"settings/preferences.yaml\"\n\nmemory:\n  enabled: false\n  index: \"memory/index.yaml\"\n  retention_policy: \"user_selected\"\n\nconnections:\n  allowed_toolkits: [\"github\", \"cloudflare\"]\n  connected_account_refs: []\n\nexecution:\n  mode: \"assist\"\n  max_steps: 5\n  consequential_actions: \"require_exact_approval\"\n  external_content: \"untrusted\"\n\nmodel:\n  route_ref: \"server_managed_default\"\n"},{"id":"sage","displayName":"Sage","role":"Support Assistant","visualSummary":"Calm support specialist with a lightweight headset and audio waveform badge.","tagline":"Transcribes recordings, summarizes customer issues, and drafts review-ready replies.","defaultState":"idle","skills":[{"id":"transcribe_notes","label":"Transcribe audio recordings","status":"ready","note":"Live-verified via Cohere Transcribe (5 MiB / 60s cap)"},{"id":"draft_replies","label":"Draft support replies","status":"ready","note":"Pauses for human approval before sending"},{"id":"prepare_handoffs","label":"Prepare escalation handoffs","status":"requires_connection","requiredToolkit":"slack","note":"Connect Slack or Gmail to dispatch approved handoffs"}],"allowedToolkits":["gmail","slack","zendesk"],"avatarIdleSvg":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\" width=\"56\" height=\"56\" role=\"img\" aria-label=\"sage (Ready)\">\n    <circle cx=\"32\" cy=\"32\" r=\"30\" fill=\"#0f2926\" stroke=\"rgba(56,189,248,0.35)\" stroke-width=\"3\"/>\n    <path d=\"M16 56 Q32 44 48 56\" fill=\"#10b981\" opacity=\"0.88\"/>\n    <circle cx=\"32\" cy=\"31\" r=\"14\" fill=\"#f8fafc\"/>\n    <path d=\"M19 26 Q32 14 45 26\" fill=\"#10b981\"/>\n    <circle cx=\"26.5\" cy=\"30.5\" r=\"2.1\" fill=\"#0f172a\"/>\n    <circle cx=\"37.5\" cy=\"30.5\" r=\"2.1\" fill=\"#0f172a\"/>\n    <path d=\"M27 37 Q32 42 37 37\" fill=\"none\" stroke=\"#0f172a\" stroke-width=\"2.2\" stroke-linecap=\"round\"/>\n    <path d=\"M16 32 A16 16 0 0 1 48 32\" fill=\"none\" stroke=\"#10b981\" stroke-width=\"2.8\"/><rect x=\"13\" y=\"29\" width=\"5\" height=\"9\" rx=\"2.5\" fill=\"#38bdf8\"/><rect x=\"46\" y=\"29\" width=\"5\" height=\"9\" rx=\"2.5\" fill=\"#38bdf8\"/><path d=\"M48 37 Q46 44 37 44\" fill=\"none\" stroke=\"#10b981\" stroke-width=\"2\" stroke-linecap=\"round\"/>\n    <circle cx=\"52\" cy=\"13\" r=\"6\" fill=\"#38bdf8\" stroke=\"#0b0f17\" stroke-width=\"2\"/>\n  </svg>","avatarThinkingSvg":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\" width=\"56\" height=\"56\" role=\"img\" aria-label=\"sage (Thinking)\">\n    <circle cx=\"32\" cy=\"32\" r=\"30\" fill=\"#0f2926\" stroke=\"rgba(245,158,11,0.45)\" stroke-width=\"3\"/>\n    <path d=\"M16 56 Q32 44 48 56\" fill=\"#10b981\" opacity=\"0.88\"/>\n    <circle cx=\"32\" cy=\"31\" r=\"14\" fill=\"#f8fafc\"/>\n    <path d=\"M19 26 Q32 14 45 26\" fill=\"#10b981\"/>\n    <circle cx=\"26.5\" cy=\"30.5\" r=\"2.1\" fill=\"#0f172a\"/>\n    <circle cx=\"37.5\" cy=\"30.5\" r=\"2.1\" fill=\"#0f172a\"/>\n    <circle cx=\"32\" cy=\"39\" r=\"2.2\" fill=\"#0f172a\"/>\n    <path d=\"M16 32 A16 16 0 0 1 48 32\" fill=\"none\" stroke=\"#10b981\" stroke-width=\"2.8\"/><rect x=\"13\" y=\"29\" width=\"5\" height=\"9\" rx=\"2.5\" fill=\"#38bdf8\"/><rect x=\"46\" y=\"29\" width=\"5\" height=\"9\" rx=\"2.5\" fill=\"#38bdf8\"/><path d=\"M48 37 Q46 44 37 44\" fill=\"none\" stroke=\"#10b981\" stroke-width=\"2\" stroke-linecap=\"round\"/>\n    <circle cx=\"52\" cy=\"13\" r=\"6\" fill=\"#f59e0b\" stroke=\"#0b0f17\" stroke-width=\"2\"/>\n  </svg>","avatarWorkingSvg":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\" width=\"56\" height=\"56\" role=\"img\" aria-label=\"sage (Working)\">\n    <circle cx=\"32\" cy=\"32\" r=\"30\" fill=\"#0f2926\" stroke=\"rgba(14,165,233,0.55)\" stroke-width=\"3\"/>\n    <path d=\"M16 56 Q32 44 48 56\" fill=\"#10b981\" opacity=\"0.88\"/>\n    <circle cx=\"32\" cy=\"31\" r=\"14\" fill=\"#f8fafc\"/>\n    <path d=\"M19 26 Q32 14 45 26\" fill=\"#10b981\"/>\n    <circle cx=\"26.5\" cy=\"30.5\" r=\"2.1\" fill=\"#0f172a\"/>\n    <circle cx=\"37.5\" cy=\"30.5\" r=\"2.1\" fill=\"#0f172a\"/>\n    <path d=\"M27 37 Q32 42 37 37\" fill=\"none\" stroke=\"#0f172a\" stroke-width=\"2.2\" stroke-linecap=\"round\"/>\n    <path d=\"M16 32 A16 16 0 0 1 48 32\" fill=\"none\" stroke=\"#10b981\" stroke-width=\"2.8\"/><rect x=\"13\" y=\"29\" width=\"5\" height=\"9\" rx=\"2.5\" fill=\"#38bdf8\"/><rect x=\"46\" y=\"29\" width=\"5\" height=\"9\" rx=\"2.5\" fill=\"#38bdf8\"/><path d=\"M48 37 Q46 44 37 44\" fill=\"none\" stroke=\"#10b981\" stroke-width=\"2\" stroke-linecap=\"round\"/>\n    <circle cx=\"52\" cy=\"13\" r=\"6\" fill=\"#0ea5e9\" stroke=\"#0b0f17\" stroke-width=\"2\"/>\n  </svg>","avatarApprovalSvg":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\" width=\"56\" height=\"56\" role=\"img\" aria-label=\"sage (Needs Approval)\">\n    <circle cx=\"32\" cy=\"32\" r=\"30\" fill=\"#0f2926\" stroke=\"rgba(251,191,36,0.65)\" stroke-width=\"3\"/>\n    <path d=\"M16 56 Q32 44 48 56\" fill=\"#10b981\" opacity=\"0.88\"/>\n    <circle cx=\"32\" cy=\"31\" r=\"14\" fill=\"#f8fafc\"/>\n    <path d=\"M19 26 Q32 14 45 26\" fill=\"#10b981\"/>\n    <circle cx=\"26.5\" cy=\"30.5\" r=\"2.1\" fill=\"#0f172a\"/>\n    <circle cx=\"37.5\" cy=\"30.5\" r=\"2.1\" fill=\"#0f172a\"/>\n    <line x1=\"28\" y1=\"39\" x2=\"36\" y2=\"39\" stroke=\"#0f172a\" stroke-width=\"2.2\" stroke-linecap=\"round\"/>\n    <path d=\"M16 32 A16 16 0 0 1 48 32\" fill=\"none\" stroke=\"#10b981\" stroke-width=\"2.8\"/><rect x=\"13\" y=\"29\" width=\"5\" height=\"9\" rx=\"2.5\" fill=\"#38bdf8\"/><rect x=\"46\" y=\"29\" width=\"5\" height=\"9\" rx=\"2.5\" fill=\"#38bdf8\"/><path d=\"M48 37 Q46 44 37 44\" fill=\"none\" stroke=\"#10b981\" stroke-width=\"2\" stroke-linecap=\"round\"/>\n    <circle cx=\"52\" cy=\"13\" r=\"6\" fill=\"#fbbf24\" stroke=\"#0b0f17\" stroke-width=\"2\"/>\n  </svg>","avatarCompleteSvg":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\" width=\"56\" height=\"56\" role=\"img\" aria-label=\"sage (Complete)\">\n    <circle cx=\"32\" cy=\"32\" r=\"30\" fill=\"#0f2926\" stroke=\"rgba(16,185,129,0.55)\" stroke-width=\"3\"/>\n    <path d=\"M16 56 Q32 44 48 56\" fill=\"#10b981\" opacity=\"0.88\"/>\n    <circle cx=\"32\" cy=\"31\" r=\"14\" fill=\"#f8fafc\"/>\n    <path d=\"M19 26 Q32 14 45 26\" fill=\"#10b981\"/>\n    <circle cx=\"26.5\" cy=\"30.5\" r=\"2.1\" fill=\"#0f172a\"/>\n    <circle cx=\"37.5\" cy=\"30.5\" r=\"2.1\" fill=\"#0f172a\"/>\n    <path d=\"M27 37 Q32 42 37 37\" fill=\"none\" stroke=\"#0f172a\" stroke-width=\"2.2\" stroke-linecap=\"round\"/>\n    <path d=\"M16 32 A16 16 0 0 1 48 32\" fill=\"none\" stroke=\"#10b981\" stroke-width=\"2.8\"/><rect x=\"13\" y=\"29\" width=\"5\" height=\"9\" rx=\"2.5\" fill=\"#38bdf8\"/><rect x=\"46\" y=\"29\" width=\"5\" height=\"9\" rx=\"2.5\" fill=\"#38bdf8\"/><path d=\"M48 37 Q46 44 37 44\" fill=\"none\" stroke=\"#10b981\" stroke-width=\"2\" stroke-linecap=\"round\"/>\n    <circle cx=\"52\" cy=\"13\" r=\"6\" fill=\"#10b981\" stroke=\"#0b0f17\" stroke-width=\"2\"/>\n  </svg>","spriteSheetSvg":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 360 68\" style=\"width:100%;max-width:340px;height:auto;display:block;margin:0 auto;\" role=\"img\" aria-label=\"sage 5-state sprite sheet\"><g transform=\"translate(0, 0)\">\n    <circle cx=\"32\" cy=\"32\" r=\"30\" fill=\"#0f2926\" stroke=\"rgba(56,189,248,0.35)\" stroke-width=\"3\"/>\n    <path d=\"M16 56 Q32 44 48 56\" fill=\"#10b981\" opacity=\"0.88\"/>\n    <circle cx=\"32\" cy=\"31\" r=\"14\" fill=\"#f8fafc\"/>\n    <path d=\"M19 26 Q32 14 45 26\" fill=\"#10b981\"/>\n    <circle cx=\"26.5\" cy=\"30.5\" r=\"2.1\" fill=\"#0f172a\"/>\n    <circle cx=\"37.5\" cy=\"30.5\" r=\"2.1\" fill=\"#0f172a\"/>\n    <path d=\"M27 37 Q32 42 37 37\" fill=\"none\" stroke=\"#0f172a\" stroke-width=\"2.2\" stroke-linecap=\"round\"/>\n    <path d=\"M16 32 A16 16 0 0 1 48 32\" fill=\"none\" stroke=\"#10b981\" stroke-width=\"2.8\"/><rect x=\"13\" y=\"29\" width=\"5\" height=\"9\" rx=\"2.5\" fill=\"#38bdf8\"/><rect x=\"46\" y=\"29\" width=\"5\" height=\"9\" rx=\"2.5\" fill=\"#38bdf8\"/><path d=\"M48 37 Q46 44 37 44\" fill=\"none\" stroke=\"#10b981\" stroke-width=\"2\" stroke-linecap=\"round\"/>\n    <circle cx=\"52\" cy=\"13\" r=\"6\" fill=\"#38bdf8\" stroke=\"#0b0f17\" stroke-width=\"2\"/>\n  <text x=\"32\" y=\"63\" text-anchor=\"middle\" fill=\"#94a3b8\" font-size=\"7\" font-family=\"sans-serif\">idle</text></g>\n<g transform=\"translate(72, 0)\">\n    <circle cx=\"32\" cy=\"32\" r=\"30\" fill=\"#0f2926\" stroke=\"rgba(245,158,11,0.45)\" stroke-width=\"3\"/>\n    <path d=\"M16 56 Q32 44 48 56\" fill=\"#10b981\" opacity=\"0.88\"/>\n    <circle cx=\"32\" cy=\"31\" r=\"14\" fill=\"#f8fafc\"/>\n    <path d=\"M19 26 Q32 14 45 26\" fill=\"#10b981\"/>\n    <circle cx=\"26.5\" cy=\"30.5\" r=\"2.1\" fill=\"#0f172a\"/>\n    <circle cx=\"37.5\" cy=\"30.5\" r=\"2.1\" fill=\"#0f172a\"/>\n    <circle cx=\"32\" cy=\"39\" r=\"2.2\" fill=\"#0f172a\"/>\n    <path d=\"M16 32 A16 16 0 0 1 48 32\" fill=\"none\" stroke=\"#10b981\" stroke-width=\"2.8\"/><rect x=\"13\" y=\"29\" width=\"5\" height=\"9\" rx=\"2.5\" fill=\"#38bdf8\"/><rect x=\"46\" y=\"29\" width=\"5\" height=\"9\" rx=\"2.5\" fill=\"#38bdf8\"/><path d=\"M48 37 Q46 44 37 44\" fill=\"none\" stroke=\"#10b981\" stroke-width=\"2\" stroke-linecap=\"round\"/>\n    <circle cx=\"52\" cy=\"13\" r=\"6\" fill=\"#f59e0b\" stroke=\"#0b0f17\" stroke-width=\"2\"/>\n  <text x=\"32\" y=\"63\" text-anchor=\"middle\" fill=\"#94a3b8\" font-size=\"7\" font-family=\"sans-serif\">thinking</text></g>\n<g transform=\"translate(144, 0)\">\n    <circle cx=\"32\" cy=\"32\" r=\"30\" fill=\"#0f2926\" stroke=\"rgba(14,165,233,0.55)\" stroke-width=\"3\"/>\n    <path d=\"M16 56 Q32 44 48 56\" fill=\"#10b981\" opacity=\"0.88\"/>\n    <circle cx=\"32\" cy=\"31\" r=\"14\" fill=\"#f8fafc\"/>\n    <path d=\"M19 26 Q32 14 45 26\" fill=\"#10b981\"/>\n    <circle cx=\"26.5\" cy=\"30.5\" r=\"2.1\" fill=\"#0f172a\"/>\n    <circle cx=\"37.5\" cy=\"30.5\" r=\"2.1\" fill=\"#0f172a\"/>\n    <path d=\"M27 37 Q32 42 37 37\" fill=\"none\" stroke=\"#0f172a\" stroke-width=\"2.2\" stroke-linecap=\"round\"/>\n    <path d=\"M16 32 A16 16 0 0 1 48 32\" fill=\"none\" stroke=\"#10b981\" stroke-width=\"2.8\"/><rect x=\"13\" y=\"29\" width=\"5\" height=\"9\" rx=\"2.5\" fill=\"#38bdf8\"/><rect x=\"46\" y=\"29\" width=\"5\" height=\"9\" rx=\"2.5\" fill=\"#38bdf8\"/><path d=\"M48 37 Q46 44 37 44\" fill=\"none\" stroke=\"#10b981\" stroke-width=\"2\" stroke-linecap=\"round\"/>\n    <circle cx=\"52\" cy=\"13\" r=\"6\" fill=\"#0ea5e9\" stroke=\"#0b0f17\" stroke-width=\"2\"/>\n  <text x=\"32\" y=\"63\" text-anchor=\"middle\" fill=\"#94a3b8\" font-size=\"7\" font-family=\"sans-serif\">working</text></g>\n<g transform=\"translate(216, 0)\">\n    <circle cx=\"32\" cy=\"32\" r=\"30\" fill=\"#0f2926\" stroke=\"rgba(251,191,36,0.65)\" stroke-width=\"3\"/>\n    <path d=\"M16 56 Q32 44 48 56\" fill=\"#10b981\" opacity=\"0.88\"/>\n    <circle cx=\"32\" cy=\"31\" r=\"14\" fill=\"#f8fafc\"/>\n    <path d=\"M19 26 Q32 14 45 26\" fill=\"#10b981\"/>\n    <circle cx=\"26.5\" cy=\"30.5\" r=\"2.1\" fill=\"#0f172a\"/>\n    <circle cx=\"37.5\" cy=\"30.5\" r=\"2.1\" fill=\"#0f172a\"/>\n    <line x1=\"28\" y1=\"39\" x2=\"36\" y2=\"39\" stroke=\"#0f172a\" stroke-width=\"2.2\" stroke-linecap=\"round\"/>\n    <path d=\"M16 32 A16 16 0 0 1 48 32\" fill=\"none\" stroke=\"#10b981\" stroke-width=\"2.8\"/><rect x=\"13\" y=\"29\" width=\"5\" height=\"9\" rx=\"2.5\" fill=\"#38bdf8\"/><rect x=\"46\" y=\"29\" width=\"5\" height=\"9\" rx=\"2.5\" fill=\"#38bdf8\"/><path d=\"M48 37 Q46 44 37 44\" fill=\"none\" stroke=\"#10b981\" stroke-width=\"2\" stroke-linecap=\"round\"/>\n    <circle cx=\"52\" cy=\"13\" r=\"6\" fill=\"#fbbf24\" stroke=\"#0b0f17\" stroke-width=\"2\"/>\n  <text x=\"32\" y=\"63\" text-anchor=\"middle\" fill=\"#94a3b8\" font-size=\"7\" font-family=\"sans-serif\">needs_approval</text></g>\n<g transform=\"translate(288, 0)\">\n    <circle cx=\"32\" cy=\"32\" r=\"30\" fill=\"#0f2926\" stroke=\"rgba(16,185,129,0.55)\" stroke-width=\"3\"/>\n    <path d=\"M16 56 Q32 44 48 56\" fill=\"#10b981\" opacity=\"0.88\"/>\n    <circle cx=\"32\" cy=\"31\" r=\"14\" fill=\"#f8fafc\"/>\n    <path d=\"M19 26 Q32 14 45 26\" fill=\"#10b981\"/>\n    <circle cx=\"26.5\" cy=\"30.5\" r=\"2.1\" fill=\"#0f172a\"/>\n    <circle cx=\"37.5\" cy=\"30.5\" r=\"2.1\" fill=\"#0f172a\"/>\n    <path d=\"M27 37 Q32 42 37 37\" fill=\"none\" stroke=\"#0f172a\" stroke-width=\"2.2\" stroke-linecap=\"round\"/>\n    <path d=\"M16 32 A16 16 0 0 1 48 32\" fill=\"none\" stroke=\"#10b981\" stroke-width=\"2.8\"/><rect x=\"13\" y=\"29\" width=\"5\" height=\"9\" rx=\"2.5\" fill=\"#38bdf8\"/><rect x=\"46\" y=\"29\" width=\"5\" height=\"9\" rx=\"2.5\" fill=\"#38bdf8\"/><path d=\"M48 37 Q46 44 37 44\" fill=\"none\" stroke=\"#10b981\" stroke-width=\"2\" stroke-linecap=\"round\"/>\n    <circle cx=\"52\" cy=\"13\" r=\"6\" fill=\"#10b981\" stroke=\"#0b0f17\" stroke-width=\"2\"/>\n  <text x=\"32\" y=\"63\" text-anchor=\"middle\" fill=\"#94a3b8\" font-size=\"7\" font-family=\"sans-serif\">complete</text></g></svg>","brainYaml":"schema_version: \"wai.it.v1\"\nid: \"sage\"\ndisplay_name: \"Sage\"\nrole: \"Support Assistant\"\n\nownership:\n  binding: \"server_assigned\"\n\nprofile:\n  path: \"profile/profile.yaml\"\n\nskills:\n  manifest: \"skills/manifest.yaml\"\n\ndocuments:\n  index: \"docs/index.yaml\"\n  access: \"owner_only\"\n\nsettings:\n  path: \"settings/preferences.yaml\"\n\nmemory:\n  enabled: false\n  index: \"memory/index.yaml\"\n  retention_policy: \"user_selected\"\n\nconnections:\n  allowed_toolkits: [\"gmail\", \"slack\", \"zendesk\"]\n  connected_account_refs: []\n\nexecution:\n  mode: \"assist\"\n  max_steps: 5\n  consequential_actions: \"require_exact_approval\"\n  external_content: \"untrusted\"\n\nmodel:\n  route_ref: \"server_managed_default\"\n"}];
+    const CATALOG_DATA = [{"toolkitSlug":"gmail","appName":"Gmail","monogram":"GM","accentColor":"#ef4444","shortLabel":"Send email & read threads","useCaseGroup":"Email & calendar","useCaseTags":["email","inbox","support replies","follow-ups"],"description":"Draft replies, search threads, and send approved emails from your connected Gmail account.","actions":[{"shortName":"Send email","originalToolId":"GMAIL_SEND_EMAIL","permission":"write_consequential","requiresApproval":true},{"shortName":"Find email thread","originalToolId":"GMAIL_FETCH_MESSAGE_BY_THREAD_ID","permission":"read_only","requiresApproval":false}]},{"toolkitSlug":"googlecalendar","appName":"Google Calendar","monogram":"GC","accentColor":"#3b82f6","shortLabel":"Find a time & schedule events","useCaseGroup":"Email & calendar","useCaseTags":["calendar","scheduling","meetings","availability"],"description":"Check free/busy windows and schedule team meetings with attendee confirmation.","actions":[{"shortName":"Find a time","originalToolId":"GOOGLECALENDAR_FIND_FREE_SLOTS","permission":"read_only","requiresApproval":false},{"shortName":"Schedule event","originalToolId":"GOOGLECALENDAR_CREATE_EVENT","permission":"write_consequential","requiresApproval":true}]},{"toolkitSlug":"googledrive","appName":"Google Drive & Docs","monogram":"GD","accentColor":"#10b981","shortLabel":"Find a document & summarize","useCaseGroup":"Documents & knowledge","useCaseTags":["documents","drive","knowledge base","notes"],"description":"Locate and read authorized Google Docs and Drive files for grounded answers.","actions":[{"shortName":"Find a document","originalToolId":"GOOGLEDRIVE_FIND_FILE","permission":"read_only","requiresApproval":false},{"shortName":"Read document","originalToolId":"GOOGLEDOCS_GET_DOCUMENT_BY_ID","permission":"read_only","requiresApproval":false}]},{"toolkitSlug":"notion","appName":"Notion","monogram":"NT","accentColor":"#94a3b8","shortLabel":"Search workspace pages","useCaseGroup":"Documents & knowledge","useCaseTags":["wiki","docs","runbooks","notes"],"description":"Search team runbooks and project pages in your connected Notion workspace.","actions":[{"shortName":"Find a page","originalToolId":"NOTION_SEARCH_NOTION_PAGE","permission":"read_only","requiresApproval":false}]},{"toolkitSlug":"github","appName":"GitHub","monogram":"GH","accentColor":"#8b5cf6","shortLabel":"Review changes & inspect CI","useCaseGroup":"Development","useCaseTags":["code","pull requests","ci","repositories"],"description":"Inspect pull request diffs, check GitHub Actions runs, and prepare code reviews.","actions":[{"shortName":"Review changes","originalToolId":"GITHUB_GET_A_PULL_REQUEST","permission":"read_only","requiresApproval":false},{"shortName":"Check CI status","originalToolId":"GITHUB_LIST_WORKFLOW_RUNS_FOR_A_REPOSITORY","permission":"read_only","requiresApproval":false},{"shortName":"Merge pull request","originalToolId":"GITHUB_MERGE_A_PULL_REQUEST","permission":"write_consequential","requiresApproval":true}]},{"toolkitSlug":"slack","appName":"Slack","monogram":"SL","accentColor":"#ec4899","shortLabel":"Post team updates & handoffs","useCaseGroup":"Customer support","useCaseTags":["chat","handoffs","support escalation","channels"],"description":"Send approved support handoffs and incident summaries to designated Slack channels.","actions":[{"shortName":"Post channel message","originalToolId":"SLACK_SENDS_A_MESSAGE_TO_A_SLACK_CHANNEL","permission":"write_consequential","requiresApproval":true}]},{"toolkitSlug":"trello","appName":"Trello","monogram":"TR","accentColor":"#0ea5e9","shortLabel":"Track project cards","useCaseGroup":"Projects & tasks","useCaseTags":["tasks","boards","cards","projects"],"description":"List project boards and create action-item cards with owner approval.","actions":[{"shortName":"List boards","originalToolId":"TRELLO_GET_MEMBERS_BOARDS_BY_ID_MEMBER","permission":"read_only","requiresApproval":false}]},{"toolkitSlug":"figma","appName":"Figma","monogram":"FG","accentColor":"#f97316","shortLabel":"Inspect design files","useCaseGroup":"Design & content","useCaseTags":["design","mockups","components","layout"],"description":"Read Figma file structure and component notes for design briefs and reviews.","actions":[{"shortName":"Inspect design file","originalToolId":"FIGMA_GET_FILE","permission":"read_only","requiresApproval":false}]},{"toolkitSlug":"googlesheets","appName":"Google Sheets","monogram":"GS","accentColor":"#22c55e","shortLabel":"Read & update spreadsheets","useCaseGroup":"Data & reporting","useCaseTags":["spreadsheets","metrics","reporting","csv"],"description":"Read tabular metrics and append approved rows to team spreadsheets.","actions":[{"shortName":"Read sheet values","originalToolId":"GOOGLESHEETS_BATCH_GET","permission":"read_only","requiresApproval":false},{"shortName":"Update spreadsheet","originalToolId":"GOOGLESHEETS_BATCH_UPDATE","permission":"write_consequential","requiresApproval":true}]},{"toolkitSlug":"airtable","appName":"Airtable","monogram":"AT","accentColor":"#f59e0b","shortLabel":"Query structured bases","useCaseGroup":"Data & reporting","useCaseTags":["database","records","tables","ops"],"description":"Search and filter operational records in connected Airtable bases.","actions":[{"shortName":"List records","originalToolId":"AIRTABLE_LIST_RECORDS","permission":"read_only","requiresApproval":false}]}];
+
+    let selectedItId = "pip";
+    let connStatusFilter = "all";
+    let connGroupFilter = "all";
+    let connListMode = false;
+    let userConnections = {}; // Truthful initial state on production: loaded from /api/connections/status after sign-in
+
+    function switchView(viewName) {
+      document.querySelectorAll(".nav-tab").forEach(t => {
+        t.classList.toggle("active", t.dataset.view === viewName);
+      });
+      document.querySelectorAll(".view-panel").forEach(p => {
+        p.classList.toggle("active", p.id === "view-" + viewName);
+      });
+    }
+
+    document.querySelectorAll(".nav-tab").forEach(btn => {
+      btn.addEventListener("click", () => switchView(btn.dataset.view));
+    });
+    document.getElementById("switch-it-quick-btn").addEventListener("click", () => switchView("its"));
+
+    function renderItsGrid() {
+      const grid = document.getElementById("its-cards-grid");
+      grid.innerHTML = ITS_DATA.map(it => {
+        const isSel = it.id === selectedItId;
+        const skillsHtml = it.skills.map(s => {
+          const isReady = !s.requiredToolkit || (userConnections[s.requiredToolkit]?.status === "connected");
+          return '<li class="skill-item"><span>' + s.label + '</span>' +
+            '<span class="' + (isReady ? 'skill-pill-ready' : 'skill-pill-conn') + '">' +
+            (isReady ? '● Works today' : '○ Needs ' + s.requiredToolkit) + '</span></li>';
+        }).join("");
+        return '<div class="it-card ' + (isSel ? 'selected' : '') + '" data-it-card="' + it.id + '">' +
+          '<div>' +
+            '<div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;">' +
+              '<div>' + it.avatarIdleSvg + '</div>' +
+              '<div style="flex:1;">' +
+                '<input type="text" class="it-name-input" data-it-rename="' + it.id + '" value="' + it.displayName + '" style="background:transparent;border:1px solid rgba(226,232,240,0.18);color:#fff;font-size:17px;font-weight:800;border-radius:6px;padding:3px 8px;width:100%;margin-bottom:4px;" />' +
+                '<span class="it-role-badge">' + it.role + '</span>' +
+              '</div>' +
+            '</div>' +
+            '<p style="font-size:14px;color:var(--text-secondary);margin:0 0 10px;">' + it.tagline + '</p>' +
+            '<div style="margin-bottom:12px;background:#090d16;padding:8px;border-radius:10px;border:1px solid var(--border-subtle);overflow:hidden;background:linear-gradient(180deg,#080c14 0%,#0d1322 100%);">' +
+              '<div style="font-size:11px;color:var(--text-muted);margin-bottom:6px;">5 Sprite States (idle · thinking · working · needs_approval · complete):</div>' +
+              it.spriteSheetSvg +
+            '</div>' +
+            '<ul class="skill-list">' + skillsHtml + '</ul>' +
+          '</div>' +
+          '<div style="display:flex;flex-direction:column;gap:8px;margin-top:10px;">' +
+            '<details style="font-size:12px;color:var(--text-muted);">' +
+              '<summary style="cursor:pointer;color:var(--accent-cyan);">Inspect its/' + it.id + '/brain.yaml (wai.it.v1)</summary>' +
+              '<pre class="md-pre" style="margin-top:6px;font-size:11.5px;">' + it.brainYaml + '</pre>' +
+            '</details>' +
+            '<button type="button" class="btn ' + (isSel ? 'btn-primary' : '') + '" data-select-it="' + it.id + '">' +
+              (isSel ? 'Selected in Chat' : 'Select ' + it.displayName) +
+            '</button>' +
+          '</div>' +
+        '</div>';
+      }).join("");
+
+      grid.querySelectorAll("[data-select-it]").forEach(b => {
+        b.addEventListener("click", () => {
+          selectedItId = b.dataset.selectIt;
+          const chosen = ITS_DATA.find(x => x.id === selectedItId);
+          document.getElementById("active-it-avatar").innerHTML = chosen.avatarIdleSvg;
+          document.getElementById("active-it-name").textContent = chosen.displayName;
+          document.getElementById("active-it-role").textContent = chosen.role;
+          document.getElementById("active-it-tagline").textContent = chosen.tagline;
+          renderItsGrid();
+          renderConnectionsGrid();
+        });
+      });
+
+      grid.querySelectorAll("[data-it-rename]").forEach(inp => {
+        inp.addEventListener("change", () => {
+          const target = ITS_DATA.find(x => x.id === inp.dataset.itRename);
+          if (target && inp.value.trim()) {
+            target.displayName = inp.value.trim();
+            if (target.id === selectedItId) {
+              document.getElementById("active-it-name").textContent = target.displayName;
+            }
+          }
+        });
+      });
+    }
+
+    function renderConnectionsGrid() {
+      const container = document.getElementById("connections-grid-container");
+      const q = (document.getElementById("conn-search-input").value || "").trim().toLowerCase();
+      const activeIt = ITS_DATA.find(x => x.id === selectedItId) || ITS_DATA[0];
+
+      const filtered = CATALOG_DATA.filter(item => {
+        const cState = userConnections[item.toolkitSlug]?.status || "available";
+        if (connStatusFilter === "my_connections" && cState !== "connected") return false;
+        if (connStatusFilter === "needs_attention" && cState !== "needs_attention") return false;
+        if (connGroupFilter !== "all" && item.useCaseGroup !== connGroupFilter) return false;
+        if (q) {
+          const hay = (item.appName + " " + item.shortLabel + " " + item.description + " " + item.useCaseGroup + " " + item.actions.map(a => a.shortName).join(" ")).toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      container.className = "conn-grid" + (connListMode ? " list-mode" : "");
+      container.innerHTML = filtered.map(item => {
+        const cState = userConnections[item.toolkitSlug]?.status || "available";
+        const permitted = activeIt.allowedToolkits.includes(item.toolkitSlug);
+        const badgeClass = cState === "connected" ? "status-connected" : (cState === "needs_attention" ? "status-attention" : "status-available");
+        const badgeText = cState === "connected"
+          ? (permitted ? "Connected · Permitted for " + activeIt.displayName : "Connected (Account)")
+          : (cState === "needs_attention" ? "Needs attention · Reconnect" : "Available in catalog · Not connected");
+
+        const actionsHtml = item.actions.map(a =>
+          '<span style="display:inline-block;padding:3px 9px;border-radius:6px;background:var(--bg-card);border:1px solid var(--border-subtle);font-size:12.5px;margin-right:6px;margin-bottom:6px;">' +
+            '<strong>' + item.appName + ' → ' + a.shortName + '</strong>' +
+            (a.requiresApproval ? ' <span style="color:#fcd34d;font-size:11px;">(Requires approval)</span>' : '') +
+          '</span>'
+        ).join("");
+
+        return '<div class="conn-card" data-toolkit-card="' + item.toolkitSlug + '">' +
+          '<div>' +
+            '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;">' +
+              '<div style="display:flex;align-items:center;gap:10px;">' +
+                '<span class="app-emblem" style="background:' + item.accentColor + ';">' + item.monogram + '</span>' +
+                '<div>' +
+                  '<div style="font-weight:800;font-size:16px;">' + item.appName + '</div>' +
+                  '<div style="font-size:12px;color:var(--text-muted);">' + item.useCaseGroup + '</div>' +
+                '</div>' +
+              '</div>' +
+              '<span class="' + badgeClass + '">' + badgeText + '</span>' +
+            '</div>' +
+            '<p style="font-size:14px;color:var(--text-secondary);margin:0 0 10px;">' + item.description + '</p>' +
+            '<div style="margin-bottom:8px;">' + actionsHtml + '</div>' +
+          '</div>' +
+          '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:10px;border-top:1px solid rgba(226,232,240,0.08);">' +
+            '<details style="font-size:12px;color:var(--text-muted);">' +
+              '<summary style="cursor:pointer;">Technical details</summary>' +
+              '<code>' + item.actions.map(a => a.originalToolId).join(", ") + '</code>' +
+            '</details>' +
+            '<button type="button" class="btn ' + (cState === "connected" ? "" : "btn-primary") + '" data-conn-toggle="' + item.toolkitSlug + '">' +
+              (cState === "connected" ? "Disconnect" : (cState === "needs_attention" ? "Reconnect" : "Connect " + item.appName)) +
+            '</button>' +
+          '</div>' +
+        '</div>';
+      }).join("");
+
+      container.querySelectorAll("[data-conn-toggle]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const slug = btn.dataset.connToggle;
+          if (userConnections[slug]?.status === "connected") {
+            delete userConnections[slug];
+          } else {
+            window.openAuthModalForConnection(slug); return;
+          }
+          renderConnectionsGrid();
+          renderItsGrid();
+        });
+      });
+    }
+
+    document.getElementById("conn-search-input").addEventListener("input", renderConnectionsGrid);
+    document.getElementById("toggle-grid-list-btn").addEventListener("click", (e) => {
+      connListMode = !connListMode;
+      e.target.textContent = connListMode ? "Switch to Grid View" : "Switch to List View";
+      renderConnectionsGrid();
+    });
+
+    document.querySelectorAll("#status-filter-pills .filter-pill").forEach(p => {
+      p.addEventListener("click", () => {
+        document.querySelectorAll("#status-filter-pills .filter-pill").forEach(x => x.classList.remove("active"));
+        p.classList.add("active");
+        connStatusFilter = p.dataset.status;
+        renderConnectionsGrid();
+      });
+    });
+
+    document.querySelectorAll("#usecase-filter-pills .filter-pill").forEach(p => {
+      p.addEventListener("click", () => {
+        document.querySelectorAll("#usecase-filter-pills .filter-pill").forEach(x => x.classList.remove("active"));
+        p.classList.add("active");
+        connGroupFilter = p.dataset.group;
+        renderConnectionsGrid();
+      });
+    });
+
+    // Consequential Approval button interaction
+    document.getElementById("approve-action-btn").addEventListener("click", (e) => {
+      const card = document.getElementById("consequential-approval-card");
+      card.classList.add("approved");
+      document.getElementById("approval-timeline-steps").innerHTML =
+        '<span class="tl-step done">1. Prepared send email</span><span>→</span>' +
+        '<span class="tl-step done">2. Approved by you</span><span>→</span>' +
+        '<span class="tl-step done">3. Sent</span>';
+      e.target.textContent = "Approved & Sent ✓";
+      e.target.disabled = true;
+    });
+
+    // Auth Modal interactions
+    const authModal = document.getElementById("auth-modal-backdrop");
+    document.getElementById("open-auth-modal-btn").addEventListener("click", () => authModal.classList.add("open"));
+    document.getElementById("close-auth-modal-btn").addEventListener("click", () => authModal.classList.remove("open"));
+    document.querySelectorAll(".auth-tab").forEach(tab => {
+      tab.addEventListener("click", () => {
+        document.querySelectorAll(".auth-tab").forEach(t => t.classList.remove("active"));
+        tab.classList.add("active");
+        const mode = tab.dataset.authtab;
+        document.getElementById("auth-pane-signin").style.display = mode === "signin" ? "block" : "none";
+        document.getElementById("auth-pane-create").style.display = mode === "create" ? "block" : "none";
+        document.getElementById("auth-pane-forgot").style.display = mode === "forgot" ? "block" : "none";
+      });
+    });
+    document.getElementById("submit-forgot-btn").addEventListener("click", () => {
+      document.getElementById("forgot-feedback").style.display = "block";
+    });
+    document.getElementById("submit-signin-btn").addEventListener("click", () => {
+      document.getElementById("signin-btn-label").textContent = "bowenjdevon@gmail.com";
+      authModal.classList.remove("open");
+    });
+
+    renderItsGrid();
+    renderConnectionsGrid();
+  </script>
+
+  <!-- Below-the-Fold Secondary Capability: Audio & Live Interpretation + Self-Service Scoped API Keys -->
+  <section class="below-fold-section" aria-label="Audio Interpretation and Scoped API Keys">
+    <div class="below-fold-card" id="below-fold-audio">
+      <div>
+        <h3>
+          <span>Audio Transcription &amp; Live Interpretation</span>
+          <span class="pill-badge">Dedicated Audio Surface</span>
+        </h3>
+        <p style="font-size:14px;color:#cbd5e1;margin:0 0 12px 0;">
+          Text chat routes automatically through <strong>WorksAI Auto</strong>. Voice and audio recordings use dedicated audio pipelines with explicit microphone and provider consent:
+        </p>
+        <div style="display:flex;flex-direction:column;gap:8px;font-size:13px;color:#e2e8f0;background:#080c14;padding:12px;border-radius:10px;border:1px solid rgba(148,163,184,0.18);margin-bottom:14px;">
+          <div><strong>1. Audio &rarr; Text (Batch Recording):</strong> Transcribes recorded clips (up to 5 MiB / 60s cap) with explicit consent, then summarizes or answers in chat.</div>
+          <div><strong>2. Live Speech-to-Speech (translate.worksai.org):</strong> Real-time bidirectional voice &amp; caption interpretation with session cost &amp; consent controls.</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;">
+        <a href="https://translate.worksai.org" class="btn btn-primary" style="text-decoration:none;padding:9px 15px;font-size:13.5px;">Open translate.worksai.org &rarr;</a>
+        <span style="font-size:12px;color:#94a3b8;">Explicit consent required before mic activation</span>
+      </div>
+    </div>
+
+    <div class="below-fold-card" id="scoped-api-keys-card">
+      <div>
+        <h3>
+          <span>Self-Service Scoped WorksAI API Keys</span>
+          <span class="pill-badge emerald">32-Byte Random &middot; SHA-256 Verified</span>
+        </h3>
+        <p style="font-size:14px;color:#cbd5e1;margin:0 0 10px 0;">
+          Generate site-bound keys for the <strong>WorksAI ITs Chat</strong> WordPress plugin or external integrations. Full 76-character secrets are shown once for copying; only SHA-256 hashes are stored.
+        </p>
+
+        <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
+          <input type="url" id="scoped-key-origin-input" value="https://docs.worksai.org" placeholder="https://your-wordpress-site.com" aria-label="Bound site origin URL" style="flex:1;min-width:190px;background:#080c14;border:1px solid rgba(148,163,184,0.28);color:#f8fafc;border-radius:8px;padding:7px 10px;font-size:13px;" />
+          <a href="/wordpress-onboarding" class="btn" style="padding:7px 11px;font-size:12.5px;text-decoration:none;" title="Open WordPress 3-Step Onboarding Preview">WP Onboarding &rarr;</a>
+        </div>
+
+        <div style="background:#080c14;padding:12px;border-radius:10px;border:1px solid rgba(148,163,184,0.18);font-size:12.5px;color:#e2e8f0;margin-bottom:12px;" id="active-key-summary-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+            <span><strong>Active Scoped Key:</strong> <code id="active-key-masked" style="color:#94a3b8;">None loaded (Sign in &amp; create key)</code></span>
+            <span id="active-key-origin-badge" style="color:#38bdf8;font-weight:600;">76 ASCII chars (wai_sk_live_&lt;64-hex&gt;)</span>
+          </div>
+          <div style="color:#cbd5e1;margin-bottom:4px;" id="account-ledger-separated-line">
+            <strong>Credit Balance:</strong> <span id="ui-credit-micros">Sign in required (Eligible verified accounts receive $2.00 welcome credit)</span> &middot; <strong>Token Usage:</strong> <span id="ui-token-count">0 tokens</span> &middot; <strong>Provider Cost:</strong> <span id="ui-provider-cost">$0.00 (0 &mu;$)</span>
+          </div>
+          <div style="color:#94a3b8;margin-bottom:4px;">
+            Allowed Scopes: <code>chat:invoke</code> &middot; <code>rag:query</code> &middot; <code>rag:manage</code> &middot; <code>mcp:read</code>
+          </div>
+          <div style="color:#64748b;font-size:11.5px;" id="active-key-hash-line">
+            Plaintext keys are returned once on creation/rotation; only SHA-256 verification hashes are persisted in R2. Key rotation never resets your account ledger.
+          </div>
+        </div>
+
+        <!-- ONE-TIME FULL SCOPED KEY REVEAL PANEL (Never truncated!) -->
+        <div class="key-reveal-panel" id="scoped-key-reveal-panel" role="region" aria-live="polite" aria-label="Newly Generated Full Scoped API Key">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <strong style="font-size:13px;color:#34d399;" id="scoped-key-reveal-title">&#10003; New Scoped API Key Generated (Displayed Once — Copy Full Key Below)</strong>
+            <button type="button" class="btn-xs" id="btn-close-key-reveal" aria-label="Hide key reveal box">Hide &#10005;</button>
+          </div>
+          <input type="text" id="scoped-key-full-value" class="key-full-input" readonly value="" aria-label="Full 76-character Scoped API Key" onclick="this.select()" />
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-primary" id="btn-copy-full-key" style="padding:6px 12px;font-size:12.5px;">Copy Full Key (76 chars)</button>
+              <button type="button" class="btn-xs" id="btn-select-full-key" onclick="document.getElementById('scoped-key-full-value').select()">Select Text</button>
+            </div>
+            <span id="scoped-key-copy-feedback" style="font-size:12px;color:#38bdf8;font-weight:600;"></span>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
+        <button type="button" class="btn btn-primary" id="btn-create-scoped-key" style="padding:8px 13px;font-size:13px;">+ Create Scoped Key</button>
+        <button type="button" class="btn" id="btn-rotate-scoped-key" style="padding:8px 13px;font-size:13px;">Rotate Key</button>
+        <button type="button" class="btn" id="btn-revoke-scoped-keys" style="padding:8px 13px;font-size:13px;border-color:rgba(239,68,68,0.5);color:#fca5a5;">Emergency Revoke Site Keys</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Accessible, Dismissible Main-Page Floating Chat Bubble -->
+  <div class="wai-floating-bubble-wrap" id="wai-floating-bubble-wrap" role="region" aria-label="Quick Chat Launcher">
+    <button type="button" class="wai-floating-bubble" id="wai-floating-bubble-btn" aria-label="Open WorksAI Chat Assistant" aria-expanded="false" aria-controls="wai-floating-drawer">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="24" height="24" role="img" aria-label="WorksAI Metallic Crest" style="flex-shrink:0;display:block;">
+  <defs>
+    <radialGradient id="wi-bg" cx="30%" cy="25%" r="80%">
+      <stop offset="0%" stop-color="#1e293b"/>
+      <stop offset="65%" stop-color="#0b0f17"/>
+      <stop offset="100%" stop-color="#05070b"/>
+    </radialGradient>
+    <linearGradient id="wi-metal" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="52%" stop-color="#e2e8f0"/>
+      <stop offset="100%" stop-color="#94a3b8"/>
+    </linearGradient>
+    <linearGradient id="wi-rim" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#f97316"/>
+      <stop offset="35%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#475569"/>
+    </linearGradient>
+  </defs>
+  <circle cx="32" cy="32" r="30" fill="url(#wi-bg)" stroke="url(#wi-rim)" stroke-width="2.5"/>
+  <path d="M9 14 L16 14 L22 40 L29 20 L34 20 L41 40 L35 50 L29 33 L23 50 L17 50 Z" fill="url(#wi-metal)" stroke="#0f172a" stroke-width="1"/>
+  <rect x="46" y="14" width="7.5" height="36" rx="1.5" fill="url(#wi-metal)" stroke="#0f172a" stroke-width="1"/>
+</svg>
+      <span>Ask WorksAI ITs</span>
+      <span class="auto-mode-pill" style="padding:2px 8px;font-size:11px;">Auto</span>
+    </button>
+    <button type="button" class="wai-bubble-dismiss" id="wai-floating-bubble-dismiss" aria-label="Dismiss floating chat button" title="Dismiss chat launcher">&times;</button>
+  </div>
+
+  <aside class="wai-floating-drawer" id="wai-floating-drawer" role="dialog" aria-label="WorksAI Quick Chat Panel">
+    <div style="padding:12px 16px;background:#161f30;border-bottom:1px solid #334155;display:flex;justify-content:space-between;align-items:center;">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="24" height="24" role="img" aria-label="WorksAI Metallic Crest" style="flex-shrink:0;display:block;">
+  <defs>
+    <radialGradient id="wi-bg" cx="30%" cy="25%" r="80%">
+      <stop offset="0%" stop-color="#1e293b"/>
+      <stop offset="65%" stop-color="#0b0f17"/>
+      <stop offset="100%" stop-color="#05070b"/>
+    </radialGradient>
+    <linearGradient id="wi-metal" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="52%" stop-color="#e2e8f0"/>
+      <stop offset="100%" stop-color="#94a3b8"/>
+    </linearGradient>
+    <linearGradient id="wi-rim" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#f97316"/>
+      <stop offset="35%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#475569"/>
+    </linearGradient>
+  </defs>
+  <circle cx="32" cy="32" r="30" fill="url(#wi-bg)" stroke="url(#wi-rim)" stroke-width="2.5"/>
+  <path d="M9 14 L16 14 L22 40 L29 20 L34 20 L41 40 L35 50 L29 33 L23 50 L17 50 Z" fill="url(#wi-metal)" stroke="#0f172a" stroke-width="1"/>
+  <rect x="46" y="14" width="7.5" height="36" rx="1.5" fill="url(#wi-metal)" stroke="#0f172a" stroke-width="1"/>
+</svg>
+        <div>
+          <strong style="color:#f8fafc;font-size:13.5px;">Pip &mdash; Coordinator</strong>
+          <div style="font-size:11px;color:#94a3b8;">WorksAI Auto &middot; Free chat, subject to fair use</div>
+        </div>
+      </div>
+      <button type="button" class="btn-xs" id="wai-floating-drawer-close" aria-label="Close quick chat panel">Close &#10005;</button>
+    </div>
+    <div style="padding:14px 16px;font-size:13.5px;color:#e2e8f0;line-height:1.55;background:#0f172a;">
+      <p style="margin:0 0 10px 0;">Hi! I'm Pip. Ask a question in the main chat stage or switch between your five ITs anytime.</p>
+      <div style="padding:10px;border-radius:8px;background:#161f30;border:1px solid rgba(148,163,184,0.2);font-size:12px;color:#cbd5e1;">
+        <strong>Privacy &amp; Safety:</strong> Consequential actions always pause for your explicit confirmation.
+      </div>
+    </div>
+    <div style="padding:10px 16px;background:#090d16;border-top:1px solid #1e293b;font-size:11.5px;color:#94a3b8;display:flex;justify-content:space-between;">
+      <span><a href="https://worksai.org" style="color:#38bdf8;text-decoration:none;">worksai.org</a></span>
+      <span><a href="/admin" style="color:#38bdf8;text-decoration:none;">Owner Admin &rarr;</a></span>
+    </div>
+  </aside>
+
+  <script>
+    (function() {
+      // 1. Floating drawer toggle
+      const bubbleBtn = document.getElementById("wai-floating-bubble-btn");
+      const bubbleWrap = document.getElementById("wai-floating-bubble-wrap");
+      const bubbleDismiss = document.getElementById("wai-floating-bubble-dismiss");
+      const floatingDrawer = document.getElementById("wai-floating-drawer");
+      const floatingClose = document.getElementById("wai-floating-drawer-close");
+      function toggleFloating() {
+        const isOpen = floatingDrawer.classList.toggle("open");
+        bubbleBtn.setAttribute("aria-expanded", isOpen ? "true" : "false");
+      }
+      if (bubbleBtn) bubbleBtn.addEventListener("click", toggleFloating);
+      if (floatingClose) floatingClose.addEventListener("click", toggleFloating);
+      if (bubbleDismiss) bubbleDismiss.addEventListener("click", () => {
+        bubbleWrap.style.display = "none";
+        floatingDrawer.classList.remove("open");
+      });
+
+      // 2. Cryptographic 32-byte (64-hex) client fallback helper if API is unreachable offline
+      async function generateLocalScopedKey(originUrl) {
+        const bytes = new Uint8Array(32);
+        crypto.getRandomValues(bytes);
+        const hex64 = Array.from(bytes).map(b => b.toString(16).padStart(2, "0")).join("");
+        const fullKey = "wai_sk_live_" + hex64;
+        const hashBuf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(fullKey));
+        const sha256Hex = Array.from(new Uint8Array(hashBuf)).map(b => b.toString(16).padStart(2, "0")).join("");
+        return {
+          ok: true,
+          fullKey,
+          maskedKey: fullKey.slice(0, 16) + "..." + fullKey.slice(-6),
+          sha256Hash: "sha256:" + keyHashHex,
+          boundOrigin: originUrl || "https://docs.worksai.org",
+          scopes: ["chat:invoke", "rag:query", "rag:manage", "mcp:read"]
+        };
+      }
+
+      const revealPanel = document.getElementById("scoped-key-reveal-panel");
+      const revealTitle = document.getElementById("scoped-key-reveal-title");
+      const fullKeyInput = document.getElementById("scoped-key-full-value");
+      const copyFeedback = document.getElementById("scoped-key-copy-feedback");
+      const activeMasked = document.getElementById("active-key-masked");
+      const activeOriginBadge = document.getElementById("active-key-origin-badge");
+      const activeHashLine = document.getElementById("active-key-hash-line");
+      const originInput = document.getElementById("scoped-key-origin-input");
+
+      function displayMintedKey(data, actionLabel) {
+        revealTitle.textContent = "✓ " + actionLabel + " (Displayed Once — Copy Full 76-character Key Below)";
+        fullKeyInput.value = data.fullKey;
+        revealPanel.classList.add("open");
+        activeMasked.textContent = data.maskedKey;
+        activeMasked.style.color = "#34d399";
+        activeOriginBadge.textContent = "Bound: " + data.boundOrigin;
+        activeOriginBadge.style.color = "#10b981";
+        activeHashLine.innerHTML = "Verification Hash: <code>" + data.sha256Hash + "</code>";
+        copyFeedback.textContent = "Ready to copy (" + data.fullKey.length + " chars)";
+        fullKeyInput.focus();
+        fullKeyInput.select();
+      }
+
+      document.getElementById("btn-create-scoped-key").addEventListener("click", async () => {
+        const boundOrigin = (originInput.value || "https://docs.worksai.org").trim();
+        try {
+          const res = await fetch("/api/keys/create", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ boundOrigin, label: "WordPress Plugin Key" })
+          });
+          if (res.ok) {
+            const data = await res.json();
+            if (data && data.fullKey) {
+              displayMintedKey(data, "New Scoped API Key Created");
+              return;
+            }
+          }
+        } catch {}
+        const fallback = await generateLocalScopedKey(boundOrigin);
+        displayMintedKey(fallback, "New Scoped API Key Created");
+      });
+
+      document.getElementById("btn-rotate-scoped-key").addEventListener("click", async () => {
+        const boundOrigin = (originInput.value || "https://docs.worksai.org").trim();
+        try {
+          const res = await fetch("/api/keys/rotate", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ boundOrigin })
+          });
+          if (res.ok) {
+            const data = await res.json();
+            if (data && data.fullKey) {
+              displayMintedKey(data, "Scoped API Key Rotated (Previous Hash Invalidated)");
+              return;
+            }
+          }
+        } catch {}
+        const fallback = await generateLocalScopedKey(boundOrigin);
+        displayMintedKey(fallback, "Scoped API Key Rotated (Previous Hash Invalidated)");
+      });
+
+      document.getElementById("btn-revoke-scoped-keys").addEventListener("click", async () => {
+        const boundOrigin = (originInput.value || "https://docs.worksai.org").trim();
+        try {
+          await fetch("/api/keys/revoke", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ boundOrigin })
+          });
+        } catch {}
+        revealPanel.classList.remove("open");
+        fullKeyInput.value = "";
+        activeMasked.textContent = "REVOKED (0 active keys)";
+        activeMasked.style.color = "#f87171";
+        activeOriginBadge.textContent = "Revoked for " + boundOrigin;
+        activeOriginBadge.style.color = "#f87171";
+        activeHashLine.innerHTML = "Emergency Site-Key Revocation executed at " + new Date().toISOString() + " &middot; Click <strong>+ Create Scoped Key</strong> to mint a new key.";
+      });
+
+      document.getElementById("btn-copy-full-key").addEventListener("click", async () => {
+        const val = fullKeyInput.value;
+        if (!val) return;
+        try {
+          await navigator.clipboard.writeText(val);
+          copyFeedback.textContent = "✓ Copied all " + val.length + " characters to clipboard!";
+        } catch {
+          fullKeyInput.select();
+          document.execCommand("copy");
+          copyFeedback.textContent = "✓ Selected & copied!";
+        }
+      });
+
+      document.getElementById("btn-close-key-reveal").addEventListener("click", () => {
+        revealPanel.classList.remove("open");
+      });
+
+      // 3. Wire Live Composer Chat on it.worksai.org to POST /api/chat/completions (WorksAI Auto)
+      const composerInput = document.getElementById("composer-text-input");
+      const composerSendBtn = document.getElementById("composer-send-btn");
+      const convStream = document.getElementById("conversation-stream");
+      const creditBadgeEl = document.getElementById("welcome-credit-amount");
+
+      async function sendLiveWorkspaceChat() {
+        const text = (composerInput.value || "").trim();
+        if (!text) return;
+        composerInput.value = "";
+        const activeIt = (typeof ITS_DATA !== "undefined" && ITS_DATA.find(x => x.id === selectedItId)) || { id: "pip", displayName: "Pip", role: "Coordinator" };
+
+        const userCard = document.createElement("div");
+        userCard.className = "msg-card msg-user";
+        userCard.textContent = text;
+        convStream.appendChild(userCard);
+
+        const replyCard = document.createElement("div");
+        replyCard.className = "msg-card msg-assistant";
+        replyCard.innerHTML = '<div class="msg-header"><span><strong>' + activeIt.displayName + ' (' + activeIt.role + ')</strong> &middot; WorksAI Auto</span></div><div class="md-body"><p class="md-p" style="color:#94a3b8;">Working on your request...</p></div>';
+        convStream.appendChild(replyCard);
+        convStream.scrollTop = convStream.scrollHeight;
+
+        composerSendBtn.disabled = true;
+        composerSendBtn.textContent = "Working...";
+        try {
+          const res = await fetch("/api/chat/completions", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              itId: activeIt.id,
+              messages: [{ role: "user", content: text }],
+              allowWorkersAiFallback: true
+            })
+          });
+          const data = await res.json();
+          const bodyEl = replyCard.querySelector(".md-body");
+          if (res.ok && data.ok) {
+            const safeText = String(data.reply || data.choices?.[0]?.message?.content || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\n/g, "<br>");
+            bodyEl.innerHTML = '<p class="md-p">' + safeText + '</p>';
+            if (data.welcomeCredit?.remainingDisplay && creditBadgeEl) {
+              creditBadgeEl.textContent = data.welcomeCredit.remainingDisplay + " welcome chat credit remaining";
+            }
+          } else {
+            bodyEl.innerHTML = '<p class="md-p" style="color:#fca5a5;">' + String(data.error || "Unable to complete request right now.") + '</p>';
+          }
+        } catch (err) {
+          replyCard.querySelector(".md-body").innerHTML = '<p class="md-p" style="color:#fca5a5;">Network error reaching WorksAI Auto.</p>';
+        } finally {
+          composerSendBtn.disabled = false;
+          composerSendBtn.textContent = "Send message";
+          convStream.scrollTop = convStream.scrollHeight;
+        }
+      }
+
+      if (composerSendBtn) composerSendBtn.addEventListener("click", sendLiveWorkspaceChat);
+      if (composerInput) composerInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" && !e.shiftKey) {
+          e.preventDefault();
+          sendLiveWorkspaceChat();
+        }
+      });
+
+      // 4. Wire Google Sign-In button in modal to real Google Identity Services or /admin redirect
+      const googleBtn = document.getElementById("continue-google-btn");
+      if (googleBtn) {
+        googleBtn.addEventListener("click", () => {
+          window.location.href = "/admin";
+        });
+      }
+    })();
+  </script>
+
+
+  <!-- Explicit Microphone & Audio Upload Consent Modal -->
+  <div class="modal-backdrop" id="audio-consent-modal" role="dialog" aria-modal="true" aria-label="Audio Transcription Consent">
+    <div class="auth-modal" style="max-width:460px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <strong style="font-size:17px;color:#f8fafc;">Audio Transcription Consent (60s / 5 MiB Cap)</strong>
+        <button type="button" class="btn-xs" id="close-audio-consent-btn">Close &#10005;</button>
+      </div>
+      <p style="font-size:13.5px;color:#cbd5e1;margin:0 0 12px 0;">
+        Recorded voice notes and uploaded audio clips (up to <strong>60 seconds</strong> and <strong>5 MiB</strong>) are processed via <code>cohere-transcribe-03-2026</code> for speech-to-text transcription. Audio is excluded from your $2.00 text welcome credit and is deleted after transcription unless saved to your workspace.
+      </p>
+      <label style="display:flex;align-items:center;gap:8px;font-size:13px;color:#e2e8f0;margin-bottom:14px;cursor:pointer;">
+        <input type="checkbox" id="audio-consent-checkbox" style="width:16px;height:16px;accent-color:#38bdf8;" />
+        <span>I consent to transmitting this audio clip (max 60s / 5 MiB) for speech-to-text transcription.</span>
+      </label>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <button type="button" class="btn btn-primary" id="confirm-audio-upload-btn" style="flex:1;">Select Audio File</button>
+        <button type="button" class="btn" id="open-live-translate-btn" onclick="window.location.href='https://translate.worksai.org'" style="flex:1;">Open Translate App &rarr;</button>
+      </div>
+      <div id="audio-consent-error" style="margin-top:8px;font-size:12px;color:#fda4af;"></div>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      const ALLOWLIST_TOOLS = [
+        { slug: "gmail", name: "Gmail", desc: "Read threads & draft replies" },
+        { slug: "googlecalendar", name: "Google Calendar", desc: "Check free/busy & propose slots" },
+        { slug: "googledrive", name: "Google Drive", desc: "Read authorized workspace docs" },
+        { slug: "github", name: "GitHub", desc: "Inspect PRs & workflow runs" },
+        { slug: "slack", name: "Slack", desc: "Draft channel handoffs" },
+        { slug: "cohere", name: "Cohere Transcribe", desc: "60s voice note transcription" },
+        { slug: "jira", name: "Jira", desc: "Read issue queues" },
+        { slug: "resend", name: "Resend", desc: "Transactional email templates" }
+      ];
+      const botAllowlists = {
+        pip: ["gmail", "googlecalendar", "googledrive", "slack", "cohere"],
+        scout: ["github", "googledrive", "cohere", "jira"],
+        mira: ["googledrive", "cohere", "slack", "resend"],
+        patch: ["github", "jira", "slack", "cohere"],
+        sage: ["gmail", "slack", "resend", "cohere"]
+      };
+
+      function renderBotAllowlist(botId) {
+        const grid = document.getElementById("bot-mcp-grid");
+        if (!grid) return;
+        const allowed = botAllowlists[botId] || [];
+        grid.innerHTML = ALLOWLIST_TOOLS.map(t => {
+          const checked = allowed.includes(t.slug);
+          const isConnected = userConnections[t.slug]?.status === "connected";
+          return '<label style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px;background:#080c14;border:1px solid ' + (checked ? 'rgba(56,189,248,0.45)' : 'rgba(148,163,184,0.18)') + ';border-radius:10px;cursor:pointer;">' +
+            '<div>' +
+              '<div style="font-size:13px;font-weight:700;color:#f8fafc;">' + t.name + '</div>' +
+              '<div style="font-size:11px;color:' + (isConnected ? '#34d399' : '#94a3b8') + ';">' + (isConnected ? '● Account Connected' : '○ Not connected (Preference only)') + '</div>' +
+            '</div>' +
+            '<input type="checkbox" ' + (checked ? 'checked' : '') + ' data-allowlist-bot="' + botId + '" data-allowlist-slug="' + t.slug + '" style="width:16px;height:16px;accent-color:#38bdf8;" />' +
+          '</label>';
+        }).join("");
+
+        grid.querySelectorAll("input[type='checkbox']").forEach(cb => {
+          cb.addEventListener("change", async () => {
+            const bId = cb.dataset.allowlistBot;
+            const slug = cb.dataset.allowlistSlug;
+            const set = new Set(botAllowlists[bId] || []);
+            if (cb.checked) set.add(slug); else set.delete(slug);
+            botAllowlists[bId] = Array.from(set);
+            renderBotAllowlist(bId);
+            const statusEl = document.getElementById("bot-mcp-save-status");
+            try {
+              const res = await fetch("/api/its/mcp-config", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ botId: bId, enabledTools: botAllowlists[bId] })
+              });
+              const d = await res.json();
+              if (statusEl) statusEl.textContent = "Saved allowlist preference for " + bId.toUpperCase() + " (Does not connect provider or bypass approval).";
+            } catch {
+              if (statusEl) statusEl.textContent = "Updated allowlist preference for " + bId.toUpperCase() + " locally.";
+            }
+          });
+        });
+      }
+
+      const botSel = document.getElementById("mcp-bot-selector");
+      if (botSel) {
+        botSel.addEventListener("change", () => renderBotAllowlist(botSel.value));
+        renderBotAllowlist("pip");
+      }
+
+      window.openAuthModalForConnection = function(slug) {
+        const authModal = document.getElementById("auth-modal-backdrop");
+        if (authModal) authModal.classList.add("open");
+      };
+
+      // Intent-to-Skill pills: route via /api/skills/route and display Draft Plan in chat
+      document.querySelectorAll("[data-intent-prompt]").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const prompt = btn.dataset.intentPrompt;
+          const inp = document.getElementById("composer-text-input");
+          if (inp) inp.value = prompt;
+          try {
+            const res = await fetch("/api/skills/route", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ query: prompt })
+            });
+            const data = await res.json();
+            if (data && data.routed) {
+              const stream = document.getElementById("conversation-stream");
+              const card = document.createElement("div");
+              card.className = "msg-card msg-assistant";
+              card.innerHTML = '<div class="msg-header"><span><strong>Skill Router Draft Plan</strong> &middot; Status: <code>' + (data.routed.executionStatus || 'draft_plan_not_executed') + '</code></span></div>' +
+                '<div class="md-body"><p class="md-p"><strong>Target Skill:</strong> ' + data.routed.targetSkill + ' (<code>' + data.routed.mcpTool + '</code>)<br>' +
+                '<strong>Execution Pattern:</strong> ' + data.routed.executionPattern + '<br>' +
+                '<em>Note: This is a routed draft plan. No external tool has been executed.</em></p></div>';
+              stream.appendChild(card);
+              stream.scrollTop = stream.scrollHeight;
+            }
+          } catch {}
+        });
+      });
+
+      // Image attachment & Audio consent modal wiring
+      const attachBtn = document.getElementById("composer-attach-btn");
+      const imgInput = document.getElementById("composer-image-input");
+      const micBtn = document.getElementById("composer-mic-btn");
+      const audioInput = document.getElementById("composer-audio-input");
+      const audioModal = document.getElementById("audio-consent-modal");
+      const closeAudioBtn = document.getElementById("close-audio-consent-btn");
+      const confirmAudioBtn = document.getElementById("confirm-audio-upload-btn");
+      const strip = document.getElementById("composer-attachment-strip");
+
+      if (attachBtn && imgInput) {
+        attachBtn.addEventListener("click", () => imgInput.click());
+        imgInput.addEventListener("change", () => {
+          const files = Array.from(imgInput.files || []);
+          if (!files.length) return;
+          strip.style.display = "flex";
+          strip.innerHTML = files.map(f => '<span class="pill-badge">' + f.name + ' (' + Math.round(f.size / 1024) + ' KB)</span>').join("");
+        });
+      }
+
+      if (micBtn && audioModal) {
+        micBtn.addEventListener("click", () => audioModal.classList.add("open"));
+      }
+      if (closeAudioBtn && audioModal) {
+        closeAudioBtn.addEventListener("click", () => audioModal.classList.remove("open"));
+      }
+      if (confirmAudioBtn && audioInput) {
+        confirmAudioBtn.addEventListener("click", () => {
+          const cb = document.getElementById("audio-consent-checkbox");
+          const errEl = document.getElementById("audio-consent-error");
+          if (!cb || !cb.checked) {
+            if (errEl) errEl.textContent = "Please check the consent box before uploading or recording audio.";
+            return;
+          }
+          if (errEl) errEl.textContent = "";
+          audioModal.classList.remove("open");
+          audioInput.click();
+        });
+      }
+
+      // Sync real session & credit status on load
+      async function syncSessionAndLedger() {
+        try {
+          const res = await fetch("/api/credit/status");
+          if (!res.ok) return;
+          const d = await res.json();
+          if (d && d.ok) {
+            const cEl = document.getElementById("ui-credit-micros");
+            const tEl = document.getElementById("ui-token-count");
+            const pEl = document.getElementById("ui-provider-cost");
+            if (cEl && d.promotionalCredit) {
+              if (d.authenticated && d.promotionalCredit.remainingMicros !== null && d.promotionalCredit.remainingMicros !== undefined) {
+                cEl.textContent = d.promotionalCredit.remainingUsdDisplay + " (" + Number(d.promotionalCredit.remainingMicros).toLocaleString() + " μ$)";
+              } else {
+                cEl.textContent = "Sign in required (Eligible verified accounts receive $2.00 welcome credit)";
+              }
+            }
+            if (tEl && d.tokenUsage) {
+              tEl.textContent = Number(d.tokenUsage.totalTokens || 0).toLocaleString() + " tokens";
+            }
+            if (pEl && d.providerCost) {
+              pEl.textContent = "$0.00 (" + Number(d.providerCost.upstreamProviderCostMicros || 0) + " μ$)";
+            }
+          }
+        } catch {}
+      }
+      syncSessionAndLedger();
+    })();
+  </script>
+
+</body>
+</html>

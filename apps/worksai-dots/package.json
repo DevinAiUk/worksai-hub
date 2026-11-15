@@ -1,0 +1,14 @@
+{
+  "name": "@worksai/its-workspace-release",
+  "version": "4.4.1",
+  "private": true,
+  "type": "module",
+  "description": "WorksAI ITs Workspace (it.worksai.org) v4.4.0 — OpenRouter Free Provider Integration, Atomic R2 CAS & WordPress RAG Plugin",
+  "scripts": {
+    "build": "node build_v4_4_0_all.mjs",
+    "test": "node tests/worksai-its-v4-4-0-openrouter.test.mjs"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

@@ -1,0 +1,177 @@
+{
+  "version": "4.4.1",
+  "executedAt": "2026-11-15T04:18:31.782Z",
+  "totalScenarios": 28,
+  "passedScenarios": 28,
+  "failedScenarios": 0,
+  "scenarios": [
+    {
+      "scenario": 1,
+      "name": "Missing OPENROUTER_API_KEY fail-closed",
+      "status": "PASS",
+      "detail": "Returned HTTP 503 OPENROUTER_KEY_NOT_CONFIGURED with fallbackUsed=false and zero simulated reply"
+    },
+    {
+      "scenario": 2,
+      "name": "Invalid/revoked OPENROUTER_API_KEY",
+      "status": "PASS",
+      "detail": "Normalized upstream 401 to 502 OPENROUTER_AUTH_ERROR, redacted key, and released 100% of reserved credit"
+    },
+    {
+      "scenario": 3,
+      "name": "First-turn openrouter/free Chat Completions with reasoning enabled",
+      "status": "PASS",
+      "detail": "Sent model='openrouter/free' + reasoning:{enabled:true}, vaulted 2 reasoning_details items server-side, and excluded private reasoning from UI reply"
+    },
+    {
+      "scenario": 4,
+      "name": "Second-turn continuation preserving reasoning_details unmodified",
+      "status": "PASS",
+      "detail": "Server rehydrated and forwarded exact unmodified reasoning_details array (including encrypted data & signature)"
+    },
+    {
+      "scenario": 5,
+      "name": "Model switch incompatible reasoning cleanup",
+      "status": "PASS",
+      "detail": "Stripped incompatible encrypted reasoning_details on switch to google/gemma-4-31b-it:free and reported restarted_clean_context_due_to_model_switch"
+    },
+    {
+      "scenario": 6,
+      "name": "Responses API format request (/api/v1/responses)",
+      "status": "PASS",
+      "detail": "Sent input + max_output_tokens to /api/v1/responses and normalized output[] while keeping reasoning item server-side"
+    },
+    {
+      "scenario": 7,
+      "name": "Multi-turn Responses server-side history reconstruction & tenant isolation",
+      "status": "PASS",
+      "detail": "Reconstructed authorized input[] + reasoning items server-side without upstream previous_response_id and blocked cross-account access (403)"
+    },
+    {
+      "scenario": 8,
+      "name": "Anthropic Messages format adapter (/api/v1/messages)",
+      "status": "PASS",
+      "detail": "Handled top-level system, enforced max_tokens > thinking.budget_tokens, stripped OpenAI-only fields, and hid thinking block from UI content"
+    },
+    {
+      "scenario": 9,
+      "name": "Streaming (stream: true) across all 3 formats + split UTF-8 decoding",
+      "status": "PASS",
+      "detail": "Verified Chat Completions, Responses, and Anthropic Messages SSE streams and split 4-byte UTF-8 sequence reconstruction"
+    },
+    {
+      "scenario": 10,
+      "name": "Streaming comment keepalive (: OPENROUTER PROCESSING)",
+      "status": "PASS",
+      "detail": "Ignored SSE comment heartbeats cleanly without corrupting subsequent JSON data frames"
+    },
+    {
+      "scenario": 11,
+      "name": "Mid-stream error after HTTP 200 headers",
+      "status": "PASS",
+      "detail": "Detected finish_reason='error' mid-stream, marked streamStatus='failed' (never completed), released 100% of credit reservation, and incremented unknownUsageCount"
+    },
+    {
+      "scenario": 12,
+      "name": "Client disconnect / cancellation propagation",
+      "status": "PASS",
+      "detail": "Propagated AbortSignal immediately and recorded streamStatus='cancelled' without marking truncated stream completed"
+    },
+    {
+      "scenario": 13,
+      "name": "Tool call argument accumulation across SSE delta chunks & schema validation",
+      "status": "PASS",
+      "detail": "Assembled fragmented JSON arguments across chunks, validated required schema fields, and stripped model-invented confirmWrite flag"
+    },
+    {
+      "scenario": 14,
+      "name": "Attempted paid model ID rejection",
+      "status": "PASS",
+      "detail": "Rejected 'openai/gpt-4o' with HTTP 403 PAID_MODEL_FORBIDDEN_ON_FREE_ROUTE"
+    },
+    {
+      "scenario": 15,
+      "name": "Attempted :free suffix on paid model not in catalog",
+      "status": "PASS",
+      "detail": "Rejected 'openai/gpt-4o:free' with HTTP 403 UNVERIFIED_OR_FAKE_FREE_MODEL_ID"
+    },
+    {
+      "scenario": 16,
+      "name": "Attempted free-model classification by display name only",
+      "status": "PASS",
+      "detail": "Rejected display-name-only 'Free Models Preview' and non-:free preview 'google/lyria-3-pro-preview'"
+    },
+    {
+      "scenario": 17,
+      "name": "Attempted paid plugin or server tool usage",
+      "status": "PASS",
+      "detail": "Blocked plugins:[{id:'web'}] (403 PAID_OPENROUTER_PLUGIN_FORBIDDEN) and openrouter:web_search (403 PAID_SERVER_TOOL_FORBIDDEN)"
+    },
+    {
+      "scenario": 18,
+      "name": "Privacy policy data_collection: 'deny' / ZDR fail-closed guard",
+      "status": "PASS",
+      "detail": "Returned HTTP 503 NO_ELIGIBLE_FREE_PROVIDER_FOR_PRIVACY_POLICY without transmitting prompt when no ZDR free provider is available"
+    },
+    {
+      "scenario": 19,
+      "name": "Rate-limit 429 with Retry-After & free-tier governor",
+      "status": "PASS",
+      "detail": "Preserved Retry-After=12s header, released credit reservation, and prevented silent fallback to paid models"
+    },
+    {
+      "scenario": 20,
+      "name": "Consequential tool call atomic exact-action approval & R2 ETag CAS race",
+      "status": "PASS",
+      "detail": "Paused GMAIL_SEND_EMAIL for approval, rejected tampered args (409), and enforced single-winner R2 ETag CAS on concurrent confirm"
+    },
+    {
+      "scenario": 21,
+      "name": "Usage normalization without double-counting reasoning_tokens",
+      "status": "PASS",
+      "detail": "Verified prompt(100) + completion(150, including 90 reasoning) = 250 total billable tokens (zero double-counting) and $0 upstream provider cost"
+    },
+    {
+      "scenario": 22,
+      "name": "Public UI, WordPress proxy, R2 CAS idempotency & telemetry redaction",
+      "status": "PASS",
+      "detail": "Verified zero secret/reasoning leakage in UI, WordPress proxy, and GA4 telemetry, plus R2 etagDoesNotMatch='*' idempotency replay"
+    },
+    {
+      "scenario": 23,
+      "name": "Catalog freshness, stale expiry guard & public copy (Gap 1A)",
+      "status": "PASS",
+      "detail": "Verified publicCopyLabel='OpenRouter Free with eligible free models' and blocked explicit :free models when catalog cache is stale_expired"
+    },
+    {
+      "scenario": 24,
+      "name": "Local vs. upstream privacy enforcement & retry invariance (Gap 1B)",
+      "status": "PASS",
+      "detail": "Blocked caller privacy weakening locally (403), preserved data_collection='deny'+zdr=true across retries, and mapped upstream router data-policy rejection to 503"
+    },
+    {
+      "scenario": 25,
+      "name": "Complete removal of all reasoning blocks on model switch (Gap 1C)",
+      "status": "PASS",
+      "detail": "Removed all 3 reasoning block types (summary, text+signature, encrypted) on model switch and restarted cleanly from visible conversation"
+    },
+    {
+      "scenario": 26,
+      "name": "Aborted-stream accounting, partial settlement & cancellation quota guard (Gap 1D)",
+      "status": "PASS",
+      "detail": "Separated 5 accounting concepts, settled delivered tokens on client cancel, and blocked 4th request after 3 cancelled streams/min (429)"
+    },
+    {
+      "scenario": 27,
+      "name": "Unauthenticated balance guard, Idempotency payload scoping & Concurrent ledger CAS (Gap 1E & Section 2)",
+      "status": "PASS",
+      "detail": "Verified anonymous visitors see Sign in required, blocked mismatched Idempotency-Key reuse (409), and prevented concurrent ledger overspend (2x200, 2x402)"
+    },
+    {
+      "scenario": 28,
+      "name": "End-to-End 16-Step Real Authenticated User Journey (Section 3)",
+      "status": "PASS",
+      "detail": "Verified sign-in, 76-char key create/reveal/mask/revoke, streaming & continuation, draft vs executed skill distinction, R2 CAS approval + replay block, and durable ledger state"
+    }
+  ]
+}

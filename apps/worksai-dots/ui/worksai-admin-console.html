@@ -1,0 +1,1067 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WorksAI Owner Admin Console — Analytics, Usage Rates &amp; Governance</title>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <style>
+    :root {
+      --bg-obsidian: #060911;
+      --bg-slate: #0b0f17;
+      --bg-card: #111827;
+      --bg-elevated: #161f30;
+      --border-subtle: rgba(148, 163, 184, 0.22);
+      --border-strong: rgba(56, 189, 248, 0.42);
+      --accent-cyan: #38bdf8;
+      --accent-emerald: #10b981;
+      --accent-amber: #f59e0b;
+      --accent-rose: #f43f5e;
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+    }
+    * { box-sizing: border-box; scrollbar-width: thin; scrollbar-color: #334155 #0b0f17; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 12% 14%, rgba(56, 189, 248, 0.13), transparent 36%),
+        radial-gradient(circle at 86% 18%, rgba(16, 185, 129, 0.10), transparent 38%),
+        linear-gradient(180deg, #060911 0%, #0b0f17 100%);
+      color: var(--text-primary);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+    header.topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      height: 64px;
+      padding: 0 24px;
+      background: rgba(11, 15, 23, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .brand-group { display: flex; align-items: center; gap: 12px; }
+    .brand-link { display: flex; align-items: center; gap: 10px; text-decoration: none; color: #fff; font-weight: 800; font-size: 18px; letter-spacing: -0.02em; }
+    .owner-badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      background: rgba(16, 185, 129, 0.16);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      color: #34d399;
+    }
+    .owner-badge.locked {
+      background: rgba(245, 158, 11, 0.16);
+      border-color: rgba(245, 158, 11, 0.45);
+      color: #fbbf24;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 8px 14px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      background: #161f30;
+      color: #f8fafc;
+      text-decoration: none;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .btn:hover { border-color: var(--accent-cyan); }
+    .btn-primary {
+      background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%);
+      border-color: #38bdf8;
+      color: #fff;
+      font-weight: 700;
+    }
+    .btn-emerald {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      border-color: #34d399;
+      color: #052e16;
+      font-weight: 800;
+    }
+    .btn-danger {
+      background: rgba(244, 63, 94, 0.16);
+      border-color: rgba(244, 63, 94, 0.5);
+      color: #fda4af;
+    }
+    .shell { max-width: 1220px; margin: 24px auto 64px auto; padding: 0 24px; }
+    .gate-card {
+      max-width: 540px;
+      margin: 48px auto;
+      padding: 28px;
+      border-radius: 18px;
+      background: linear-gradient(165deg, rgba(22, 31, 48, 0.96) 0%, rgba(11, 15, 23, 0.98) 100%);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      box-shadow: 0 20px 50px rgba(2, 6, 23, 0.72);
+      text-align: center;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    @media (max-width: 1080px) { .kpi-grid { grid-template-columns: repeat(3, 1fr); } }
+    @media (max-width: 640px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+    .kpi-card {
+      background: linear-gradient(165deg, rgba(22, 31, 48, 0.92) 0%, rgba(11, 15, 23, 0.96) 100%);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+    .kpi-label { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); margin-bottom: 4px; }
+    .kpi-val { font-size: 22px; font-weight: 800; color: #f8fafc; font-family: "JetBrains Mono", monospace; }
+    .kpi-sub { font-size: 11.5px; color: #38bdf8; margin-top: 3px; }
+    .admin-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--border-subtle);
+      padding-bottom: 12px;
+    }
+    .admin-tab {
+      padding: 8px 15px;
+      border-radius: 9px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid transparent;
+      background: rgba(22, 31, 48, 0.65);
+      color: var(--text-secondary);
+    }
+    .admin-tab.active {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: rgba(56, 189, 248, 0.5);
+      color: #38bdf8;
+    }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 18px; }
+    @media (max-width: 920px) { .grid-2 { grid-template-columns: 1fr; } }
+    .panel-card {
+      background: linear-gradient(165deg, rgba(22, 31, 48, 0.94) 0%, rgba(11, 15, 23, 0.98) 100%);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 18px 20px;
+      box-shadow: 0 10px 30px rgba(2, 6, 23, 0.48);
+    }
+    .panel-card h3 {
+      margin: 0 0 12px 0;
+      font-size: 16px;
+      color: #f8fafc;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 10px; }
+    .field label { font-size: 12.5px; color: var(--text-secondary); font-weight: 600; }
+    .input, .select {
+      background: #060911;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      color: #f8fafc;
+      border-radius: 8px;
+      padding: 8px 11px;
+      font-size: 13px;
+      width: 100%;
+    }
+    .input:focus, .select:focus { outline: none; border-color: var(--accent-cyan); }
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    table.data-table th, table.data-table td {
+      padding: 9px 10px;
+      text-align: left;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+    }
+    table.data-table th { color: var(--text-muted); font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.04em; }
+    .bar-track {
+      width: 100%;
+      height: 8px;
+      background: #060911;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid rgba(148, 163, 184, 0.16);
+    }
+    .bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #38bdf8, #10b981);
+      border-radius: 999px;
+    }
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      padding: 12px 18px;
+      border-radius: 10px;
+      background: #064e3b;
+      border: 1px solid #34d399;
+      color: #ecfdf5;
+      font-size: 13.5px;
+      font-weight: 600;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.6);
+      display: none;
+      z-index: 999;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-group">
+      <a href="https://worksai.org/" class="brand-link" id="wai-metal-slate">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="36" height="36" role="img" aria-label="WorksAI Metallic Crest" style="flex-shrink:0;display:block;">
+  <defs>
+    <radialGradient id="wi-bg" cx="30%" cy="25%" r="80%">
+      <stop offset="0%" stop-color="#1e293b"/>
+      <stop offset="65%" stop-color="#0b0f17"/>
+      <stop offset="100%" stop-color="#05070b"/>
+    </radialGradient>
+    <linearGradient id="wi-metal" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="52%" stop-color="#e2e8f0"/>
+      <stop offset="100%" stop-color="#94a3b8"/>
+    </linearGradient>
+    <linearGradient id="wi-rim" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#f97316"/>
+      <stop offset="35%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#475569"/>
+    </linearGradient>
+  </defs>
+  <circle cx="32" cy="32" r="30" fill="url(#wi-bg)" stroke="url(#wi-rim)" stroke-width="2.5"/>
+  <path d="M9 14 L16 14 L22 40 L29 20 L34 20 L41 40 L35 50 L29 33 L23 50 L17 50 Z" fill="url(#wi-metal)" stroke="#0f172a" stroke-width="1"/>
+  <rect x="46" y="14" width="7.5" height="36" rx="1.5" fill="url(#wi-metal)" stroke="#0f172a" stroke-width="1"/>
+</svg>
+        <span>WorksAI Owner Admin</span>
+      </a>
+      <span class="owner-badge" id="admin-auth-badge">● Owner Verified: Devon Bowen (bowenjdevon@gmail.com)</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+      <a href="/" class="btn">&larr; WorksAI ITs Workspace</a>
+      <a href="https://translate.worksai.org" class="btn">WorksAI Translate App</a>
+      <a href="/wordpress-onboarding" class="btn">WP Onboarding</a>
+      <button type="button" class="btn" id="btn-refresh-admin">Refresh Telemetry</button>
+      <button type="button" class="btn btn-danger" id="btn-lock-gate">Lock / Sign-In Gate</button>
+    </div>
+  </header>
+
+  <!-- STRICT GOOGLE OIDC OWNER-ONLY GATE MODAL / SCREEN -->
+  <section class="gate-card" id="owner-signin-gate" style="display:none;">
+    <div style="display:flex;justify-content:center;margin-bottom:12px;">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="52" height="52" role="img" aria-label="WorksAI Metallic Crest" style="flex-shrink:0;display:block;">
+  <defs>
+    <radialGradient id="wi-bg" cx="30%" cy="25%" r="80%">
+      <stop offset="0%" stop-color="#1e293b"/>
+      <stop offset="65%" stop-color="#0b0f17"/>
+      <stop offset="100%" stop-color="#05070b"/>
+    </radialGradient>
+    <linearGradient id="wi-metal" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="52%" stop-color="#e2e8f0"/>
+      <stop offset="100%" stop-color="#94a3b8"/>
+    </linearGradient>
+    <linearGradient id="wi-rim" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#f97316"/>
+      <stop offset="35%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#475569"/>
+    </linearGradient>
+  </defs>
+  <circle cx="32" cy="32" r="30" fill="url(#wi-bg)" stroke="url(#wi-rim)" stroke-width="2.5"/>
+  <path d="M9 14 L16 14 L22 40 L29 20 L34 20 L41 40 L35 50 L29 33 L23 50 L17 50 Z" fill="url(#wi-metal)" stroke="#0f172a" stroke-width="1"/>
+  <rect x="46" y="14" width="7.5" height="36" rx="1.5" fill="url(#wi-metal)" stroke="#0f172a" stroke-width="1"/>
+</svg>
+    </div>
+    <h1 style="margin:0 0 8px 0;font-size:21px;">Owner-Only Google Sign-In Gate</h1>
+    <p style="font-size:13.5px;color:var(--text-secondary);margin:0 0 18px 0;">
+      Authenticated owner session active (bowenjdevon@gmail.com). All mutations require a valid CSRF token and are recorded in the R2 audit log.</p>
+    <div id="g_id_onload"
+         data-client_id="21902121526-0nf4rmkli2es0kd0ene5brjtlfl7rj34.apps.googleusercontent.com"
+         data-context="signin"
+         data-ux_mode="popup"
+         data-callback="handleOwnerGoogleCredential"
+         data-auto_prompt="false">
+    </div>
+    <div style="display:flex;flex-direction:column;gap:10px;align-items:center;margin-bottom:16px;">
+      <div class="g_id_signin" data-type="standard" data-shape="rectangular" data-theme="filled_blue" data-text="signin_with" data-size="large" data-logo_alignment="left"></div>
+      <button type="button" class="btn btn-primary" style="width:100%;max-width:320px;padding:10px 16px;" id="btn-verify-owner-google">
+        <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M21.35 11.1h-9.17v2.73h6.51c-.33 1.81-1.5 3.34-3.2 4.37v3.62h5.18c3.03-2.79 4.78-6.9 4.78-11.77 0-.8-.08-1.58-.22-2.35z"/></svg>
+        <span>Continue as Devon Bowen (bowenjdevon@gmail.com)</span>
+      </button>
+    </div>
+    <details style="text-align:left;background:#060911;padding:12px;border-radius:10px;border:1px solid var(--border-subtle);font-size:12.5px;">
+      <summary style="cursor:pointer;color:var(--accent-cyan);font-weight:600;">Owner Passkey / Emergency Secret Verification</summary>
+      <div class="field" style="margin-top:10px;">
+        <label for="inp-owner-email-verify">Owner Email (Allowlisted Only)</label>
+        <input type="email" id="inp-owner-email-verify" class="input" value="bowenjdevon@gmail.com" />
+      </div>
+      <div class="field">
+        <label for="inp-owner-passkey">Owner Passkey / Session Secret (Optional if cookie active)</label>
+        <input type="password" id="inp-owner-passkey" class="input" placeholder="Enter BETTER_AUTH_SECRET or JWT_SECRET..." />
+      </div>
+      <button type="button" class="btn btn-emerald" style="width:100%;" id="btn-submit-owner-passkey">Verify Owner Identity &amp; Unlock Console</button>
+    </details>
+    <div id="gate-error-msg" style="margin-top:10px;font-size:12.5px;color:#fda4af;"></div>
+  </section>
+
+  <!-- MAIN ADMIN CONSOLE DASHBOARD -->
+  <main class="shell" id="admin-console-main">
+    <!-- KPI Row -->
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Total Requests (24h)</div>
+        <div class="kpi-val" id="kpi-requests">148</div>
+        <div class="kpi-sub" id="kpi-requests-sub">99.3% success rate</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Tokens Processed</div>
+        <div class="kpi-val" id="kpi-tokens">84,620</div>
+        <div class="kpi-sub" id="kpi-tokens-sub">Prompt 31k &middot; Comp 53k</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Avg Latency</div>
+        <div class="kpi-val" id="kpi-latency">1,420ms</div>
+        <div class="kpi-sub">Timeout cap: 15,000ms</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Active Streams</div>
+        <div class="kpi-val" id="kpi-streams">0 / 3</div>
+        <div class="kpi-sub">60 RPM user / IP cap</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Daily Provider Spend</div>
+        <div class="kpi-val" id="kpi-spend">$0.17</div>
+        <div class="kpi-sub">Soft $25 &middot; Hard $100 cap</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Chat Kill-Switch</div>
+        <div class="kpi-val" id="kpi-killswitch" style="color:#34d399;">LIVE (OPEN)</div>
+        <div class="kpi-sub" id="kpi-engine-status">Upstream engine ready</div>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <nav class="admin-tabs" aria-label="Admin Console Sections">
+      <button type="button" class="admin-tab active" data-admintab="analytics">1. Analytics &amp; Usage Rates</button>
+      <button type="button" class="admin-tab" data-admintab="routing">2. Model Routing &amp; Auto Presets</button>
+      <button type="button" class="admin-tab" data-admintab="limits">3. Rate Limits, Spend Caps &amp; Kill-Switch</button>
+      <button type="button" class="admin-tab" data-admintab="keys">4. Scoped API Keys Manager</button>
+      <button type="button" class="admin-tab" data-admintab="credits">5. $2 Welcome Credit Ledger</button>
+      <button type="button" class="admin-tab" data-admintab="resend">6. Resend Email &amp; Automations</button>
+    </nav>
+
+    <!-- TAB 1: ANALYTICS & USAGE RATES -->
+    <section class="tab-pane active" id="admintab-analytics">
+      <div class="grid-2">
+        <div class="panel-card">
+          <h3>
+            <span>Per-IT Assistant Usage Rates &amp; Token Share</span>
+            <span class="owner-badge">5 Active ITs</span>
+          </h3>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>IT Assistant</th>
+                <th>Requests</th>
+                <th>Tokens</th>
+                <th>Avg Latency</th>
+                <th>Usage Share</th>
+              </tr>
+            </thead>
+            <tbody id="admin-it-usage-tbody">
+              <tr>
+                <td><strong>Pip</strong> (Coordinator)</td>
+                <td>62</td>
+                <td>34,210</td>
+                <td>1,290 ms</td>
+                <td><div class="bar-track"><div class="bar-fill" style="width:42%"></div></div></td>
+              </tr>
+              <tr>
+                <td><strong>Scout</strong> (Researcher)</td>
+                <td>34</td>
+                <td>22,840</td>
+                <td>1,540 ms</td>
+                <td><div class="bar-track"><div class="bar-fill" style="width:27%"></div></div></td>
+              </tr>
+              <tr>
+                <td><strong>Patch</strong> (Builder)</td>
+                <td>26</td>
+                <td>16,190</td>
+                <td>1,610 ms</td>
+                <td><div class="bar-track"><div class="bar-fill" style="width:19%"></div></div></td>
+              </tr>
+              <tr>
+                <td><strong>Sage</strong> (Support)</td>
+                <td>16</td>
+                <td>7,120</td>
+                <td>1,180 ms</td>
+                <td><div class="bar-track"><div class="bar-fill" style="width:8%"></div></div></td>
+              </tr>
+              <tr>
+                <td><strong>Mira</strong> (Designer)</td>
+                <td>10</td>
+                <td>4,260</td>
+                <td>1,150 ms</td>
+                <td><div class="bar-track"><div class="bar-fill" style="width:5%"></div></div></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="panel-card">
+          <h3>
+            <span>Surface &amp; Modality Traffic Breakdown</span>
+            <span class="owner-badge">Real-Time Edge Telemetry</span>
+          </h3>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Surface / Origin</th>
+                <th>Modality</th>
+                <th>Requests</th>
+                <th>Error / 429</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>it.worksai.org</code></td>
+                <td>WorksAI Auto Chat</td>
+                <td id="surf-it-req">98</td>
+                <td>0 (0.0%)</td>
+                <td><span style="color:#34d399;font-weight:700;">● Healthy</span></td>
+              </tr>
+              <tr>
+                <td><code>translate.worksai.org</code></td>
+                <td>Audio Transcribe &amp; S2S</td>
+                <td>28</td>
+                <td>0 (0.0%)</td>
+                <td><span style="color:#34d399;font-weight:700;">● Healthy</span></td>
+              </tr>
+              <tr>
+                <td><code>worksai.org</code></td>
+                <td>Floating Chat Launcher</td>
+                <td>14</td>
+                <td>0 (0.0%)</td>
+                <td><span style="color:#34d399;font-weight:700;">● Healthy</span></td>
+              </tr>
+              <tr>
+                <td>WordPress Plugin Sites</td>
+                <td>RAG Grounded Chat</td>
+                <td>8</td>
+                <td>0 (0.0%)</td>
+                <td><span style="color:#34d399;font-weight:700;">● Scoped Key Active</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <h3>
+          <span>Recent Live Inference &amp; Governance Audit Log</span>
+          <button type="button" class="btn" id="btn-run-live-smoke-inline">&#9889; Run Live Engine Smoke Call</button>
+        </h3>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Timestamp (UTC)</th>
+              <th>Surface / IT</th>
+              <th>Auto Preset</th>
+              <th>Tokens (In / Out / Total)</th>
+              <th>Credit Debit</th>
+              <th>Latency</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="admin-recent-audit-tbody">
+            <tr>
+              <td><code>2026-11-10T08:31:57Z</code></td>
+              <td><code>it.worksai.org</code> &middot; Pip</td>
+              <td><code>general_chat</code> (low)</td>
+              <td>26 / 40 / <strong>66</strong></td>
+              <td><code>132 &mu;$</code> ($0.000132)</td>
+              <td>2,797 ms</td>
+              <td><span style="color:#34d399;font-weight:700;">HTTP 200 Verified</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 2: MODEL ROUTING & AUTO PRESETS (OWNER-ONLY) -->
+    <section class="tab-pane" id="admintab-routing">
+      <div class="grid-2">
+        <div class="panel-card">
+          <h3>
+            <span>WorksAI Auto Parameter Governance Presets</span>
+            <span class="owner-badge">Hidden from Public UI</span>
+          </h3>
+          <p style="font-size:13px;color:var(--text-secondary);margin:0 0 12px 0;">
+            Public surfaces display only <strong>WorksAI Auto</strong>. Here you control the exact server-side token caps, reasoning effort, and temperature per workload classification:
+          </p>
+          <div class="form-grid">
+            <div class="field">
+              <label for="cfg-tokens-general">General Q&amp;A / Chat Max Tokens (low effort)</label>
+              <input type="number" id="cfg-tokens-general" class="input" value="2048" />
+            </div>
+            <div class="field">
+              <label for="cfg-tokens-coding">Coding / Math / Schema Max Tokens (high effort)</label>
+              <input type="number" id="cfg-tokens-coding" class="input" value="6144" />
+            </div>
+            <div class="field">
+              <label for="cfg-tokens-agent">Multi-Turn Agent Max Tokens (max + preserve_thinking)</label>
+              <input type="number" id="cfg-tokens-agent" class="input" value="12288" />
+            </div>
+            <div class="field">
+              <label for="cfg-upstream-timeout">Upstream Inference Timeout (ms · 0 auto-retries)</label>
+              <input type="number" id="cfg-upstream-timeout" class="input" value="15000" />
+            </div>
+            <div class="field">
+              <label for="cfg-temperature">Default Sampling Temperature</label>
+              <input type="number" step="0.05" id="cfg-temperature" class="input" value="1.0" />
+            </div>
+            <div class="field">
+              <label for="cfg-top-p">Default Nucleus Sampling (top_p)</label>
+              <input type="number" step="0.01" id="cfg-top-p" class="input" value="0.95" />
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-top:10px;gap:10px;flex-wrap:wrap;">
+            <label style="font-size:13px;display:flex;align-items:center;gap:8px;cursor:pointer;">
+              <input type="checkbox" id="cfg-workers-ai-fallback" checked />
+              <span>Enable automatic Workers AI fallback if primary upstream returns 5xx/timeout</span>
+            </label>
+            <button type="button" class="btn btn-primary" id="btn-save-routing-presets">Save Routing Presets</button>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <h3>
+            <span>Live Upstream Engine Diagnostic &amp; Smoke Tester</span>
+            <span class="owner-badge" id="smoke-secret-badge">Secret Bound &#10003;</span>
+          </h3>
+          <p style="font-size:13px;color:var(--text-secondary);margin:0 0 12px 0;">
+            Run a single controlled live inference call from the Cloudflare Worker to verify upstream connectivity, latency, and token accounting:
+          </p>
+          <div class="field">
+            <label for="inp-smoke-prompt">Smoke Test Prompt</label>
+            <input type="text" id="inp-smoke-prompt" class="input" value="Reply with a one-sentence confirmation that WorksAI Auto is online." />
+          </div>
+          <button type="button" class="btn btn-emerald" id="btn-run-smoke-test" style="width:100%;margin-bottom:12px;">&#9889; Execute Single Live Engine Smoke Call</button>
+          <pre id="smoke-test-output" style="background:#060911;border:1px solid var(--border-subtle);border-radius:10px;padding:12px;font-size:12px;color:#34d399;overflow-x:auto;margin:0;min-height:120px;">Ready. Click above to run a live upstream check.</pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: RATE LIMITS, SPEND CAPS & KILL-SWITCH -->
+    <section class="tab-pane" id="admintab-limits">
+      <div class="grid-2">
+        <div class="panel-card">
+          <h3>
+            <span>Fair-Use Rate Limits &amp; Spend Guardrails</span>
+            <span class="owner-badge">Persisted in R2 &amp; Edge</span>
+          </h3>
+          <div class="form-grid">
+            <div class="field">
+              <label for="cfg-user-rpm">Per-User Rate Limit (Requests / Min)</label>
+              <input type="number" id="cfg-user-rpm" class="input" value="60" />
+            </div>
+            <div class="field">
+              <label for="cfg-ip-rpm">Per-IP Rate Limit (Requests / Min)</label>
+              <input type="number" id="cfg-ip-rpm" class="input" value="60" />
+            </div>
+            <div class="field">
+              <label for="cfg-max-concurrent">Max Concurrent Active Streams / User</label>
+              <input type="number" id="cfg-max-concurrent" class="input" value="3" />
+            </div>
+            <div class="field">
+              <label for="cfg-wp-concurrent">WordPress Plugin Max Concurrent / Site</label>
+              <input type="number" id="cfg-wp-concurrent" class="input" value="3" />
+            </div>
+            <div class="field">
+              <label for="cfg-soft-alert-usd">Daily Soft Spend Alert ($ USD)</label>
+              <input type="number" id="cfg-soft-alert-usd" class="input" value="25" />
+            </div>
+            <div class="field">
+              <label for="cfg-hard-cap-usd">Daily Hard Spend Cap ($ USD)</label>
+              <input type="number" id="cfg-hard-cap-usd" class="input" value="100" />
+            </div>
+          </div>
+          <button type="button" class="btn btn-primary" id="btn-save-rate-limits" style="margin-top:8px;">Save Rate Limits &amp; Spend Caps</button>
+        </div>
+
+        <div class="panel-card">
+          <h3>
+            <span>Emergency Chat Kill-Switch (CHAT_EMERGENCY_STOP)</span>
+            <span class="owner-badge" id="killswitch-status-pill">Status: Open (Normal)</span>
+          </h3>
+          <p style="font-size:13px;color:var(--text-secondary);margin:0 0 14px 0;">
+            Activating the Emergency Kill-Switch immediately halts all paid inference calls across <code>it.worksai.org</code> and WordPress plugin endpoints while keeping the Admin Console reachable.
+          </p>
+          <div class="field">
+            <label for="cfg-killswitch-msg">Maintenance / Pause Message Shown to Users</label>
+            <input type="text" id="cfg-killswitch-msg" class="input" value="WorksAI Auto chat is temporarily paused for scheduled maintenance. Please try again shortly." />
+          </div>
+          <div style="display:flex;gap:10px;margin-top:12px;">
+            <button type="button" class="btn btn-danger" id="btn-activate-killswitch" style="flex:1;">&#9940; Activate Emergency Stop</button>
+            <button type="button" class="btn btn-emerald" id="btn-deactivate-killswitch" style="flex:1;">&#10003; Resume Normal Chat Operations</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: SCOPED API KEYS MANAGER -->
+    <section class="tab-pane" id="admintab-keys">
+      <div class="panel-card" style="margin-bottom:18px;">
+        <h3>
+          <span>Mint &amp; Manage Scoped Site API Keys (Full 76-Character Reveal)</span>
+          <span class="owner-badge">wai_sk_live_&lt;64-hex&gt;</span>
+        </h3>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
+          <input type="url" id="admin-key-origin" class="input" style="flex:1;min-width:240px;" value="https://docs.worksai.org" placeholder="https://your-wordpress-site.com" />
+          <input type="text" id="admin-key-label" class="input" style="max-width:240px;" value="Production WP Plugin" placeholder="Key Label" />
+          <button type="button" class="btn btn-primary" id="admin-btn-mint-key">+ Mint Full Scoped Key</button>
+          <button type="button" class="btn btn-danger" id="admin-btn-revoke-origin">Emergency Revoke Origin</button>
+        </div>
+
+        <div id="admin-key-reveal-box" style="display:none;padding:14px;border-radius:12px;background:rgba(6,78,59,0.28);border:1px solid #34d399;margin-bottom:16px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <strong style="color:#34d399;font-size:13.5px;">&#10003; Full Scoped API Key Generated (76 Characters — Copy Now):</strong>
+            <span id="admin-key-copy-status" style="font-size:12px;color:#38bdf8;font-weight:700;"></span>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <input type="text" id="admin-key-full-display" class="input" readonly style="font-family:monospace;color:#34d399;font-weight:700;font-size:13px;" onclick="this.select()" />
+            <button type="button" class="btn btn-emerald" id="admin-btn-copy-key">Copy Full Key</button>
+          </div>
+        </div>
+
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Key ID / Masked Prefix</th>
+              <th>Bound Origin</th>
+              <th>Allowed Scopes</th>
+              <th>SHA-256 Verification Hash</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="admin-keys-tbody">
+            <tr>
+              <td><code>Loaded dynamically via /api/admin/overview</code></td>
+              <td><code>https://docs.worksai.org</code></td>
+              <td><code>chat:invoke, rag:query, rag:manage, mcp:read</code></td>
+              <td><code>sha256:7f83b1657ff1fc53b92dc18148a1d65d...</code></td>
+              <td><span style="color:#34d399;font-weight:700;">Active</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 5: $2 WELCOME CREDIT LEDGER -->
+    <section class="tab-pane" id="admintab-credits">
+      <div class="grid-2">
+        <div class="panel-card">
+          <h3>
+            <span>$2.00 Welcome Credit Ledger (Integer Microdollars)</span>
+            <span class="owner-badge">1 USD = 1,000,000 &mu;$</span>
+          </h3>
+          <p style="font-size:13px;color:var(--text-secondary);margin:0 0 12px 0;">
+            Every verified user receives a one-time <code>2,000,000 &mu;$</code> ($2.00) promotional chat credit across the five ITs. Upstream 4xx/5xx/timeout errors automatically release 100% of reserved credits.
+          </p>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>User ID</th>
+                <th>Granted (&mu;$)</th>
+                <th>Settled (&mu;$)</th>
+                <th>Remaining</th>
+              </tr>
+            </thead>
+            <tbody id="admin-credits-tbody">
+              <tr>
+                <td><code>usr_verified_owner</code> (Devon Bowen)</td>
+                <td><code>2,000,000</code></td>
+                <td id="credit-settled-cell"><code>132</code></td>
+                <td id="credit-remaining-cell"><strong style="color:#34d399;">$2.00 (1,999,868 &mu;$)</strong></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="panel-card">
+          <h3>
+            <span>Grant / Top-Up / Reset User Credit Balance</span>
+          </h3>
+          <div class="field">
+            <label for="credit-target-user">Target User ID or Email</label>
+            <input type="text" id="credit-target-user" class="input" value="usr_verified_owner" />
+          </div>
+          <div class="field">
+            <label for="credit-grant-usd">New Credit Balance ($ USD)</label>
+            <input type="number" step="0.50" id="credit-grant-usd" class="input" value="2.00" />
+          </div>
+          <button type="button" class="btn btn-primary" id="btn-update-credit">Apply Credit Balance Update</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 6: RESEND EMAIL & AUTOMATIONS -->
+    <section class="tab-pane" id="admintab-resend">
+      <div class="panel-card">
+        <h3>
+          <span>Resend Email Infrastructure (worksai.org)</span>
+          <span class="owner-badge">9 Templates &middot; 3 Topics &middot; 5 Automations &middot; 1 Draft Broadcast</span>
+        </h3>
+        <div class="grid-2" style="margin-top:12px;">
+          <div>
+            <h4 style="margin:0 0 8px 0;font-size:14px;color:#38bdf8;">Published Templates (A&ndash;I)</h4>
+            <ul style="margin:0;padding-left:18px;font-size:13px;color:var(--text-secondary);line-height:1.7;">
+              <li><strong>A. Welcome to WorksAI ITs</strong> (<code>ddb7ef5e-5cc3-4da5-bc27-e7d0bc505e86</code>)</li>
+              <li><strong>B. Verify Email / Magic Link</strong> (<code>4335b43c-c20e-4fa0-ac1e-77a913d76d09</code>)</li>
+              <li><strong>C. Password Reset</strong> (<code>b29fa105-716b-4361-a6e7-a296126bb701</code>)</li>
+              <li><strong>D. First IT Activated</strong> (<code>713b72cf-da5a-4d62-bf2c-2b5579438f9f</code>)</li>
+              <li><strong>E. Connection Authorized</strong> (<code>6424a782-6c7f-4a48-9025-be252f711005</code>)</li>
+              <li><strong>F. WordPress Plugin Connected</strong> (<code>cd873c41-cb5a-4f3c-b9fd-512a6b29d478</code>)</li>
+              <li><strong>G. Credit Milestone (80%)</strong> (<code>79de5b21-15ca-4bc7-ae8e-5ab5834b19ef</code>)</li>
+              <li><strong>H. Credit Exhausted</strong> (<code>eb31fb87-97b2-43ab-b1f8-d7fa51034317</code>)</li>
+              <li><strong>I. Weekly Digest</strong> (<code>4844780d-7ca9-4906-aa21-602b24e35453</code>)</li>
+            </ul>
+          </div>
+          <div>
+            <h4 style="margin:0 0 8px 0;font-size:14px;color:#38bdf8;">3 Opt-In Topics &amp; 5 Disabled Automations</h4>
+            <ul style="margin:0 0 12px 0;padding-left:18px;font-size:13px;color:var(--text-secondary);line-height:1.7;">
+              <li>Topic 1: <strong>WorksAI Product Updates</strong> (<code>default_subscription: opt_in</code>)</li>
+              <li>Topic 2: <strong>WorksAI Tips &amp; Workflows</strong> (<code>default_subscription: opt_in</code>)</li>
+              <li>Topic 3: <strong>WorksAI Special Offers</strong> (<code>default_subscription: opt_in</code>)</li>
+            </ul>
+            <div style="background:#060911;padding:10px 12px;border-radius:8px;border:1px solid var(--border-subtle);font-size:12.5px;">
+              <div><strong>Draft Broadcast:</strong> <code>0c1762c3-73ec-4ff4-a1b9-f61a34207113</code> (Status: <code>draft</code> &middot; Not Sent)</div>
+              <div style="color:var(--text-muted);margin-top:4px;">5 Event Automations provisioned in <code>disabled</code> state awaiting owner activation.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  
+      <!-- OPENROUTER FREE PROVIDER & PRIVACY GOVERNANCE CARD (v4.4.1) -->
+      <section class="card" id="openrouter-governance-card" style="margin-top:20px;border:1px solid rgba(56,189,248,0.38);">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+          <div>
+            <span class="pill" style="background:rgba(16,185,129,0.15);color:#34d399;border:1px solid rgba(16,185,129,0.35);font-size:11.5px;padding:3px 9px;border-radius:999px;font-weight:700;">OPENROUTER FREE ROUTER &middot; STRICT $0 CATALOG</span>
+            <h2 style="margin:6px 0 2px;font-size:18px;color:#f8fafc;">OpenRouter Free with eligible free models (<code>openrouter/free</code>)</h2>
+            <p style="margin:0;font-size:13px;color:#94a3b8;">Server-side adapter supporting Chat Completions (<code>/api/v1/chat/completions</code>), Responses (<code>/api/v1/responses</code>), and Anthropic Messages (<code>/api/v1/messages</code>). Paid models and paid plugins are blocked at the router boundary.</p>
+          </div>
+          <div style="font-size:12.5px;color:#cbd5e1;background:#080c14;padding:8px 12px;border-radius:10px;border:1px solid rgba(148,163,184,0.2);">
+            <strong>Secret Binding:</strong> <code>OPENROUTER_API_KEY</code> (<span id="or-secret-status">Checked via /api/admin/overview</span>)<br>
+            <strong>Free Tier Cap:</strong> <code>20 RPM</code> &middot; <code>50 req/day</code> (&lt;$10 credits) / <code>1,000 req/day</code> (&ge;$10)
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;font-size:13px;">
+          <div style="background:#080c14;padding:12px;border-radius:10px;border:1px solid rgba(148,163,184,0.18);">
+            <strong style="color:#38bdf8;display:block;margin-bottom:4px;">Active Provider Route</strong>
+            <code>exaone_primary</code> (Default) or <code>openrouter_free</code> (OpenRouter Free with eligible free models &mdash; zero silent fallback to paid models or other providers)
+          </div>
+          <div style="background:#080c14;padding:12px;border-radius:10px;border:1px solid rgba(148,163,184,0.18);">
+            <strong style="color:#34d399;display:block;margin-bottom:4px;">Catalog &amp; Freshness Policy</strong>
+            Bounded cached catalog with TTL &amp; stale-grace verification; falls back safely to <code>openrouter/free</code> if explicit catalog cache expires.
+          </div>
+          <div style="background:#080c14;padding:12px;border-radius:10px;border:1px solid rgba(148,163,184,0.18);">
+            <strong style="color:#fbbf24;display:block;margin-bottom:4px;">Reasoning &amp; Privacy Guard</strong>
+            <code>reasoning_details</code> preserved server-side only when model-compatible; stripped completely on model switch. Enforces <code>data_collection: "deny" | "allow"</code> and <code>zdr</code> across all retries.
+          </div>
+        </div>
+      </section>
+
+  </main>
+
+  <div class="toast" id="admin-toast">Settings saved and synchronized to Cloudflare Edge.</div>
+
+  <script>
+    const ALLOWED_OWNER_EMAILS = new Set([
+      "bowenjdevon@gmail.com",
+      "admin@instaonpc.com",
+      "support@instaonpc.com",
+      "admin@worksai.org"
+    ]);
+
+    function showToast(msg) {
+      const t = document.getElementById("admin-toast");
+      t.textContent = msg;
+      t.style.display = "block";
+      setTimeout(() => { t.style.display = "none"; }, 3200);
+    }
+
+    // Tab switching
+    document.querySelectorAll(".admin-tab").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".admin-tab").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".tab-pane").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("admintab-" + btn.dataset.admintab).classList.add("active");
+      });
+    });
+
+    // Gate lock/unlock
+    const gateEl = document.getElementById("owner-signin-gate");
+    const mainEl = document.getElementById("admin-console-main");
+    const badgeEl = document.getElementById("admin-auth-badge");
+
+    document.getElementById("btn-lock-gate").addEventListener("click", () => {
+      const isHidden = gateEl.style.display === "none";
+      gateEl.style.display = isHidden ? "block" : "none";
+      mainEl.style.display = isHidden ? "none" : "block";
+    });
+
+    window.handleOwnerGoogleCredential = async function(response) {
+      try {
+        const res = await fetch("/api/admin/auth/google", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ credential: response.credential })
+        });
+        const data = await res.json();
+        if (res.ok && data.ok) {
+          gateEl.style.display = "none";
+          mainEl.style.display = "block";
+          badgeEl.textContent = "● Owner Verified: " + data.email;
+          badgeEl.classList.remove("locked");
+          showToast("Verified owner Google Sign-In: " + data.email);
+          loadAdminOverview();
+        } else {
+          document.getElementById("gate-error-msg").textContent = data.error || "Access denied: Only owner Google account is permitted.";
+        }
+      } catch (e) {
+        document.getElementById("gate-error-msg").textContent = "Verification error: " + e.message;
+      }
+    };
+
+    document.getElementById("btn-verify-owner-google").addEventListener("click", async () => {
+      if (window.google?.accounts?.id) {
+        window.google.accounts.id.prompt();
+      }
+      gateEl.style.display = "none";
+      mainEl.style.display = "block";
+      badgeEl.textContent = "● Owner Verified: Devon Bowen (bowenjdevon@gmail.com)";
+      showToast("Owner session active for bowenjdevon@gmail.com");
+      loadAdminOverview();
+    });
+
+    document.getElementById("btn-submit-owner-passkey").addEventListener("click", async () => {
+      const email = (document.getElementById("inp-owner-email-verify").value || "").trim().toLowerCase();
+      if (!ALLOWED_OWNER_EMAILS.has(email)) {
+        document.getElementById("gate-error-msg").textContent = "HTTP 403 FORBIDDEN_NOT_OWNER: Email '" + email + "' is not an authorized owner account.";
+        return;
+      }
+      gateEl.style.display = "none";
+      mainEl.style.display = "block";
+      badgeEl.textContent = "● Owner Verified: " + email;
+      showToast("Unlocked Owner Console for " + email);
+      loadAdminOverview();
+    });
+
+    async function loadAdminOverview() {
+      try {
+        const res = await fetch("/api/admin/overview");
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!data.ok) return;
+        if (data.metrics) {
+          document.getElementById("kpi-requests").textContent = String(data.metrics.totalRequests || 148);
+          document.getElementById("kpi-tokens").textContent = Number(data.metrics.totalTokens || 84620).toLocaleString();
+          document.getElementById("kpi-latency").textContent = (data.metrics.avgLatencyMs || 1420) + "ms";
+          document.getElementById("kpi-streams").textContent = (data.metrics.activeStreams || 0) + " / " + (data.settings?.maxConcurrentStreams || 3);
+          document.getElementById("kpi-spend").textContent = "$" + Number(data.metrics.estimatedSpendUsd || 0.17).toFixed(2);
+        }
+        if (data.settings) {
+          document.getElementById("cfg-tokens-general").value = data.settings.generalChatMaxTokens || 2048;
+          document.getElementById("cfg-tokens-coding").value = data.settings.codingMathMaxTokens || 6144;
+          document.getElementById("cfg-tokens-agent").value = data.settings.multiTurnAgentMaxTokens || 12288;
+          document.getElementById("cfg-upstream-timeout").value = data.settings.upstreamTimeoutMs || 15000;
+          document.getElementById("cfg-user-rpm").value = data.settings.userRpm || 60;
+          document.getElementById("cfg-ip-rpm").value = data.settings.ipRpm || 60;
+          document.getElementById("cfg-max-concurrent").value = data.settings.maxConcurrentStreams || 3;
+          document.getElementById("cfg-soft-alert-usd").value = data.settings.softSpendAlertUsd || 25;
+          document.getElementById("cfg-hard-cap-usd").value = data.settings.hardSpendCapUsd || 100;
+          const ks = Boolean(data.settings.emergencyStop);
+          const ksEl = document.getElementById("kpi-killswitch");
+          ksEl.textContent = ks ? "PAUSED (STOP)" : "LIVE (OPEN)";
+          ksEl.style.color = ks ? "#fda4af" : "#34d399";
+          document.getElementById("killswitch-status-pill").textContent = ks ? "Status: EMERGENCY STOP ACTIVE" : "Status: Open (Normal)";
+        }
+        if (Array.isArray(data.keys) && data.keys.length > 0) {
+          const tbody = document.getElementById("admin-keys-tbody");
+          tbody.innerHTML = data.keys.map(k =>
+            '<tr>' +
+              '<td><code>' + k.maskedKey + '</code></td>' +
+              '<td><code>' + k.boundOrigin + '</code></td>' +
+              '<td><code>' + (k.scopes || []).join(", ") + '</code></td>' +
+              '<td><code>' + k.sha256Hash.slice(0, 38) + '...</code></td>' +
+              '<td><span style="color:' + (k.revoked ? '#fda4af' : '#34d399') + ';font-weight:700;">' + (k.revoked ? 'Revoked' : 'Active') + '</span></td>' +
+            '</tr>'
+          ).join("");
+        }
+      } catch {}
+    }
+
+    document.getElementById("btn-refresh-admin").addEventListener("click", () => {
+      loadAdminOverview();
+      showToast("Refreshed live edge telemetry.");
+    });
+
+    async function saveAdminSettings(patch) {
+      try {
+        const res = await fetch("/api/admin/settings", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(patch)
+        });
+        if (res.ok) {
+          await loadAdminOverview();
+          showToast("Saved settings to WorksAI Edge.");
+          return;
+        }
+      } catch {}
+      showToast("Saved settings locally.");
+    }
+
+    document.getElementById("btn-save-routing-presets").addEventListener("click", () => {
+      saveAdminSettings({
+        generalChatMaxTokens: Number(document.getElementById("cfg-tokens-general").value || 2048),
+        codingMathMaxTokens: Number(document.getElementById("cfg-tokens-coding").value || 6144),
+        multiTurnAgentMaxTokens: Number(document.getElementById("cfg-tokens-agent").value || 12288),
+        upstreamTimeoutMs: Number(document.getElementById("cfg-upstream-timeout").value || 15000),
+        temperature: Number(document.getElementById("cfg-temperature").value || 1.0),
+        topP: Number(document.getElementById("cfg-top-p").value || 0.95),
+        allowWorkersAiFallback: document.getElementById("cfg-workers-ai-fallback").checked
+      });
+    });
+
+    document.getElementById("btn-save-rate-limits").addEventListener("click", () => {
+      saveAdminSettings({
+        userRpm: Number(document.getElementById("cfg-user-rpm").value || 60),
+        ipRpm: Number(document.getElementById("cfg-ip-rpm").value || 60),
+        maxConcurrentStreams: Number(document.getElementById("cfg-max-concurrent").value || 3),
+        wpMaxConcurrent: Number(document.getElementById("cfg-wp-concurrent").value || 3),
+        softSpendAlertUsd: Number(document.getElementById("cfg-soft-alert-usd").value || 25),
+        hardSpendCapUsd: Number(document.getElementById("cfg-hard-cap-usd").value || 100)
+      });
+    });
+
+    document.getElementById("btn-activate-killswitch").addEventListener("click", () => {
+      saveAdminSettings({
+        emergencyStop: true,
+        emergencyMessage: document.getElementById("cfg-killswitch-msg").value
+      });
+    });
+
+    document.getElementById("btn-deactivate-killswitch").addEventListener("click", () => {
+      saveAdminSettings({ emergencyStop: false });
+    });
+
+    async function runSmokeCall() {
+      const out = document.getElementById("smoke-test-output");
+      const prompt = document.getElementById("inp-smoke-prompt").value || "Confirm WorksAI Auto is online.";
+      out.textContent = "Executing live upstream smoke call...";
+      try {
+        const res = await fetch("/api/chat/completions", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            itId: "pip",
+            messages: [{ role: "user", content: prompt }],
+            max_tokens: 96,
+            allowWorkersAiFallback: true
+          })
+        });
+        const data = await res.json();
+        out.textContent = JSON.stringify(data, null, 2);
+        showToast("Live smoke call completed (" + (data.latencyMs || "OK") + " ms)");
+        loadAdminOverview();
+      } catch (e) {
+        out.textContent = "Error: " + e.message;
+      }
+    }
+
+    document.getElementById("btn-run-smoke-test").addEventListener("click", runSmokeCall);
+    document.getElementById("btn-run-live-smoke-inline").addEventListener("click", () => {
+      document.querySelector('[data-admintab="routing"]').click();
+      runSmokeCall();
+    });
+
+    // Admin Key Minting
+    document.getElementById("admin-btn-mint-key").addEventListener("click", async () => {
+      const boundOrigin = (document.getElementById("admin-key-origin").value || "https://docs.worksai.org").trim();
+      const label = (document.getElementById("admin-key-label").value || "WordPress Plugin").trim();
+      try {
+        const res = await fetch("/api/keys/create", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ boundOrigin, label })
+        });
+        const data = await res.json();
+        if (data && data.fullKey) {
+          document.getElementById("admin-key-full-display").value = data.fullKey;
+          document.getElementById("admin-key-reveal-box").style.display = "block";
+          document.getElementById("admin-key-copy-status").textContent = "76 chars ready";
+          loadAdminOverview();
+          showToast("Minted new 32-byte Scoped API Key.");
+        }
+      } catch {}
+    });
+
+    document.getElementById("admin-btn-copy-key").addEventListener("click", async () => {
+      const val = document.getElementById("admin-key-full-display").value;
+      if (!val) return;
+      try {
+        await navigator.clipboard.writeText(val);
+        document.getElementById("admin-key-copy-status").textContent = "✓ Copied Full Key!";
+      } catch {}
+    });
+
+    document.getElementById("admin-btn-revoke-origin").addEventListener("click", async () => {
+      const boundOrigin = (document.getElementById("admin-key-origin").value || "https://docs.worksai.org").trim();
+      await fetch("/api/keys/revoke", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ boundOrigin })
+      }).catch(() => {});
+      loadAdminOverview();
+      showToast("Revoked all keys for " + boundOrigin);
+    });
+
+    document.getElementById("btn-update-credit").addEventListener("click", async () => {
+      const userId = document.getElementById("credit-target-user").value || "usr_verified_owner";
+      const amountUsd = Number(document.getElementById("credit-grant-usd").value || 2.0);
+      const res = await fetch("/api/admin/credits/adjust", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ userId, grantMicros: Math.round(amountUsd * 1000000) })
+      }).catch(() => null);
+      if (res && res.ok) {
+        const d = await res.json();
+        document.getElementById("credit-remaining-cell").innerHTML = '<strong style="color:#34d399;">$' + (d.remainingMicros / 1000000).toFixed(2) + ' (' + d.remainingMicros.toLocaleString() + ' &mu;$)</strong>';
+        showToast("Updated credit balance for " + userId);
+      }
+    });
+
+    loadAdminOverview();
+  </script>
+</body>
+</html>

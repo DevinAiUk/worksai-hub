@@ -1,0 +1,180 @@
+/**
+ * WorksAI ITs Chat — Scoped Frontend Styles (.wai-its-plugin-root)
+ * Restrained glassmorphism outer frame + solid readable #0F172A message surface.
+ * Does not modify global WordPress theme elements.
+ */
+.wai-its-plugin-root {
+  --wai-bg-outer: rgba(15, 23, 42, 0.86);
+  --wai-bg-surface: #0f172a;
+  --wai-border: rgba(148, 163, 184, 0.28);
+  --wai-accent: var(--wp--preset--color--primary, #38bdf8);
+  --wai-emerald: #10b981;
+  --wai-text: #f8fafc;
+  --wai-muted: #94a3b8;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+  font-size: 16px;
+  line-height: 1.65;
+  color: var(--wai-text);
+  box-sizing: border-box;
+}
+.wai-its-plugin-root *, .wai-its-plugin-root *::before, .wai-its-plugin-root *::after {
+  box-sizing: inherit;
+}
+.wai-its-floating-container {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 99990;
+}
+.wai-its-bubble-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.wai-its-bubble-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 18px;
+  border-radius: 999px;
+  background: var(--wai-bg-outer);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  color: var(--wai-text);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 8px 32px rgba(2, 6, 23, 0.45);
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+.wai-its-bubble-btn:hover, .wai-its-bubble-btn:focus-visible {
+  transform: translateY(-3px);
+  border-color: #38bdf8;
+  outline: 2px solid rgba(56, 189, 248, 0.4);
+}
+.wai-its-bubble-dismiss {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: rgba(15, 23, 42, 0.88);
+  border: 1px solid var(--wai-border);
+  color: var(--wai-muted);
+  cursor: pointer;
+}
+.wai-its-status-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--wai-emerald);
+  display: inline-block;
+}
+.wai-its-auto-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.18);
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  color: #cbd5e1;
+  font-size: 11px;
+  font-weight: 600;
+}
+.wai-its-drawer, .wai-its-card {
+  width: 380px;
+  max-width: calc(100vw - 32px);
+  background: var(--wai-bg-outer);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--wai-border);
+  border-radius: 16px;
+  box-shadow: 0 12px 40px rgba(2, 6, 23, 0.6);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.wai-its-drawer {
+  margin-bottom: 12px;
+  height: 490px;
+}
+.wai-its-inline-block .wai-its-card {
+  width: 100%;
+  max-width: 680px;
+}
+.wai-its-header {
+  padding: 14px 16px;
+  background: rgba(30, 41, 59, 0.92);
+  border-bottom: 1px solid var(--wai-border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.wai-its-messages {
+  flex: 1;
+  padding: 16px;
+  background: var(--wai-bg-surface); /* Readable opaque surface */
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.wai-its-msg {
+  padding: 11px 14px;
+  border-radius: 12px;
+  font-size: 14.5px;
+  line-height: 1.6;
+}
+.wai-its-msg-assistant {
+  background: #1e293b;
+  color: #f8fafc;
+  border: 1px solid rgba(148, 163, 184, 0.2);
+}
+.wai-its-msg-user {
+  background: rgba(56, 189, 248, 0.16);
+  color: #f8fafc;
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  align-self: flex-end;
+}
+.wai-its-composer {
+  display: flex;
+  gap: 8px;
+  padding: 12px 14px;
+  background: #0b1120;
+  border-top: 1px solid var(--wai-border);
+}
+.wai-its-composer input {
+  flex: 1;
+  padding: 9px 12px;
+  border-radius: 8px;
+  border: 1px solid #334155;
+  background: #0f172a;
+  color: #f8fafc;
+  font-size: 14px;
+}
+.wai-its-composer button {
+  padding: 9px 15px;
+  border-radius: 8px;
+  border: 1px solid rgba(56, 189, 248, 0.5);
+  background: rgba(56, 189, 248, 0.2);
+  color: #38bdf8;
+  font-weight: 600;
+  cursor: pointer;
+}
+.wai-its-footer {
+  padding: 8px 14px;
+  background: #090d16;
+  border-top: 1px solid rgba(148, 163, 184, 0.14);
+  font-size: 11.5px;
+  color: var(--wai-muted);
+  display: flex;
+  justify-content: space-between;
+}
+.wai-its-footer a {
+  color: #38bdf8;
+  text-decoration: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .wai-its-bubble-btn {
+    transition: none;
+  }
+}

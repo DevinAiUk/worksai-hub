@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WorksAI Owner Admin — Sign In Required</title>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <style>
+    :root {
+      --bg-obsidian: #060911;
+      --bg-slate: #0b0f17;
+      --border-subtle: rgba(148, 163, 184, 0.22);
+      --accent-cyan: #38bdf8;
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Readex Pro", Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at 20% 20%, rgba(56, 189, 248, 0.12), transparent 40%), linear-gradient(180deg, #060911 0%, #0b0f17 100%);
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header.topbar {
+      height: 64px;
+      padding: 0 24px;
+      background: rgba(11, 15, 23, 0.94);
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .brand-link { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: #fff; font-weight: 800; font-size: 18px; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      padding: 8px 14px; border-radius: 9px; font-size: 13px; font-weight: 600;
+      cursor: pointer; border: 1px solid rgba(148, 163, 184, 0.28); background: #161f30; color: #f8fafc; text-decoration: none;
+    }
+    .gate-card {
+      max-width: 500px;
+      margin: 72px auto;
+      padding: 32px 28px;
+      border-radius: 18px;
+      background: linear-gradient(165deg, rgba(22, 31, 48, 0.96) 0%, rgba(11, 15, 23, 0.98) 100%);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      box-shadow: 0 20px 50px rgba(2, 6, 23, 0.72);
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a href="https://worksai.org/" class="brand-link" id="wai-metal-slate">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="36" height="36" role="img" aria-label="WorksAI Metallic WI Crest" style="flex-shrink:0;display:block;">
+  <defs>
+    <radialGradient id="wi-bg" cx="30%" cy="25%" r="80%">
+      <stop offset="0%" stop-color="#1e293b"/>
+      <stop offset="65%" stop-color="#0b0f17"/>
+      <stop offset="100%" stop-color="#05070b"/>
+    </radialGradient>
+    <linearGradient id="wi-metal" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="52%" stop-color="#e2e8f0"/>
+      <stop offset="100%" stop-color="#94a3b8"/>
+    </linearGradient>
+    <linearGradient id="wi-rim" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#f97316"/>
+      <stop offset="35%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#475569"/>
+    </linearGradient>
+  </defs>
+  <circle cx="32" cy="32" r="30" fill="url(#wi-bg)" stroke="url(#wi-rim)" stroke-width="2.5"/>
+  <path d="M9 14 L16 14 L22 40 L29 20 L34 20 L41 40 L35 50 L29 33 L23 50 L17 50 Z" fill="url(#wi-metal)" stroke="#0f172a" stroke-width="1"/>
+  <rect x="46" y="14" width="7.5" height="36" rx="1.5" fill="url(#wi-metal)" stroke="#0f172a" stroke-width="1"/>
+</svg>
+      <span>WorksAI ITs Workspace &middot; Admin Gate</span>
+    </a>
+    <div style="display:flex;gap:10px;">
+      <a href="/" class="btn">&larr; WorksAI ITs Workspace</a>
+      <a href="https://translate.worksai.org" class="btn">WorksAI Translate App</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="gate-card" id="owner-signin-gate" aria-label="Owner Google Sign-In Gate">
+      <div style="display:flex;justify-content:center;margin-bottom:14px;">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="52" height="52" role="img" aria-label="WorksAI Metallic WI Crest" style="flex-shrink:0;display:block;">
+  <defs>
+    <radialGradient id="wi-bg" cx="30%" cy="25%" r="80%">
+      <stop offset="0%" stop-color="#1e293b"/>
+      <stop offset="65%" stop-color="#0b0f17"/>
+      <stop offset="100%" stop-color="#05070b"/>
+    </radialGradient>
+    <linearGradient id="wi-metal" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="52%" stop-color="#e2e8f0"/>
+      <stop offset="100%" stop-color="#94a3b8"/>
+    </linearGradient>
+    <linearGradient id="wi-rim" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#f97316"/>
+      <stop offset="35%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#475569"/>
+    </linearGradient>
+  </defs>
+  <circle cx="32" cy="32" r="30" fill="url(#wi-bg)" stroke="url(#wi-rim)" stroke-width="2.5"/>
+  <path d="M9 14 L16 14 L22 40 L29 20 L34 20 L41 40 L35 50 L29 33 L23 50 L17 50 Z" fill="url(#wi-metal)" stroke="#0f172a" stroke-width="1"/>
+  <rect x="46" y="14" width="7.5" height="36" rx="1.5" fill="url(#wi-metal)" stroke="#0f172a" stroke-width="1"/>
+</svg>
+      </div>
+      <h1 style="margin:0 0 8px 0;font-size:21px;">Owner Authentication Required</h1>
+      <p style="font-size:13.5px;color:var(--text-secondary);margin:0 0 20px 0;line-height:1.6;">
+        Sign in with your verified Google account to access workspace governance controls. Server-side OIDC token verification (RS256 signature, issuer, audience, expiry, and owner subject binding) is enforced before any administrative data is loaded.
+      </p>
+      <div id="g_id_onload"
+           data-client_id="21902121526-0nf4rmkli2es0kd0ene5brjtlfl7rj34.apps.googleusercontent.com"
+           data-context="signin"
+           data-ux_mode="popup"
+           data-callback="handleOwnerGoogleCredential"
+           data-auto_prompt="false">
+      </div>
+      <div style="display:flex;flex-direction:column;gap:12px;align-items:center;">
+        <div class="g_id_signin" data-type="standard" data-shape="rectangular" data-theme="filled_blue" data-text="signin_with" data-size="large" data-logo_alignment="left"></div>
+      </div>
+      <div id="gate-error-msg" role="alert" style="margin-top:14px;font-size:13px;color:#fda4af;min-height:20px;"></div>
+    </section>
+  </main>
+
+  <script>
+    window.handleOwnerGoogleCredential = async function(response) {
+      const errEl = document.getElementById("gate-error-msg");
+      errEl.textContent = "Verifying Google OIDC ID token signature...";
+      try {
+        const res = await fetch("/api/admin/auth/google", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ credential: response.credential })
+        });
+        const data = await res.json();
+        if (res.ok && data.ok) {
+          window.location.reload();
+        } else {
+          errEl.textContent = data.error || "Authentication rejected (HTTP " + res.status + ").";
+        }
+      } catch (e) {
+        errEl.textContent = "Network error verifying credential.";
+      }
+    };
+  </script>
+</body>
+</html>

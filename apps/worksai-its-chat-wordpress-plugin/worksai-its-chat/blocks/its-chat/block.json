@@ -1,0 +1,23 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "worksai/its-chat",
+  "version": "1.4.0",
+  "title": "WorksAI ITs Chat",
+  "category": "widgets",
+  "icon": "format-chat",
+  "description": "Embeds a grounded WorksAI ITs Chat assistant powered by your published site content.",
+  "attributes": {
+    "it": {
+      "type": "string",
+      "default": "pip"
+    },
+    "title": {
+      "type": "string",
+      "default": "Ask WorksAI ITs"
+    }
+  },
+  "supports": {
+    "html": false
+  }
+}

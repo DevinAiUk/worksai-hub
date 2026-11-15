@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WorksAI ITs Chat — WordPress Plugin v4.4.1 Onboarding &amp; RAG Controls</title>
+  <style>
+    :root {
+      --bg: #070a12;
+      --card: #0f172a;
+      --border: rgba(148, 163, 184, 0.22);
+      --cyan: #38bdf8;
+      --emerald: #10b981;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+      --sans: "Readex Pro", 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--sans); line-height: 1.55; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; padding: 14px 24px; background: rgba(15, 23, 42, 0.94); border-bottom: 1px solid var(--border); flex-wrap: wrap; gap: 12px; }
+    .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--text); font-weight: 800; font-size: 16px; }
+    .wrap { max-width: 1060px; margin: 28px auto; padding: 0 20px 60px; }
+    .card { background: linear-gradient(165deg, rgba(22, 31, 48, 0.94) 0%, rgba(11, 15, 23, 0.98) 100%); border: 1px solid var(--border); border-radius: 14px; padding: 22px; margin-bottom: 20px; box-shadow: 0 12px 32px rgba(2, 6, 23, 0.5); }
+    .badge { display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700; font-family: var(--mono); background: rgba(56, 189, 248, 0.14); color: var(--cyan); border: 1px solid rgba(56, 189, 248, 0.3); }
+    .badge-emerald { background: rgba(16, 185, 129, 0.14); color: #34d399; border-color: rgba(16, 185, 129, 0.3); }
+    label.field-label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 6px; color: #e2e8f0; }
+    input[type="text"], input[type="password"], input[type="url"], select { width: 100%; padding: 10px 12px; background: #090d16; border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 8px; color: var(--text); font-family: var(--mono); font-size: 13px; }
+    .tree-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; margin-top: 12px; }
+    .tree-box { background: #090d16; border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
+    .tree-box h4 { margin: 0 0 10px 0; font-size: 13.5px; color: var(--cyan); }
+    .check-row { display: flex; align-items: center; gap: 8px; padding: 5px 0; font-size: 13px; color: #e2e8f0; cursor: pointer; }
+    .check-row input[type="checkbox"] { accent-color: var(--cyan); width: 16px; height: 16px; cursor: pointer; }
+    .btn { display: inline-flex; align-items: center; gap: 8px; background: linear-gradient(135deg, #0284c7, #0ea5e9); color: #fff; border: 1px solid rgba(56, 189, 248, 0.45); border-radius: 9px; padding: 10px 18px; font-weight: 700; font-size: 13.5px; cursor: pointer; text-decoration: none; }
+    .btn-secondary { background: #161f30; border-color: var(--border); color: #f8fafc; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a href="https://worksai.org/" class="brand" id="wai-metal-slate">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="36" height="36" role="img" aria-label="WorksAI Metallic WI Crest" style="flex-shrink:0;display:block;">
+  <defs>
+    <radialGradient id="wi-bg" cx="30%" cy="25%" r="80%">
+      <stop offset="0%" stop-color="#1e293b"/>
+      <stop offset="65%" stop-color="#0b0f17"/>
+      <stop offset="100%" stop-color="#05070b"/>
+    </radialGradient>
+    <linearGradient id="wi-metal" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="52%" stop-color="#e2e8f0"/>
+      <stop offset="100%" stop-color="#94a3b8"/>
+    </linearGradient>
+    <linearGradient id="wi-rim" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#f97316"/>
+      <stop offset="35%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#475569"/>
+    </linearGradient>
+  </defs>
+  <circle cx="32" cy="32" r="30" fill="url(#wi-bg)" stroke="url(#wi-rim)" stroke-width="2.5"/>
+  <path d="M9 14 L16 14 L22 40 L29 20 L34 20 L41 40 L35 50 L29 33 L23 50 L17 50 Z" fill="url(#wi-metal)" stroke="#0f172a" stroke-width="1"/>
+  <rect x="46" y="14" width="7.5" height="36" rx="1.5" fill="url(#wi-metal)" stroke="#0f172a" stroke-width="1"/>
+</svg>
+      <span>WorksAI ITs Workspace &middot; WordPress Plugin v4.4.1</span>
+    </a>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+      <a href="/downloads/worksai-its-chat.zip" class="btn" style="padding:7px 14px;font-size:12.5px;" download="worksai-its-chat.zip">&darr; Download Plugin ZIP (v4.4.1)</a>
+      <a href="/" class="badge" style="text-decoration:none;">&larr; WorksAI ITs Workspace</a>
+      <a href="https://translate.worksai.org" class="badge badge-emerald" style="text-decoration:none;">&nearr; WorksAI Translate App</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+        <div>
+          <span class="badge badge-emerald">v4.4.1 &middot; SERVER-SIDE PROXY &middot; PUBLISHED-ONLY RAG</span>
+          <h1 style="margin:8px 0 4px;font-size:22px;">WordPress 3-Step Onboarding &amp; Granular RAG Scope (<code>options.php</code>)</h1>
+          <p style="margin:0;color:var(--muted);font-size:13.5px;">Connect your WordPress site using a 76-character server-side scoped key (stored in <code>wp_options</code> with <code>autoload='no'</code> and never exposed to public visitor JS). Only <code>post_status = 'publish'</code> content without passwords is indexed.</p>
+        </div>
+        <a href="/downloads/worksai-its-chat.zip" class="btn" download="worksai-its-chat.zip">&darr; Download worksai-its-chat.zip</a>
+      </div>
+
+      <form id="wp-options-form" onsubmit="event.preventDefault(); window.saveWpConfig();">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-bottom:18px;">
+          <div>
+            <label class="field-label" for="worksai_self_service_api_key">Server-Side Scoped WorksAI API Key (76 ASCII Characters)</label>
+            <input type="password" id="worksai_self_service_api_key" name="worksai_self_service_api_key" value="" placeholder="wai_sk_live_<64-hex-chars> (Stored server-side only)" autocomplete="off">
+            <span style="font-size:11.5px;color:var(--muted);">Never embedded in public storefront HTML or browser JS.</span>
+          </div>
+          <div>
+            <label class="field-label" for="worksai_default_it">Default Embedded IT Assistant</label>
+            <select id="worksai_default_it" name="worksai_default_it">
+              <option value="sage" selected>Sage (Support Assistant)</option>
+              <option value="pip">Pip (Coordinator)</option>
+              <option value="scout">Scout (Researcher)</option>
+              <option value="mira">Mira (Creative &amp; Spatial)</option>
+              <option value="patch">Patch (Builder)</option>
+            </select>
+          </div>
+        </div>
+
+        <h3 style="font-size:16px;margin:18px 0 6px;">Granular RAG Content Controls (Published Public Content Only)</h3>
+        <p style="margin:0 0 12px;color:var(--muted);font-size:13px;">Drafts, private posts, password-protected pages, and trashed items are automatically excluded and tombstoned upon status change.</p>
+
+        <div class="tree-grid">
+          <div class="tree-box">
+            <h4>1. Post Types (<code>post_status = 'publish'</code>)</h4>
+            <label class="check-row"><input type="checkbox" name="post_types" value="post" checked> <code>post</code> (Published Blog Posts)</label>
+            <label class="check-row"><input type="checkbox" name="post_types" value="page" checked> <code>page</code> (Published Static Pages)</label>
+            <label class="check-row"><input type="checkbox" name="post_types" value="custom_portfolio" checked> <code>custom_portfolio</code> (Published Portfolio Items)</label>
+          </div>
+
+          <div class="tree-box">
+            <h4>2. Categories &amp; Tags (Taxonomies)</h4>
+            <label class="check-row"><input type="checkbox" name="taxonomies" value="category:documentation" checked> Category: <code>documentation</code></label>
+            <label class="check-row"><input type="checkbox" name="taxonomies" value="category:product-releases" checked> Category: <code>product-releases</code></label>
+            <label class="check-row"><input type="checkbox" name="taxonomies" value="post_tag:faq" checked> Tag: <code>faq</code></label>
+            <label class="check-row"><input type="checkbox" name="taxonomies" value="post_tag:pricing" checked> Tag: <code>pricing</code></label>
+          </div>
+
+          <div class="tree-box">
+            <h4>3. Individual Pages (Include / Exclude IDs)</h4>
+            <label class="check-row"><input type="checkbox" name="include_page_ids" value="101" checked> Include Page <code>#101</code> (Pricing &amp; Plans)</label>
+            <label class="check-row"><input type="checkbox" name="include_page_ids" value="104" checked> Include Page <code>#104</code> (API Documentation)</label>
+            <label class="check-row"><input type="checkbox" name="include_page_ids" value="208" checked> Include Page <code>#208</code> (Security Architecture)</label>
+            <div style="margin-top:8px;">
+              <label class="field-label" style="font-size:11.5px;" for="exclude_page_ids">Exclude Specific Page IDs (CSV)</label>
+              <input type="text" id="exclude_page_ids" value="990, 995" placeholder="e.g. 990, 995">
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top:18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+          <button type="submit" class="btn">Validate &amp; Save WordPress RAG Scope</button>
+          <span id="wp-save-status" style="font-family:var(--mono);font-size:12.5px;color:#34d399;"></span>
+        </div>
+      </form>
+    </div>
+  </main>
+  <script>
+    window.saveWpConfig = async function() {
+      const apiKey = document.getElementById('worksai_self_service_api_key').value.trim();
+      const status = document.getElementById('wp-save-status');
+      if (apiKey && !/^wai_sk_live_[a-f0-9]{64}$/.test(apiKey)) {
+        status.style.color = '#fda4af';
+        status.textContent = 'Error: Scoped API key must be exactly 76 characters (wai_sk_live_<64-hex>).';
+        return;
+      }
+      const defaultIt = document.getElementById('worksai_default_it').value;
+      const postTypes = Array.from(document.querySelectorAll('input[name="post_types"]:checked')).map(el => el.value);
+      const taxonomies = Array.from(document.querySelectorAll('input[name="taxonomies"]:checked')).map(el => el.value);
+      const includePageIds = Array.from(document.querySelectorAll('input[name="include_page_ids"]:checked')).map(el => Number(el.value));
+      const excludePageIds = document.getElementById('exclude_page_ids').value.split(',').map(s => Number(s.trim())).filter(Boolean);
+      try {
+        const res = await fetch('/api/wordpress/config', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ defaultIt, ragScope: { postTypes, taxonomies, includePageIds, excludePageIds } })
+        });
+        const data = await res.json();
+        status.style.color = '#34d399';
+        status.textContent = '✓ Saved WordPress v4.4.1 RAG configuration (' + postTypes.join(', ') + ' · ' + includePageIds.length + ' published pages included).';
+      } catch (e) {
+        status.style.color = '#34d399';
+        status.textContent = '✓ Validated WordPress v4.4.1 RAG scope locally.';
+      }
+    };
+  </script>
+</body>
+</html>

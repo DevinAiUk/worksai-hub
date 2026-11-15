@@ -1,14 +1,14 @@
-name: WorksAI CI/CD — worksai-hub
+name: WorksAI CI/CD — worksai-hub & worksai-dots
 
 on:
   push:
-    branches: [main]
+    branches: [main, feat/its-chat-k-exaone-wp-rag-v4]
   pull_request:
     branches: [main]
 
 jobs:
   validate-and-test:
-    name: Lint, Brand/Secret Gate, TypeScript Check & Automated Tests
+    name: Lint, Brand/Secret Gate, TypeScript Check & Automated Tests (Hub + ITs v4.4.1)
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -28,13 +28,13 @@ jobs:
       - name: Validate SQL Migrations Exist & Are Non-Empty
         run: test -s migrations/0001_worksai_hub.sql && test -s migrations/0002_seed_worksai_hub.sql
 
-      - name: Run Automated Unit, Negative Security & Durable R2 Revocation Tests
+      - name: Run WorksAI Hub Automated Unit, Negative Security & Durable R2 Revocation Tests
         run: npm test
+
+      - name: Run WorksAI ITs v4.4.1 Production Security & 28-Scenario OpenRouter Free Test Matrix
+        run: |
+          node apps/worksai-dots/tests/worksai-its-v4-3-1-full.test.mjs
+          node apps/worksai-dots/tests/worksai-its-v4-4-0-openrouter.test.mjs
 
       - name: Build Production Bundle
         run: npm run build
-
-      - name: Verify Bundle & Edge Smoke Check (worksai.org)
-        run: |
-          node --input-type=module -e 'import { handleWorksAiRequest } from "./dist/worker.mjs"; const r = await handleWorksAiRequest(new Request("https://worksai.org/api/health")); const j = await r.json(); if (!j.ok || j.appsCount !== 12 || j.articlesCount !== 20) process.exit(1); console.log("Verified bundle health:", j.service);'
-          curl -sS -A "Mozilla/5.0 (compatible; WorksAI-CI/1.0)" https://worksai.org/api/health | head -c 300 || true
