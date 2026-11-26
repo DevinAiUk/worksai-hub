@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>WorksAI ITs Workspace — Your ITs. Your tools. Work made simpler.</title>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
   <style>
     :root {
       --bg-obsidian: #07090e;
@@ -304,7 +305,7 @@
     }
     .btn-xs:hover { color: var(--text-primary); }
 
-    /* Markdown Output Styles (Section 4) */
+    /* Markdown Rendering Styles (Section 4) */
     .md-h1, .md-h2, .md-h3, .md-h4 {
       margin: 12px 0 8px;
       line-height: 1.3;
@@ -1001,6 +1002,51 @@
   <main class="heatmap-ambient-stage">
     <div class="stage-container">
 
+      <!-- ABOVE-THE-FOLD PROMINENT LOGO & APPLE SILICON DOWNLOAD BAR -->
+      <section id="its-download-bar-above-fold" aria-label="Works AI for Mac Download" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;padding:16px 22px;margin-bottom:18px;border-radius:16px;background:linear-gradient(135deg,rgba(15,23,42,0.96) 0%,rgba(11,18,32,0.99) 100%);border:1px solid rgba(56,189,248,0.45);box-shadow:0 14px 36px rgba(2,6,23,0.55);">
+        <div style="display:flex;align-items:center;gap:15px;flex:1;min-width:250px;">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="58" height="58" role="img" aria-label="WorksAI Prominent Crest" style="flex-shrink:0;display:block;">
+            <defs>
+              <radialGradient id="dl-wi-bg" cx="30%" cy="25%" r="80%">
+                <stop offset="0%" stop-color="#1e293b"/>
+                <stop offset="65%" stop-color="#0b0f17"/>
+                <stop offset="100%" stop-color="#05070b"/>
+              </radialGradient>
+              <linearGradient id="dl-wi-metal" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#ffffff"/>
+                <stop offset="52%" stop-color="#e2e8f0"/>
+                <stop offset="100%" stop-color="#94a3b8"/>
+              </linearGradient>
+              <linearGradient id="dl-wi-rim" x1="0%" y1="100%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#f97316"/>
+                <stop offset="35%" stop-color="#38bdf8"/>
+                <stop offset="100%" stop-color="#475569"/>
+              </linearGradient>
+            </defs>
+            <circle cx="32" cy="32" r="30" fill="url(#dl-wi-bg)" stroke="url(#dl-wi-rim)" stroke-width="2.5"/>
+            <path d="M9 14 L16 14 L22 40 L29 20 L34 20 L41 40 L35 50 L29 33 L23 50 L17 50 Z" fill="url(#dl-wi-metal)" stroke="#0f172a" stroke-width="1"/>
+            <rect x="46" y="14" width="7.5" height="36" rx="1.5" fill="url(#dl-wi-metal)" stroke="#0f172a" stroke-width="1"/>
+          </svg>
+          <div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <strong style="font-size:19px;letter-spacing:-0.02em;color:#f8fafc;">Works AI for Mac</strong>
+              <span class="pill-badge emerald">Apple Silicon &middot; arm64</span>
+              <span class="pill-badge">Composio MCP</span>
+            </div>
+            <div style="font-size:13.5px;color:#cbd5e1;margin-top:3px;">
+              Run your IT dots continuously on macOS with Keychain-encrypted logins, approval cards, and live Composio MCP connections.
+            </div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <a href="/api/downloads/macos-arm64" id="btn-download-mac-arm64" style="display:inline-flex;align-items:center;gap:9px;padding:11px 20px;border-radius:11px;font-weight:800;font-size:14px;color:#ffffff;background:linear-gradient(135deg,#10b981 0%,#0284c7 100%);border:1px solid rgba(110,231,183,0.55);text-decoration:none;box-shadow:0 8px 22px rgba(16,185,129,0.26);">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.33c.64-.78 1.08-1.86.96-2.94-.93.04-2.06.62-2.72 1.4-.58.68-1.1 1.78-.96 2.84 1.04.08 2.08-.52 2.72-1.3z"/></svg>
+            <span>Download for Mac (Apple Silicon)</span>
+          </a>
+          <a href="#scoped-api-keys-card" class="btn" style="padding:10px 14px;font-size:13.5px;">API Keys &amp; Invites</a>
+        </div>
+      </section>
+
       <!-- VIEW 1: ROOMIER CHAT WORKSPACE -->
       <section id="view-chat" class="view-panel active" aria-label="Chat Workspace">
         <div class="it-context-bar">
@@ -1089,11 +1135,11 @@
 
           <!-- SINGLE UNIFIED MULTI-MODAL COMPOSER (.composer-shell / .wai-composer-bar) -->
           <div class="composer-shell wai-composer-bar" id="wai-composer-dropzone">
-            <div class="intent-pills-bar" aria-label="Natural Language Skill Routing Prompts">
+            <div class="intent-pills-bar" aria-label="Quick Actions">
               <span style="font-size:11.5px;color:#94a3b8;font-weight:600;">Draft Skill Plan:</span>
-              <button type="button" class="intent-pill" data-intent-prompt="Verify Google OAuth login origin for translate.worksai.org and check invite token configuration">OAuth Origin &amp; Invite Check</button>
-              <button type="button" class="intent-pill" data-intent-prompt="Transcribe and summarize a recorded customer voice note (60s cap)">Audio Note Summary Plan</button>
-              <button type="button" class="intent-pill" data-intent-prompt="Draft a follow-up email for my review and pause for exact approval">Draft Follow-Up Email (Requires Approval)</button>
+              <button type="button" class="intent-pill" data-quick-task="Verify Google OAuth login origin for translate.worksai.org and check invite token configuration">OAuth Origin &amp; Invite Check</button>
+              <button type="button" class="intent-pill" data-quick-task="Transcribe and summarize a recorded customer voice note (60s cap)">Audio Note Summary Plan</button>
+              <button type="button" class="intent-pill" data-quick-task="Draft a follow-up email for my review and pause for exact approval">Draft Follow-Up Email (Requires Approval)</button>
             </div>
             <div id="composer-attachment-strip" style="display:none;gap:8px;flex-wrap:wrap;margin-bottom:10px;padding:8px 10px;background:#080c14;border-radius:8px;border:1px dashed rgba(56,189,248,0.4);"></div>
             <div class="composer-row" style="align-items:flex-start;gap:10px;">
@@ -1102,12 +1148,6 @@
               <button type="button" class="btn" id="composer-attach-btn" title="Attach image (PNG/JPEG/WebP up to 5 MiB)">Attach image</button>
               <button type="button" class="btn" id="composer-mic-btn" title="Upload or record audio (Max 60s / 5 MiB · Explicit consent required)">Audio (60s cap)</button>
               <textarea id="composer-text-input" class="composer-input" rows="2" placeholder="Ask Pip, Scout, Mira, Patch, or Sage... (Enter to send, Shift+Enter for newline)" style="resize:vertical;min-height:44px;font-family:inherit;"></textarea>
-              <button type="button" class="btn btn-primary" id="composer-send-btn">Send message</button>
-            </div>
-            <div class="composer-row">
-              <button type="button" class="btn" id="composer-attach-btn">Attach file or audio</button>
-              <button type="button" class="btn" id="composer-mic-btn">Record microphone</button>
-              <input type="text" id="composer-text-input" class="composer-input" placeholder="Ask Pip to break down a task, transcribe notes, or draft an email..." />
               <button type="button" class="btn btn-primary" id="composer-send-btn">Send message</button>
             </div>
             <div class="composer-footer" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
@@ -1228,44 +1268,60 @@
       </div>
 
       <div id="auth-pane-signin">
-        <button type="button" class="btn btn-primary" style="width:100%;margin-bottom:14px;padding:11px;" id="continue-google-btn">
-          Continue with Google (bowenjdevon@gmail.com)
-        </button>
+        <div id="g_id_onload"
+             data-client_id="21902121526-0nf4rmkli2es0kd0ene5brjtlfl7rj34.apps.googleusercontent.com"
+             data-context="signin"
+             data-ux_mode="popup"
+             data-callback="handleItsUserGoogleCredential"
+             data-itp_support="true">
+        </div>
+        <div style="display:flex;justify-content:center;margin-bottom:10px;">
+          <div class="g_id_signin" data-type="standard" data-shape="rectangular" data-theme="filled_blue" data-text="continue_with" data-size="large" data-logo_alignment="left"></div>
+        </div>
+        <a href="/api/auth/google/start" class="btn btn-primary" style="width:100%;margin-bottom:14px;padding:10px;text-decoration:none;" id="continue-google-btn">
+          Continue with Google (OAuth 2.0 PKCE)
+        </a>
         <div class="form-field">
-          <label for="signin-email">Email address</label>
-          <input type="email" id="signin-email" value="" placeholder="bowenjdevon@gmail.com" />
+          <label for="signin-email">Work email address</label>
+          <input type="email" id="signin-email" value="" placeholder="you@company.org" />
         </div>
         <div class="form-field">
-          <label for="signin-password">Password</label>
-          <input type="password" id="signin-password" value="••••••••••••" />
+          <label for="signin-invite">Workspace invite code (required for first-time activation)</label>
+          <input type="text" id="signin-invite" value="" placeholder="wai_inv_..." />
         </div>
-        <button type="button" class="btn-signin-green" style="width:100%;justify-content:center;padding:11px;" id="submit-signin-btn">
-          Sign in to private workspace
-        </button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn-signin-green" style="flex:1;justify-content:center;padding:11px;" id="submit-signin-btn">
+            Sign in to workspace
+          </button>
+          <button type="button" class="btn" style="padding:11px 14px;" id="refresh-session-btn" title="Rotate session cookie via /api/auth/refresh">
+            Refresh session
+          </button>
+        </div>
+        <div id="auth-modal-status" role="status" style="margin-top:10px;font-size:12.5px;color:#38bdf8;"></div>
       </div>
 
       <div id="auth-pane-create" style="display:none;">
         <p style="font-size:13.5px;color:var(--text-secondary);margin:0 0 12px;">
-          <strong>Invite-gated access:</strong> Enter an operator invite code (<code>wai_inv_...</code>) to activate immediately, or submit a verified access request for workspace approval.
+          <strong>Invite-gated access:</strong> Enter an operator invite code (<code>wai_inv_...</code>) to activate your workspace session immediately.
         </p>
         <div class="form-field">
           <label for="create-email">Work email</label>
           <input type="email" id="create-email" placeholder="you@company.org" />
         </div>
         <div class="form-field">
-          <label for="create-invite">Operator invite code (optional for access request)</label>
+          <label for="create-invite">Operator invite code</label>
           <input type="text" id="create-invite" placeholder="wai_inv_..." />
         </div>
-        <button type="button" class="btn btn-primary" style="width:100%;padding:11px;">Request or Activate Account</button>
+        <button type="button" class="btn btn-primary" style="width:100%;padding:11px;" id="submit-create-btn">Redeem Invite &amp; Activate Workspace</button>
       </div>
 
       <div id="auth-pane-forgot" style="display:none;">
         <p style="font-size:13.5px;color:var(--text-secondary);margin:0 0 12px;">
-          Enter your email to receive a 15-minute single-use recovery link. <em>For Google-only accounts, we'll remind you to use Continue with Google without creating a separate password takeover path.</em>
+          Enter your email to receive a 15-minute single-use recovery link. <em>For Google-verified accounts, sign in with Google directly without creating a separate password takeover path.</em>
         </p>
         <div class="form-field">
           <label for="forgot-email">Account email</label>
-          <input type="email" id="forgot-email" value="" placeholder="bowenjdevon@gmail.com" />
+          <input type="email" id="forgot-email" value="" placeholder="you@company.org" />
         </div>
         <button type="button" class="btn btn-primary" style="width:100%;padding:11px;" id="submit-forgot-btn">Send recovery instructions</button>
         <div id="forgot-feedback" style="display:none;margin-top:12px;padding:10px;border-radius:8px;background:rgba(16,185,129,0.14);color:#6ee7b7;font-size:13px;">
@@ -1491,10 +1547,98 @@
     document.getElementById("submit-forgot-btn").addEventListener("click", () => {
       document.getElementById("forgot-feedback").style.display = "block";
     });
-    document.getElementById("submit-signin-btn").addEventListener("click", () => {
-      document.getElementById("signin-btn-label").textContent = "bowenjdevon@gmail.com";
+    let activeCsrfToken = "";
+    function applyAuthenticatedSessionUi(data) {
+      if (!data || !data.email) return;
+      if (data.csrfToken) activeCsrfToken = data.csrfToken;
+      const lbl = document.getElementById("signin-btn-label");
+      if (lbl) lbl.textContent = data.email;
+      const sessText = document.getElementById("prod-session-status-text");
+      if (sessText) sessText.textContent = "Verified Workspace Session · " + data.email;
       authModal.classList.remove("open");
+    }
+    document.getElementById("submit-signin-btn").addEventListener("click", async () => {
+      const email = (document.getElementById("signin-email").value || "").trim();
+      const inviteCode = (document.getElementById("signin-invite").value || "").trim();
+      const statusEl = document.getElementById("auth-modal-status");
+      if (statusEl) statusEl.textContent = "Verifying workspace session...";
+      try {
+        const res = await fetch("/api/auth/session", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, inviteCode })
+        });
+        const data = await res.json();
+        if (res.ok && data.ok) {
+          applyAuthenticatedSessionUi(data);
+          if (statusEl) statusEl.textContent = "";
+        } else if (statusEl) {
+          statusEl.textContent = data.error || "Sign-in rejected.";
+        }
+      } catch {
+        if (statusEl) statusEl.textContent = "Network error verifying session.";
+      }
     });
+    const submitCreateBtn = document.getElementById("submit-create-btn");
+    if (submitCreateBtn) {
+      submitCreateBtn.addEventListener("click", async () => {
+        const email = (document.getElementById("create-email").value || "").trim();
+        const inviteCode = (document.getElementById("create-invite").value || "").trim();
+        const statusEl = document.getElementById("auth-modal-status");
+        try {
+          const res = await fetch("/api/invites/redeem", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email, inviteCode })
+          });
+          const data = await res.json();
+          if (res.ok && data.ok) {
+            applyAuthenticatedSessionUi({ email: data.session?.email || email, csrfToken: data.csrfToken });
+          } else if (statusEl) {
+            statusEl.textContent = data.error || "Invite redemption failed.";
+          }
+        } catch {}
+      });
+    }
+    const refreshSessionBtn = document.getElementById("refresh-session-btn");
+    if (refreshSessionBtn) {
+      refreshSessionBtn.addEventListener("click", async () => {
+        const statusEl = document.getElementById("auth-modal-status");
+        try {
+          const res = await fetch("/api/auth/refresh", {
+            method: "POST",
+            headers: activeCsrfToken ? { "X-CSRF-Token": activeCsrfToken } : {}
+          });
+          const data = await res.json();
+          if (res.ok && data.ok) {
+            if (data.csrfToken) activeCsrfToken = data.csrfToken;
+            if (statusEl) statusEl.textContent = "Session rotated cleanly.";
+          } else if (statusEl) {
+            statusEl.textContent = data.error || "Active session required to refresh.";
+          }
+        } catch {}
+      });
+    }
+    window.handleItsUserGoogleCredential = async function(response) {
+      const inviteCode = (document.getElementById("signin-invite")?.value || document.getElementById("create-invite")?.value || "").trim();
+      const statusEl = document.getElementById("auth-modal-status");
+      if (statusEl) statusEl.textContent = "Verifying Google OIDC token...";
+      try {
+        const res = await fetch("/api/auth/google", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ credential: response.credential, inviteCode })
+        });
+        const data = await res.json();
+        if (res.ok && data.ok) {
+          applyAuthenticatedSessionUi({ email: data.session?.email || data.email, csrfToken: data.csrfToken });
+        } else if (statusEl) {
+          statusEl.textContent = data.error || "Google sign-in requires a valid workspace invite code.";
+        }
+      } catch {
+        if (statusEl) statusEl.textContent = "Network error verifying Google login.";
+      }
+    };
 
     renderItsGrid();
     renderConnectionsGrid();
@@ -1574,6 +1718,54 @@
         <button type="button" class="btn btn-primary" id="btn-create-scoped-key" style="padding:8px 13px;font-size:13px;">+ Create Scoped Key</button>
         <button type="button" class="btn" id="btn-rotate-scoped-key" style="padding:8px 13px;font-size:13px;">Rotate Key</button>
         <button type="button" class="btn" id="btn-revoke-scoped-keys" style="padding:8px 13px;font-size:13px;border-color:rgba(239,68,68,0.5);color:#fca5a5;">Emergency Revoke Site Keys</button>
+      </div>
+    </div>
+
+    <div class="below-fold-card" id="workspace-invites-composio-card" style="grid-column:1 / -1;">
+      <div>
+        <h3>
+          <span>User Invite Access &amp; Async Composio MCP Orchestration</span>
+          <span class="pill-badge emerald">wai_inv_* &middot; connect.composio.dev/mcp</span>
+        </h3>
+        <p style="font-size:14px;color:#cbd5e1;margin:0 0 12px 0;">
+          Issue single- or multi-use workspace invite codes via the API &amp; MCP governance plane, or dispatch an asynchronous IT dot task across authorized Composio toolkits with exact write approvals.
+        </p>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;">
+          <div style="background:#080c14;padding:14px;border-radius:12px;border:1px solid rgba(148,163,184,0.18);">
+            <strong style="display:block;font-size:13.5px;color:#38bdf8;margin-bottom:8px;">Grant User Invite Access (<code>/api/invites/create</code>)</strong>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+              <input type="email" id="invite-bound-email" placeholder="Optional bound email (teammate@org.com)" style="flex:1;min-width:180px;background:#05080f;border:1px solid rgba(148,163,184,0.28);color:#f8fafc;border-radius:8px;padding:7px 10px;font-size:12.5px;" />
+              <select id="invite-role-select" class="btn" style="padding:6px 10px;font-size:12.5px;">
+                <option value="member">Member</option>
+                <option value="editor">Editor</option>
+                <option value="viewer">Viewer</option>
+              </select>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+              <button type="button" class="btn btn-primary" id="btn-issue-workspace-invite" style="padding:7px 12px;font-size:12.5px;">+ Issue Invite Code</button>
+              <input type="text" id="issued-invite-code" readonly placeholder="wai_inv_..." onclick="this.select()" style="flex:1;min-width:160px;background:#05080f;border:1px solid rgba(16,185,129,0.4);color:#34d399;border-radius:8px;padding:7px 10px;font-family:var(--font-mono);font-size:12px;" />
+            </div>
+            <div id="invite-issue-status" style="margin-top:6px;font-size:12px;color:#94a3b8;">Single-use R2 CAS enforced on redemption.</div>
+          </div>
+
+          <div style="background:#080c14;padding:14px;border-radius:12px;border:1px solid rgba(148,163,184,0.18);">
+            <strong style="display:block;font-size:13.5px;color:#34d399;margin-bottom:8px;">Async IT Dot Run via Composio MCP (<code>/api/dots/runs</code>)</strong>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+              <select id="async-dot-selector" class="btn" style="padding:6px 10px;font-size:12.5px;">
+                <option value="pip">Pip (Coordinator)</option>
+                <option value="scout">Scout (Researcher)</option>
+                <option value="mira">Mira (Creative)</option>
+                <option value="patch">Patch (Builder)</option>
+                <option value="sage">Sage (Support)</option>
+              </select>
+              <input type="text" id="async-dot-task-input" placeholder="Summarize unread Gmail threads or check GitHub PRs..." style="flex:1;min-width:190px;background:#05080f;border:1px solid rgba(148,163,184,0.28);color:#f8fafc;border-radius:8px;padding:7px 10px;font-size:12.5px;" />
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+              <button type="button" class="btn btn-primary" id="btn-start-async-dot-run" style="padding:7px 12px;font-size:12.5px;">Run Async Dot Task</button>
+              <span id="async-dot-run-status" style="font-size:12px;color:#94a3b8;">Reads auto-run; writes pause for approval.</span>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </section>
@@ -1684,7 +1876,7 @@
           ok: true,
           fullKey,
           maskedKey: fullKey.slice(0, 16) + "..." + fullKey.slice(-6),
-          sha256Hash: "sha256:" + keyHashHex,
+          sha256Hash: "sha256:" + sha256Hex,
           boundOrigin: originUrl || "https://docs.worksai.org",
           scopes: ["chat:invoke", "rag:query", "rag:manage", "mcp:read"]
         };
@@ -1851,11 +2043,65 @@
         }
       });
 
-      // 4. Wire Google Sign-In button in modal to real Google Identity Services or /admin redirect
-      const googleBtn = document.getElementById("continue-google-btn");
-      if (googleBtn) {
-        googleBtn.addEventListener("click", () => {
-          window.location.href = "/admin";
+      // 4. Wire User Invites & Async Composio Dot Runner
+      const issueInviteBtn = document.getElementById("btn-issue-workspace-invite");
+      if (issueInviteBtn) {
+        issueInviteBtn.addEventListener("click", async () => {
+          const boundEmail = (document.getElementById("invite-bound-email")?.value || "").trim() || null;
+          const assignedRole = document.getElementById("invite-role-select")?.value || "member";
+          const codeEl = document.getElementById("issued-invite-code");
+          const stEl = document.getElementById("invite-issue-status");
+          try {
+            const res = await fetch("/api/invites/create", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ boundEmail, assignedRole, maxUses: 1 })
+            });
+            const data = await res.json();
+            if (res.ok && data.inviteCode) {
+              if (codeEl) codeEl.value = data.inviteCode;
+              if (stEl) stEl.textContent = "Issued " + data.inviteId + " (expires " + data.expiresAt.slice(0, 10) + ")";
+            } else if (stEl) {
+              stEl.textContent = data.error || "Sign in with an admin/owner account to issue invites.";
+            }
+          } catch {
+            if (stEl) stEl.textContent = "Unable to reach /api/invites/create.";
+          }
+        });
+      }
+
+      const startAsyncBtn = document.getElementById("btn-start-async-dot-run");
+      if (startAsyncBtn) {
+        startAsyncBtn.addEventListener("click", async () => {
+          const dotId = document.getElementById("async-dot-selector")?.value || "pip";
+          const task = (document.getElementById("async-dot-task-input")?.value || "").trim();
+          const stEl = document.getElementById("async-dot-run-status");
+          if (!task) return;
+          if (stEl) stEl.textContent = "Dispatching async dot task...";
+          try {
+            const res = await fetch("/api/dots/runs", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ dotId, task })
+            });
+            const data = await res.json();
+            if (res.ok && data.ok) {
+              if (stEl) stEl.textContent = "Run " + data.run.runId + " · status: " + (data.run.status || data.run.state);
+              if (data.run.pendingCard) {
+                const card = document.getElementById("consequential-approval-card");
+                if (card) {
+                  card.style.display = "block";
+                  card.dataset.asyncRunId = data.run.runId;
+                  document.getElementById("approval-tool-label").textContent = data.run.pendingCard.tool || data.run.pendingCard.toolkit || "composio.action";
+                  document.getElementById("approval-summary-label").textContent = data.run.pendingCard.title + (data.run.pendingCard.detail ? " — " + data.run.pendingCard.detail : "");
+                }
+              }
+            } else if (stEl) {
+              stEl.textContent = data.error || "Sign in required to start async dot runs.";
+            }
+          } catch {
+            if (stEl) stEl.textContent = "Network error starting async dot run.";
+          }
         });
       }
     })();
@@ -1950,22 +2196,45 @@
         renderBotAllowlist("pip");
       }
 
-      window.openAuthModalForConnection = function(slug) {
+      window.openAuthModalForConnection = async function(slug) {
+        try {
+          const res = await fetch("/api/dots/composio/connect", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ toolkit: slug, consentConfirmed: true })
+          });
+          if (res.status === 401) {
+            const authModal = document.getElementById("auth-modal-backdrop");
+            if (authModal) authModal.classList.add("open");
+            return;
+          }
+          const data = await res.json();
+          if (data && data.connected) {
+            userConnections[slug] = { status: "connected" };
+            renderConnectionsGrid();
+            renderItsGrid();
+            return;
+          }
+          if (data && data.redirectUrl) {
+            window.open(data.redirectUrl, "_blank", "noopener,noreferrer");
+            return;
+          }
+        } catch {}
         const authModal = document.getElementById("auth-modal-backdrop");
         if (authModal) authModal.classList.add("open");
       };
 
-      // Intent-to-Skill pills: route via /api/skills/route and display Draft Plan in chat
-      document.querySelectorAll("[data-intent-prompt]").forEach(btn => {
+      // Quick-task pills: route via /api/skills/route and display Draft Plan in chat
+      document.querySelectorAll("[data-quick-task]").forEach(btn => {
         btn.addEventListener("click", async () => {
-          const prompt = btn.dataset.intentPrompt;
+          const taskQuery = btn.dataset.quickTask;
           const inp = document.getElementById("composer-text-input");
-          if (inp) inp.value = prompt;
+          if (inp) inp.value = taskQuery;
           try {
             const res = await fetch("/api/skills/route", {
               method: "POST",
               headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ query: prompt })
+              body: JSON.stringify({ query: taskQuery })
             });
             const data = await res.json();
             if (data && data.routed) {
@@ -1975,7 +2244,7 @@
               card.innerHTML = '<div class="msg-header"><span><strong>Skill Router Draft Plan</strong> &middot; Status: <code>' + (data.routed.executionStatus || 'draft_plan_not_executed') + '</code></span></div>' +
                 '<div class="md-body"><p class="md-p"><strong>Target Skill:</strong> ' + data.routed.targetSkill + ' (<code>' + data.routed.mcpTool + '</code>)<br>' +
                 '<strong>Execution Pattern:</strong> ' + data.routed.executionPattern + '<br>' +
-                '<em>Note: This is a routed draft plan. No external tool has been executed.</em></p></div>';
+                '<em>Note: Draft plan prepared. External tools run only after authorization and approval.</em></p></div>';
               stream.appendChild(card);
               stream.scrollTop = stream.scrollHeight;
             }

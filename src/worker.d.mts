@@ -1,7 +1,13 @@
 export const APPS_CATALOG: any[];
 export const ARTICLES_CATALOG: any[];
 export const INITIAL_DATALAKE_DOCS: any[];
+export const WORKSAI_CREST_SVG: string;
+export const WORKSAI_CREST_PROMINENT_SVG: string;
 export function createWorksAiStore(): any;
+export function signWebCryptoSessionToken(sessionPayload: any, secret?: string): Promise<string>;
+export function verifyWebCryptoSessionToken(token: string, secret?: string): Promise<any>;
+export function hashPasswordPbkdf2(password: string, saltStr: string): Promise<string>;
+export function verifyPasswordPbkdf2(password: string, saltStr: string, expectedHex: string): Promise<boolean>;
 export function resolveAuth(req: Request, store?: any, env?: any): Promise<any>;
 export function searchDataLake(store: any, params: any, auth: any): any[];
 export function ingestDataLakeRecord(store: any, body: any, auth: any, env?: any): Promise<any>;

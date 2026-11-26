@@ -1,5 +1,44 @@
+import {
+  DESKTOP_RELEASE_METADATA,
+  getAdminStatsSnapshot,
+  handleSignedDmgDownload,
+  mintSignedDownloadToken,
+  recordDownloadEvent,
+  recordUsageTelemetry,
+  verifySignedDownloadToken
+} from "./async/downloads-and-telemetry.mjs";
+import {
+  COMPOSIO_HOSTED_MCP_URL,
+  checkOrInitiateComposioConnection,
+  discoverComposioTools,
+  executeComposioTools,
+  getUserComposioSummary
+} from "./async/composio-mcp-bridge.mjs";
+import {
+  ALLOWED_OWNER_EMAILS,
+  DEFAULT_GOOGLE_CLIENT_ID,
+  PRIMARY_OWNER_EMAIL,
+  buildGooglePkceStartResponse,
+  createWorkspaceInvite,
+  listWorkspaceInvites,
+  mintOrRotateScopedApiKey,
+  revokeWorkspaceInvite,
+  verifyAndRedeemWorkspaceInvite,
+  verifyGoogleOidcTokenWebCrypto,
+  verifyGooglePkceCallbackState,
+  verifyScopedApiKeyBearer
+} from "./async/auth-keys-invites.mjs";
+import {
+  getDotAsyncRun,
+  getOrInitUserDots,
+  resolveDotAsyncCard,
+  startDotAsyncRun,
+  syncDesktopDots
+} from "./async/dots-runtime.mjs";
+
 export const WORKSAI_CREST_SVG = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\" width=\"38\" height=\"38\" role=\"img\" aria-label=\"WorksAI Metallic WI Crest\">\n  <defs>\n    <radialGradient id=\"wi-bg\" cx=\"30%\" cy=\"25%\" r=\"80%\">\n      <stop offset=\"0%\" stop-color=\"#1e293b\"/>\n      <stop offset=\"65%\" stop-color=\"#0b0f17\"/>\n      <stop offset=\"100%\" stop-color=\"#05070b\"/>\n    </radialGradient>\n    <linearGradient id=\"wi-metal\" x1=\"0%\" y1=\"0%\" x2=\"100%\" y2=\"100%\">\n      <stop offset=\"0%\" stop-color=\"#ffffff\"/>\n      <stop offset=\"52%\" stop-color=\"#e2e8f0\"/>\n      <stop offset=\"100%\" stop-color=\"#94a3b8\"/>\n    </linearGradient>\n    <linearGradient id=\"wi-rim\" x1=\"0%\" y1=\"100%\" x2=\"100%\" y2=\"0%\">\n      <stop offset=\"0%\" stop-color=\"#f97316\"/>\n      <stop offset=\"35%\" stop-color=\"#38bdf8\"/>\n      <stop offset=\"100%\" stop-color=\"#475569\"/>\n    </linearGradient>\n  </defs>\n  <circle cx=\"32\" cy=\"32\" r=\"30\" fill=\"url(#wi-bg)\" stroke=\"url(#wi-rim)\" stroke-width=\"2.5\"/>\n  <path d=\"M9 14 L16 14 L22 40 L29 20 L34 20 L41 40 L35 50 L29 33 L23 50 L17 50 Z\" fill=\"url(#wi-metal)\" stroke=\"#0f172a\" stroke-width=\"1\"/>\n  <rect x=\"46\" y=\"14\" width=\"7.5\" height=\"36\" rx=\"1.5\" fill=\"url(#wi-metal)\" stroke=\"#0f172a\" stroke-width=\"1\"/>\n</svg>";
-export const SHARED_CSS = "\n:root {\n  --bg-obsidian: #07090e;\n  --bg-surface: rgba(15, 21, 34, 0.84);\n  --bg-elevated: rgba(23, 32, 51, 0.90);\n  --border-titanium: rgba(226, 232, 240, 0.14);\n  --border-glow: rgba(56, 189, 248, 0.38);\n  --text-primary: #f8fafc;\n  --text-secondary: #cbd5e1;\n  --text-muted: #94a3b8;\n  --accent-cyan: #38bdf8;\n  --accent-amber: #f97316;\n  --accent-emerald: #10b981;\n  --radius-lg: 18px;\n  --radius-md: 12px;\n  --font-sans: \"Readex Pro\", Inter, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif;\n  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;\n}\n* { box-sizing: border-box; }\nbody {\n  margin: 0;\n  font-family: var(--font-sans);\n  background:\n    radial-gradient(circle at 10% 92%, rgba(249, 115, 22, 0.11), transparent 34%),\n    radial-gradient(circle at 86% 10%, rgba(56, 189, 248, 0.15), transparent 38%),\n    var(--bg-obsidian);\n  color: var(--text-primary);\n  line-height: 1.62;\n  min-height: 100vh;\n}\na { color: var(--accent-cyan); text-decoration: none; }\na:hover { text-decoration: underline; }\n.skip-link {\n  position: absolute; top: -100px; left: 16px; z-index: 100;\n  background: #fff; color: #000; padding: 8px 14px; border-radius: 8px; font-weight: 700;\n}\n.skip-link:focus { top: 12px; }\n.wrap { max-width: 1240px; margin: 0 auto; padding: 20px 20px 72px; }\n.site-header {\n  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px;\n  padding: 12px 20px; border-radius: var(--radius-lg); background: var(--bg-surface);\n  border: 1px solid var(--border-titanium); backdrop-filter: blur(18px); margin-bottom: 26px;\n}\n.brand-link {\n  display: inline-flex; align-items: center; gap: 12px; color: var(--text-primary);\n  font-weight: 800; font-size: 1.12rem; letter-spacing: -0.02em; text-decoration: none !important;\n}\n.nav-links { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }\n.nav-links a {\n  padding: 7px 13px; border-radius: 9px; color: var(--text-secondary);\n  font-size: 13.5px; font-weight: 600; text-decoration: none;\n}\n.nav-links a:hover, .nav-links a[aria-current=\"page\"] {\n  background: rgba(255, 255, 255, 0.09); color: var(--text-primary);\n}\n.pill {\n  display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px;\n  border-radius: 999px; font-size: 11.5px; font-weight: 600;\n  background: rgba(56, 189, 248, 0.12); color: var(--accent-cyan);\n  border: 1px solid rgba(56, 189, 248, 0.28);\n}\n.pill-amber {\n  background: rgba(249, 115, 22, 0.14); color: #fdba74;\n  border-color: rgba(249, 115, 22, 0.34);\n}\n.tag-chip {\n  display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 11.5px;\n  background: rgba(255, 255, 255, 0.06); color: var(--text-secondary);\n  border: 1px solid var(--border-titanium); margin-right: 4px; margin-bottom: 4px;\n}\n.panel {\n  background: var(--bg-surface); border: 1px solid var(--border-titanium);\n  border-radius: var(--radius-lg); padding: 26px; backdrop-filter: blur(16px); margin-bottom: 22px;\n}\n.grid-3 { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 18px; }\n.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 20px; }\n.card {\n  display: flex; flex-direction: column; justify-content: space-between;\n  background: var(--bg-elevated); border: 1px solid var(--border-titanium);\n  border-radius: 15px; padding: 20px;\n}\n.btn {\n  display: inline-flex; align-items: center; justify-content: center; gap: 8px;\n  padding: 9px 16px; border-radius: 9px; font-weight: 600; font-size: 13.5px;\n  background: linear-gradient(135deg, #0284c7, #2563eb); color: #fff !important;\n  border: 1px solid rgba(56, 189, 248, 0.4); cursor: pointer; text-decoration: none !important;\n}\n.btn-secondary {\n  background: rgba(255, 255, 255, 0.06); color: var(--text-primary) !important;\n  border: 1px solid var(--border-titanium);\n}\ninput, select, textarea {\n  width: 100%; padding: 10px 12px; border-radius: 9px;\n  background: #05070b; color: var(--text-primary);\n  border: 1px solid var(--border-titanium); font-family: inherit; font-size: 13.5px; margin-bottom: 10px;\n}\npre {\n  background: #05070b; color: #bae6fd; border: 1px solid var(--border-titanium);\n  border-radius: 10px; padding: 14px; overflow-x: auto; font-family: var(--font-mono); font-size: 12.5px;\n}\n.site-footer {\n  margin-top: 44px; padding-top: 22px; border-top: 1px solid var(--border-titanium);\n  display: flex; justify-content: space-between; flex-wrap: wrap; gap: 14px;\n  font-size: 13px; color: var(--text-muted);\n}\n";
+export const WORKSAI_CREST_PROMINENT_SVG = WORKSAI_CREST_SVG.replace('width="38" height="38"', 'width="60" height="60"');
+export const SHARED_CSS = "\n:root {\n  --bg-obsidian: #07090e;\n  --bg-surface: rgba(15, 21, 34, 0.84);\n  --bg-elevated: rgba(23, 32, 51, 0.90);\n  --border-titanium: rgba(226, 232, 240, 0.14);\n  --border-glow: rgba(56, 189, 248, 0.38);\n  --text-primary: #f8fafc;\n  --text-secondary: #cbd5e1;\n  --text-muted: #94a3b8;\n  --accent-cyan: #38bdf8;\n  --accent-amber: #f97316;\n  --accent-emerald: #10b981;\n  --radius-lg: 18px;\n  --radius-md: 12px;\n  --font-sans: \"Readex Pro\", Inter, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif;\n  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;\n}\n* { box-sizing: border-box; }\nbody {\n  margin: 0;\n  font-family: var(--font-sans);\n  background:\n    radial-gradient(circle at 10% 92%, rgba(249, 115, 22, 0.11), transparent 34%),\n    radial-gradient(circle at 86% 10%, rgba(56, 189, 248, 0.15), transparent 38%),\n    var(--bg-obsidian);\n  color: var(--text-primary);\n  line-height: 1.62;\n  min-height: 100vh;\n}\na { color: var(--accent-cyan); text-decoration: none; }\na:hover { text-decoration: underline; }\n.skip-link {\n  position: absolute; top: -100px; left: 16px; z-index: 100;\n  background: #fff; color: #000; padding: 8px 14px; border-radius: 8px; font-weight: 700;\n}\n.skip-link:focus { top: 12px; }\n.wrap { max-width: 1240px; margin: 0 auto; padding: 20px 20px 72px; }\n.site-header {\n  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px;\n  padding: 12px 20px; border-radius: var(--radius-lg); background: var(--bg-surface);\n  border: 1px solid var(--border-titanium); backdrop-filter: blur(18px); margin-bottom: 18px;\n}\n.download-bar-above-fold {\n  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 18px;\n  padding: 18px 24px; border-radius: var(--radius-lg);\n  background: linear-gradient(135deg, rgba(15, 23, 42, 0.96) 0%, rgba(11, 18, 32, 0.98) 100%);\n  border: 1px solid rgba(56, 189, 248, 0.44);\n  box-shadow: 0 16px 40px rgba(2, 6, 23, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.06);\n  margin-bottom: 22px;\n}\n.download-bar-brand { display: flex; align-items: center; gap: 16px; min-width: 260px; flex: 1; }\n.download-bar-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }\n.btn-apple-silicon {\n  display: inline-flex; align-items: center; justify-content: center; gap: 10px;\n  padding: 12px 22px; border-radius: 12px; font-weight: 800; font-size: 14.5px;\n  background: linear-gradient(135deg, #10b981 0%, #0284c7 100%); color: #ffffff !important;\n  border: 1px solid rgba(110, 231, 183, 0.55); cursor: pointer; text-decoration: none !important;\n  box-shadow: 0 8px 24px rgba(16, 185, 129, 0.25);\n}\n.btn-apple-silicon:hover { filter: brightness(1.07); }\n.brand-link {\n  display: inline-flex; align-items: center; gap: 12px; color: var(--text-primary);\n  font-weight: 800; font-size: 1.12rem; letter-spacing: -0.02em; text-decoration: none !important;\n}\n.nav-links { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }\n.nav-links a {\n  padding: 7px 13px; border-radius: 9px; color: var(--text-secondary);\n  font-size: 13.5px; font-weight: 600; text-decoration: none;\n}\n.nav-links a:hover, .nav-links a[aria-current=\"page\"] {\n  background: rgba(255, 255, 255, 0.09); color: var(--text-primary);\n}\n.pill {\n  display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px;\n  border-radius: 999px; font-size: 11.5px; font-weight: 600;\n  background: rgba(56, 189, 248, 0.12); color: var(--accent-cyan);\n  border: 1px solid rgba(56, 189, 248, 0.28);\n}\n.pill-amber {\n  background: rgba(249, 115, 22, 0.14); color: #fdba74;\n  border-color: rgba(249, 115, 22, 0.34);\n}\n.tag-chip {\n  display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 11.5px;\n  background: rgba(255, 255, 255, 0.06); color: var(--text-secondary);\n  border: 1px solid var(--border-titanium); margin-right: 4px; margin-bottom: 4px;\n}\n.panel {\n  background: var(--bg-surface); border: 1px solid var(--border-titanium);\n  border-radius: var(--radius-lg); padding: 26px; backdrop-filter: blur(16px); margin-bottom: 22px;\n}\n.grid-3 { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 18px; }\n.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 20px; }\n.card {\n  display: flex; flex-direction: column; justify-content: space-between;\n  background: var(--bg-elevated); border: 1px solid var(--border-titanium);\n  border-radius: 15px; padding: 20px;\n}\n.btn {\n  display: inline-flex; align-items: center; justify-content: center; gap: 8px;\n  padding: 9px 16px; border-radius: 9px; font-weight: 600; font-size: 13.5px;\n  background: linear-gradient(135deg, #0284c7, #2563eb); color: #fff !important;\n  border: 1px solid rgba(56, 189, 248, 0.4); cursor: pointer; text-decoration: none !important;\n}\n.btn-secondary {\n  background: rgba(255, 255, 255, 0.06); color: var(--text-primary) !important;\n  border: 1px solid var(--border-titanium);\n}\ninput, select, textarea {\n  width: 100%; padding: 10px 12px; border-radius: 9px;\n  background: #05070b; color: var(--text-primary);\n  border: 1px solid var(--border-titanium); font-family: inherit; font-size: 13.5px; margin-bottom: 10px;\n}\npre {\n  background: #05070b; color: #bae6fd; border: 1px solid var(--border-titanium);\n  border-radius: 10px; padding: 14px; overflow-x: auto; font-family: var(--font-mono); font-size: 12.5px;\n}\n.site-footer {\n  margin-top: 44px; padding-top: 22px; border-top: 1px solid var(--border-titanium);\n  display: flex; justify-content: space-between; flex-wrap: wrap; gap: 14px;\n  font-size: 13px; color: var(--text-muted);\n}\n";
 export const APPS_CATALOG = [
   {
     "id": "worksai-01",
@@ -249,7 +288,7 @@ export const APPS_CATALOG = [
       "clipguard.redact_pii",
       "clipguard.verify_policy"
     ],
-    "aiFeature": "Real-Time API Key, JWT, Private Key & Customer PII Pre-Prompt Redaction Engine",
+    "aiFeature": "Real-Time API Key, JWT, Private Key & Customer PII Redaction Engine",
     "worksWithoutCredentials": "Real-time secret/PII detection and redaction (AWS, OpenAI, GitHub PAT, JWT, RSA private keys, SSN/CC) with local ring buffer.",
     "upstreamLicense": "MIT",
     "githubUrl": "https://github.com/DevinAiUk/worksai-clipguard",
@@ -282,8 +321,8 @@ export const APPS_CATALOG = [
       "commandbar.evaluate_expression",
       "commandbar.expand_macro"
     ],
-    "aiFeature": "Cross-Platform Fuzzy Launcher, Unit/Math Evaluator & Parameterized AI Prompt Macro Runner",
-    "worksWithoutCredentials": "Fuzzy command palette ranking, deterministic math/unit/currency evaluation, parameterized prompt macros, and JSON plugin manifest validation.",
+    "aiFeature": "Cross-Platform Fuzzy Launcher, Unit/Math Evaluator & Parameterized AI Macro Runner",
+    "worksWithoutCredentials": "Fuzzy command palette ranking, deterministic math/unit/currency evaluation, parameterized workflow macros, and JSON plugin manifest validation.",
     "upstreamLicense": "MIT",
     "githubUrl": "https://github.com/DevinAiUk/worksai-commandbar",
     "subdomain": "commandbar.worksai.org",
@@ -360,7 +399,7 @@ export const APPS_CATALOG = [
       "userCapabilities": "Install the working PHP 8.2+ / Bagisto / WooCommerce bridge (worksai-commercecatalog-bridge.php) or call the Edge API to enforce minimum margin floors on discounted SKUs and generate Schema.org Product JSON-LD.",
       "persistedFeatures": "Enriched SKU records and Product JSON-LD schemas persisted in Cloudflare R2 (workspaces/worksai-commercecatalog/*).",
       "deterministicUtilities": "enrichSkuAndBuildProductJsonLd (margin-floor price calculator, HTML sanitizer, and Schema.org/Product JSON-LD builder).",
-      "genuineAiFeatures": "Cloudflare Workers AI (@cf/meta/llama-3.1-8b-instruct) SEO-optimized product copy and structured attribute extraction.",
+      "genuineAiFeatures": "Cloudflare Workers AI (@cf/meta/llama-3.1-8b-instruct) structured product copy and attribute extraction.",
       "knownLimitations": "Direct Bagisto/WooCommerce database catalog writeback requires installing the downloadable PHP bridge in your store environment."
     }
   },
@@ -426,7 +465,7 @@ export const ARTICLES_CATALOG = [
       "https://omnidesk.worksai.org",
       "https://apisync.worksai.org"
     ],
-    "summary": "Most teams overcomplicate AI automation with fragile prompt chains. Here's how to wire n8n agent nodes to Google Gemini models, strict JSON webhooks, and OmniDesk triage queues without babysitting broken runs.",
+    "summary": "Most teams overcomplicate AI automation with fragile workflow chains. Here's how to wire n8n agent nodes to Google Gemini models, strict JSON webhooks, and OmniDesk triage queues without babysitting broken runs.",
     "body": "If you've ever wired an LLM directly into a customer webhook without a schema check in the middle, you already know how this story ends. It works great for three days. Then someone sends a weird payload\u2014maybe a multi-line stack trace or a pasted invoice\u2014and your agent hallucinates a field name that breaks the whole workflow. Nothing dramatic, just a silent failure at 2:00 AM.\n\nThat's why pairing n8n's workflow nodes with Google's Gemini models works best when you treat the model like a narrow classifier, not the boss of the whole pipeline. You let the deterministic n8n webhook node catch the payload, strip out anything sketchy, and hand the model a strict JSON schema to fill out. If the ticket is an Enterprise P1 with a 45-minute SLA clock, you don't need an LLM to guess whether it's urgent. Simple math handles that part.\n\nWhere the model actually earns its keep is drafting the first human-readable reply from your approved runbooks. In our setup, n8n passes the incoming issue to https://omnidesk.worksai.org via the `omnidesk.triage_ticket` MCP tool, checks the SLA countdown, and pulls the matching troubleshooting steps (like `KB-101` for SAML clock skew). The agent drafts the response, parks it in `pending_review`, and stops. No auto-sending emails to angry customers.\n\nBefore you push an n8n agent workflow into production, run two quick checks on https://apisync.worksai.org: validate the webhook contract so an upstream field rename doesn't break your parser, and cap your model token budget per run. You'll spend less time debugging mystery failures and more time actually clearing the queue."
   },
   {
@@ -523,15 +562,15 @@ export const ARTICLES_CATALOG = [
     "id": "art-05",
     "slug": "kling-2-generative-video-prompt-engineering-benchmarks",
     "legacy_wp_slug": "kling-2-0-tutorial-best-video-generator-of-2025-easy-prompts",
-    "title": "Generative Video Prompt Engineering: Camera Motion & Temporal Consistency",
-    "seo_title": "Generative Video Prompt Engineering & Motion Control | WorksAI",
-    "meta_description": "Structured prompt syntax for camera motion, lighting continuity, and temporal consistency in generative video workflows.",
-    "target_keyword": "generative video camera motion prompt engineering",
+    "title": "Generative Video Scene Direction: Camera Motion & Temporal Consistency",
+    "seo_title": "Generative Video Scene Direction & Motion Control | WorksAI",
+    "meta_description": "Structured scene syntax for camera motion, lighting continuity, and temporal consistency in generative video workflows.",
+    "target_keyword": "generative video camera motion scene direction",
     "search_intent": "Informational / Creative Engineering",
     "category": "Generative Media",
     "tags": [
       "generative-video",
-      "prompt-engineering",
+      "scene-direction",
       "camera-control",
       "commandbar"
     ],
@@ -786,7 +825,7 @@ export const ARTICLES_CATALOG = [
       "https://apisync.worksai.org",
       "/data-lake"
     ],
-    "summary": "The biggest everyday AI security leak isn't a Hollywood deepfake\u2014it's an engineer accidentally pasting an AWS key or customer email into a browser prompt.",
+    "summary": "The biggest everyday AI security leak isn't a Hollywood deepfake\u2014it's an engineer accidentally pasting an AWS key or customer email into a browser chat box.",
     "body": "Security conferences love talking about exotic model jailbreaks and synthetic voice clones. Meanwhile, in almost every engineering org we've looked at, the actual daily security incident is much simpler: someone copies a 40-line `.env` config or production error log to ask an AI assistant for help, and accidentally pastes a live `AKIA...` AWS key or `ghp_...` GitHub token into a third-party chat window.\n\nYou can't fix that with an annual compliance slide deck. People copy and paste when they're debugging under pressure. That's why we built https://clipguard.worksai.org as both a Chrome Manifest V3 extension (`worksai-clipguard-mv3-1.2.0.zip`) and a pre-flight MCP tool (`clipguard.scrub_clipboard`).\n\nBefore a snippet ever reaches an AI model, ClipGuard scans the text locally in memory, swaps out credentials and email PII for explicit tokens like `[REDACTED_AWS_KEY]` and `[REDACTED_EMAIL]`, and checks for embedded prompt-injection directives. Raw clipboard contents are never written to telemetry (`POST /api/telemetry/event` rejects any payload containing `clipboard`, `secret`, `token`, or `password` with `HTTP 400`) or shared storage.\n\nSecurity policies only work when they fit naturally into how your team already works. Combine cryptographic approval gates on finance transfers in LedgerFlow with automatic secret scrubbing in ClipGuard so a single rushed copy-paste never turns into an incident report."
   },
   {
@@ -1454,6 +1493,30 @@ export async function resolveAuth(req, store = defaultStore, env = {}) {
   if (!tok) {
     return { authenticated: false, session: null, reason: "missing_token" };
   }
+  if (tok.startsWith("wai_sk_live_")) {
+    const keyRes = await verifyScopedApiKeyBearer(tok, store, env, "worksai.org");
+    if (!keyRes || !keyRes.valid) {
+      return { authenticated: false, session: null, reason: keyRes?.errorCode || "invalid_scoped_key" };
+    }
+    const kr = keyRes.keyRecord;
+    return {
+      authenticated: true,
+      viaCookie: false,
+      viaScopedKey: true,
+      reason: "verified_scoped_api_key",
+      session: {
+        id: kr.keyId,
+        userId: kr.accountId,
+        email: `${kr.accountId}@worksai.org`,
+        name: kr.label || "Scoped Key Integration",
+        tenantId: kr.tenantId || "tenant-worksai-prod",
+        isDemo: false,
+        role: "member",
+        scopes: kr.scopes,
+        token: tok
+      }
+    };
+  }
   const revReason = await isTokenDurablyRevoked(tok, store, env);
   if (revReason) {
     return { authenticated: false, session: null, reason: revReason };
@@ -1715,6 +1778,7 @@ function renderShell({ title, description, canonical, activePath, auth, bodyHtml
         <a href="/news" ${activePath === "/news" ? 'aria-current="page"' : ""}>AI News (20)</a>
         <a href="/mcp" ${activePath === "/mcp" ? 'aria-current="page"' : ""}>MCP &amp; AI Hub</a>
         <a href="/auth" ${activePath === "/auth" ? 'aria-current="page"' : ""}>Workspace (${esc(authLabel)})</a>
+        <a href="/admin" ${activePath === "/admin" ? 'aria-current="page"' : ""}>Admin</a>
       </nav>
     </header>
     <main id="main-content">
@@ -1802,10 +1866,38 @@ function renderArticleCard(art) {
   </article>`;
 }
 
+function renderAboveFoldDownloadBar() {
+  return `
+    <section class="download-bar-above-fold" id="apple-silicon-download-bar" aria-label="Works AI for Mac Download">
+      <div class="download-bar-brand">
+        ${WORKSAI_CREST_PROMINENT_SVG}
+        <div>
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+            <strong style="font-size:1.35rem;letter-spacing:-0.02em;color:var(--text-primary)">Works AI Desktop</strong>
+            <span class="pill" style="border-color:rgba(16,185,129,0.45);color:#6ee7b7;background:rgba(16,185,129,0.14)">Apple Silicon &middot; arm64</span>
+            <span class="pill">Composio MCP Connected</span>
+          </div>
+          <div style="color:var(--text-secondary);font-size:13.5px;margin-top:4px">
+            Background personal AI dots on your Mac with Keychain-encrypted logins, approval rules, and 500+ app connections over MCP.
+          </div>
+        </div>
+      </div>
+      <div class="download-bar-actions">
+        <a class="btn-apple-silicon" id="btn-download-apple-silicon" href="/api/downloads/macos-arm64">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.33c.64-.78 1.08-1.86.96-2.94-.93.04-2.06.62-2.72 1.4-.58.68-1.1 1.78-.96 2.84 1.04.08 2.08-.52 2.72-1.3z"/></svg>
+          <span>Download for Mac (Apple Silicon)</span>
+        </a>
+        <a class="btn btn-secondary" href="https://it.worksai.org">Open ITs Workspace</a>
+        <a class="btn btn-secondary" href="/mcp">API Keys &amp; Invites</a>
+      </div>
+    </section>`;
+}
+
 function renderHomePage(auth, docs) {
   const topApps = APPS_CATALOG.slice(0, 6).map(renderAppCard).join("\n");
   const topNews = ARTICLES_CATALOG.slice(0, 6).map(renderArticleCard).join("\n");
   const bodyHtml = `
+    ${renderAboveFoldDownloadBar()}
     <section class="panel">
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
         <span class="pill">WorksAI Metallic WI Brand System</span>
@@ -2233,41 +2325,111 @@ function renderMcpPage(auth) {
   `).join("\n");
 
   const bodyHtml = `
-    <section class="panel">
-      <span class="pill">Model Context Protocol (MCP) JSON-RPC 2.0</span>
-      <h1 style="margin:8px 0">Connected AI &amp; MCP Ecosystem Console</h1>
-      <p style="color:var(--text-secondary);max-width:840px;margin:0 0 18px">
-        Every WorksAI subdomain exposes a standardized MCP JSON-RPC 2.0 endpoint (<code>POST /api/mcp</code>) supporting <code>tools/list</code> and <code>tools/call</code>, executing real deterministic domain algorithms and persisting outputs into the shared WorksAI Data Lake.
+    ${renderAboveFoldDownloadBar()}
+    <section class="panel" id="api-mcp-architecture-overview">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+        <span class="pill">API &amp; MCP Architecture Overview</span>
+        <span class="pill pill-amber">Streamable HTTP JSON-RPC 2.0 + Composio MCP</span>
+        <span class="pill">Scoped 76-Char Keys &amp; Workspace Invites</span>
+      </div>
+      <h1 style="margin:8px 0">API &amp; MCP Architecture Overview</h1>
+      <p style="color:var(--text-secondary);max-width:880px;margin:0 0 18px">
+        WorksAI unifies 36 domain MCP tools (<code>POST /api/mcp</code>), hosted Composio MCP app connections (<code>https://connect.composio.dev/mcp</code>), 76-character SHA-256 verified Scoped API Keys, and single- or multi-use workspace invite codes for desktop and web IT dots.
       </p>
+
+      <div class="grid-2" style="margin-bottom:20px">
+        <div class="card" id="hub-api-key-card">
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap">
+              <h2 style="margin:0;font-size:1.1rem">Scoped API Key Provisioning</h2>
+              <span class="pill">wai_sk_live_&lt;64-hex&gt;</span>
+            </div>
+            <p style="color:var(--text-secondary);font-size:13px;margin:0 0 10px">
+              Mint or rotate site- and desktop-scoped keys with <code>chat:invoke</code>, <code>rag:query</code>, <code>mcp:read</code>, and <code>dots:sync</code> permissions. Only SHA-256 verification hashes are stored.
+            </p>
+            <label for="hub-key-origin" style="font-size:12.5px;font-weight:600">Bound Origin URL</label>
+            <input id="hub-key-origin" type="url" value="https://worksai.org" placeholder="https://worksai.org" />
+            <label for="hub-key-label" style="font-size:12.5px;font-weight:600">Integration Label</label>
+            <input id="hub-key-label" type="text" value="Mac Desktop &amp; MCP Client" />
+          </div>
+          <div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="btn" type="button" id="hub-mint-key-btn">Generate API Key</button>
+              <button class="btn btn-secondary" type="button" id="hub-rotate-key-btn">Rotate Key</button>
+            </div>
+            <pre id="hub-key-result" style="margin:10px 0 0;min-height:64px;font-size:12px">Sign in on /auth, then generate a 76-character Scoped API Key.</pre>
+          </div>
+        </div>
+
+        <div class="card" id="hub-invite-card">
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap">
+              <h2 style="margin:0;font-size:1.1rem">Workspace User Invite Access</h2>
+              <span class="pill pill-amber">wai_inv_&lt;32-hex&gt;</span>
+            </div>
+            <p style="color:var(--text-secondary);font-size:13px;margin:0 0 10px">
+              Issue single-use or team invite codes granting new members Google or email workspace sign-in, Composio MCP access, and desktop sync.
+            </p>
+            <label for="hub-inv-email" style="font-size:12.5px;font-weight:600">Recipient Email (Optional lock)</label>
+            <input id="hub-inv-email" type="email" placeholder="teammate@company.org" />
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+              <div>
+                <label for="hub-inv-role" style="font-size:12.5px;font-weight:600">Role</label>
+                <select id="hub-inv-role">
+                  <option value="member">Member</option>
+                  <option value="editor">Editor</option>
+                  <option value="viewer">Viewer</option>
+                </select>
+              </div>
+              <div>
+                <label for="hub-inv-uses" style="font-size:12.5px;font-weight:600">Max Redemptions</label>
+                <input id="hub-inv-uses" type="number" min="1" max="100" value="1" />
+              </div>
+            </div>
+          </div>
+          <div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="btn" type="button" id="hub-create-invite-btn">Create User Invite</button>
+              <button class="btn btn-secondary" type="button" id="hub-list-invites-btn">View Active Invites</button>
+            </div>
+            <pre id="hub-invite-result" style="margin:10px 0 0;min-height:64px;font-size:12px">Authorized workspace admins can issue single- or multi-use invite codes here.</pre>
+          </div>
+        </div>
+      </div>
+
       <div class="grid-2">
         <div class="card">
-          <h2 style="margin-top:0;font-size:1.1rem">Interactive MCP JSON-RPC 2.0 Tester</h2>
+          <h2 style="margin-top:0;font-size:1.1rem">Interactive MCP JSON-RPC 2.0 Explorer</h2>
           <label for="mcp-tool" style="font-size:12.5px;font-weight:600">Select Ecosystem MCP Tool</label>
           <select id="mcp-tool">
             <option value="canvasarch.parse_topology">canvasarch.parse_topology (Architecture Graph + SVG)</option>
             <option value="ledgerflow.forecast_runway">ledgerflow.forecast_runway (90-Day Cashflow &amp; Price Creep)</option>
             <option value="apisync.diff_openapi">apisync.diff_openapi (OpenAPI Drift &amp; Contract Assertions)</option>
-            <option value="clipguard.scan_secrets">clipguard.scan_secrets (PII &amp; Key Redactor)</option>
-            <option value="omnidesk.triage_urgency">omnidesk.triage_urgency (Support SLA &amp; KB Citation Router)</option>
+            <option value="clipguard.scrub_clipboard">clipguard.scrub_clipboard (PII &amp; Key Redactor)</option>
+            <option value="omnidesk.triage_ticket">omnidesk.triage_ticket (Support SLA &amp; KB Citation Router)</option>
             <option value="forumpulse.extract_faq_jsonld">forumpulse.extract_faq_jsonld (Spam Guard &amp; FAQPage Schema)</option>
           </select>
-          <label for="mcp-input" style="font-size:12.5px;font-weight:600">Tool Input Payload</label>
+          <label for="mcp-input" style="font-size:12.5px;font-weight:600">Request Specification</label>
           <textarea id="mcp-input" rows="3">Gateway -> Auth_Service -> Neon_Postgres</textarea>
           <button class="btn" type="button" id="mcp-run-btn">Invoke MCP Tool (JSON-RPC 2.0)</button>
         </div>
         <div>
-          <pre id="mcp-output" style="margin:0;min-height:210px">Click "Invoke MCP Tool" to execute a live JSON-RPC 2.0 call against /api/mcp.</pre>
+          <pre id="mcp-response-panel" style="margin:0;min-height:210px">Click "Invoke MCP Tool" to execute a live JSON-RPC 2.0 call against /api/mcp.</pre>
         </div>
       </div>
     </section>
     <div class="grid-3">${rows}</div>
     <script>
+      const hubAuthHeaders = () => {
+        const tok = localStorage.getItem("worksai_ba_token") || "";
+        return { "content-type": "application/json", ...(tok ? { Authorization: "Bearer " + tok } : {}) };
+      };
       document.getElementById("mcp-run-btn").addEventListener("click", async () => {
-        const out = document.getElementById("mcp-output");
-        out.textContent = "Dispatching JSON-RPC 2.0 request to /api/mcp...";
+        const panel = document.getElementById("mcp-response-panel");
+        panel.textContent = "Dispatching JSON-RPC 2.0 request to /api/mcp...";
         const res = await fetch("/api/mcp", {
           method: "POST",
-          headers: { "content-type": "application/json" },
+          headers: hubAuthHeaders(),
           body: JSON.stringify({
             jsonrpc: "2.0",
             id: "req-" + Date.now(),
@@ -2278,13 +2440,47 @@ function renderMcpPage(auth) {
             }
           })
         });
-        out.textContent = JSON.stringify(await res.json(), null, 2);
+        panel.textContent = JSON.stringify(await res.json(), null, 2);
+      });
+      async function handleHubKeyAction(endpoint) {
+        const box = document.getElementById("hub-key-result");
+        box.textContent = "Requesting cryptographic key from Edge...";
+        const res = await fetch(endpoint, {
+          method: "POST",
+          headers: hubAuthHeaders(),
+          body: JSON.stringify({
+            boundOrigin: document.getElementById("hub-key-origin").value,
+            label: document.getElementById("hub-key-label").value
+          })
+        });
+        box.textContent = JSON.stringify(await res.json(), null, 2);
+      }
+      document.getElementById("hub-mint-key-btn").addEventListener("click", () => handleHubKeyAction("/api/keys/create"));
+      document.getElementById("hub-rotate-key-btn").addEventListener("click", () => handleHubKeyAction("/api/keys/rotate"));
+      document.getElementById("hub-create-invite-btn").addEventListener("click", async () => {
+        const box = document.getElementById("hub-invite-result");
+        box.textContent = "Minting workspace invite code...";
+        const res = await fetch("/api/invites/create", {
+          method: "POST",
+          headers: hubAuthHeaders(),
+          body: JSON.stringify({
+            boundEmail: document.getElementById("hub-inv-email").value || null,
+            assignedRole: document.getElementById("hub-inv-role").value,
+            maxUses: Number(document.getElementById("hub-inv-uses").value || 1)
+          })
+        });
+        box.textContent = JSON.stringify(await res.json(), null, 2);
+      });
+      document.getElementById("hub-list-invites-btn").addEventListener("click", async () => {
+        const box = document.getElementById("hub-invite-result");
+        const res = await fetch("/api/invites/list", { headers: hubAuthHeaders() });
+        box.textContent = JSON.stringify(await res.json(), null, 2);
       });
     </script>
   `;
   return renderShell({
-    title: "Model Context Protocol (MCP) & Connected AI Hub | WorksAI.org",
-    description: "Inspect and invoke 36 Model Context Protocol (MCP) tools across all 12 WorksAI applications via JSON-RPC 2.0.",
+    title: "API & MCP Architecture Overview — Keys, Invites & Tools | WorksAI.org",
+    description: "Generate Scoped API Keys, issue workspace user invites, and invoke 36 Model Context Protocol (MCP) tools via JSON-RPC 2.0.",
     canonical: "https://worksai.org/mcp",
     activePath: "/mcp",
     auth,
@@ -2294,25 +2490,43 @@ function renderMcpPage(auth) {
 
 function renderAuthPage(auth) {
   const bodyHtml = `
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
     <section class="panel">
-      <span class="pill">Better Auth HMAC-SHA256 Session &amp; Tenant Isolation</span>
-      <h1 style="margin:8px 0">WorksAI Workspace Authentication</h1>
-      <p style="color:var(--text-secondary);max-width:780px;margin:0 0 18px">
-        Sign in with your WorksAI credentials to receive a cryptographically signed Better Auth session token (<code>ba_sig_v1.*</code>) with explicit tenant and demo/production isolation boundaries.
+      <span class="pill">Google OIDC / OAuth 2.0 PKCE &amp; WebCrypto Session Guard</span>
+      <h1 style="margin:8px 0">WorksAI Workspace Sign-In &amp; Invite Activation</h1>
+      <p style="color:var(--text-secondary);max-width:820px;margin:0 0 18px">
+        Sign in with Google or your workspace credentials, redeem an invite code (<code>wai_inv_...</code>) to activate access, or refresh your active session token without losing state.
       </p>
       <div class="grid-2">
-        <form id="ba-login-form" class="card">
-          <h2 style="margin-top:0;font-size:1.1rem">Sign In with Better Auth</h2>
-          <label for="ba-email" style="font-size:12.5px;font-weight:600">Workspace Email</label>
-          <input id="ba-email" type="email" value="demo@worksai.org" required />
-          <label for="ba-pass" style="font-size:12.5px;font-weight:600">Password</label>
-          <input id="ba-pass" type="password" value="worksai-demo-2026" required />
-          <div style="display:flex;gap:8px;flex-wrap:wrap">
-            <button class="btn" type="submit">Sign In</button>
-            <button class="btn btn-secondary" type="button" id="ba-logout">Sign Out (Revoke Session)</button>
+        <div class="card">
+          <h2 style="margin-top:0;font-size:1.1rem">Continue with Google or Invite Code</h2>
+          <label for="g-invite-code" style="font-size:12.5px;font-weight:600">Workspace Invite Code (For first-time account activation)</label>
+          <input id="g-invite-code" type="text" placeholder="wai_inv_..." />
+          <div id="g_id_onload"
+               data-client_id="${esc(DEFAULT_GOOGLE_CLIENT_ID)}"
+               data-context="signin"
+               data-ux_mode="popup"
+               data-callback="handleHubGoogleCredential"
+               data-auto_prompt="false"></div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px">
+            <div class="g_id_signin" data-type="standard" data-shape="rectangular" data-theme="filled_blue" data-text="signin_with" data-size="large"></div>
+            <a class="btn" id="g-pkce-link" href="/api/auth/google/start">Sign in with Google (OAuth PKCE)</a>
           </div>
+          <hr style="border:none;border-top:1px solid var(--border-titanium);margin:14px 0" />
+          <form id="ba-login-form">
+            <h3 style="margin:0 0 8px;font-size:1rem">Sign In with Workspace Email</h3>
+            <label for="ba-email" style="font-size:12.5px;font-weight:600">Workspace Email</label>
+            <input id="ba-email" type="email" value="demo@worksai.org" required />
+            <label for="ba-pass" style="font-size:12.5px;font-weight:600">Password</label>
+            <input id="ba-pass" type="password" value="worksai-demo-2026" required />
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="btn" type="submit">Sign In</button>
+              <button class="btn btn-secondary" type="button" id="ba-refresh">Refresh Session</button>
+              <button class="btn btn-secondary" type="button" id="ba-logout">Sign Out</button>
+            </div>
+          </form>
           <div id="ba-msg" role="status" aria-live="polite" style="margin-top:10px;font-size:13px"></div>
-        </form>
+        </div>
         <div class="card">
           <h2 style="margin-top:0;font-size:1.1rem">Active Session Inspector (<code>/api/auth/session</code>)</h2>
           <pre id="ba-session-view">${esc(JSON.stringify(auth, null, 2))}</pre>
@@ -2320,6 +2534,33 @@ function renderAuthPage(auth) {
       </div>
     </section>
     <script>
+      document.getElementById("g-invite-code").addEventListener("input", (e) => {
+        const v = e.target.value.trim();
+        document.getElementById("g-pkce-link").href = "/api/auth/google/start" + (v ? "?invite=" + encodeURIComponent(v) : "");
+      });
+      window.handleHubGoogleCredential = async function(response) {
+        const msg = document.getElementById("ba-msg");
+        msg.style.color = "#38bdf8";
+        msg.textContent = "Verifying Google OIDC token...";
+        const res = await fetch("/api/auth/google", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({
+            credential: response.credential,
+            inviteCode: document.getElementById("g-invite-code").value.trim()
+          })
+        });
+        const data = await res.json();
+        if (res.ok && data.token) {
+          localStorage.setItem("worksai_ba_token", data.token);
+          msg.style.color = "#34d399";
+          msg.textContent = "Signed in with Google as " + data.session.email;
+          document.getElementById("ba-session-view").textContent = JSON.stringify({ authenticated: true, session: data.session }, null, 2);
+        } else {
+          msg.style.color = "#f87171";
+          msg.textContent = data.error || "Google sign-in failed.";
+        }
+      };
       document.getElementById("ba-login-form").addEventListener("submit", async (e) => {
         e.preventDefault();
         const msg = document.getElementById("ba-msg");
@@ -2328,7 +2569,8 @@ function renderAuthPage(auth) {
           headers: { "content-type": "application/json" },
           body: JSON.stringify({
             email: document.getElementById("ba-email").value,
-            password: document.getElementById("ba-pass").value
+            password: document.getElementById("ba-pass").value,
+            inviteCode: document.getElementById("g-invite-code").value.trim() || undefined
           })
         });
         const data = await res.json();
@@ -2340,6 +2582,24 @@ function renderAuthPage(auth) {
         } else {
           msg.style.color = "#f87171";
           msg.textContent = data.error || "Sign-in failed.";
+        }
+      });
+      document.getElementById("ba-refresh").addEventListener("click", async () => {
+        const msg = document.getElementById("ba-msg");
+        const tok = localStorage.getItem("worksai_ba_token") || "";
+        const res = await fetch("/api/auth/refresh", {
+          method: "POST",
+          headers: tok ? { Authorization: "Bearer " + tok } : {}
+        });
+        const data = await res.json();
+        if (res.ok && data.token) {
+          localStorage.setItem("worksai_ba_token", data.token);
+          msg.style.color = "#34d399";
+          msg.textContent = "Session refreshed (" + data.session.email + ").";
+          document.getElementById("ba-session-view").textContent = JSON.stringify({ authenticated: true, session: data.session }, null, 2);
+        } else {
+          msg.style.color = "#f87171";
+          msg.textContent = data.error || "No active session to refresh.";
         }
       });
       document.getElementById("ba-logout").addEventListener("click", async () => {
@@ -2354,10 +2614,104 @@ function renderAuthPage(auth) {
     </script>
   `;
   return renderShell({
-    title: "Workspace Sign-In & Better Auth Session Guard | WorksAI.org",
-    description: "Authenticate into your WorksAI workspace using Better Auth and manage tenant-isolated Data Lake permissions.",
+    title: "Workspace Sign-In, Google OIDC & Invite Activation | WorksAI.org",
+    description: "Sign in with Google OIDC or OAuth 2.0 PKCE, redeem workspace invites, and refresh sessions across WorksAI.",
     canonical: "https://worksai.org/auth",
     activePath: "/auth",
+    auth,
+    bodyHtml
+  });
+}
+
+function renderHubAdminPage(auth, stats, isOwnerVerified) {
+  if (!isOwnerVerified) {
+    const gateBody = `
+      <script src="https://accounts.google.com/gsi/client" async defer></script>
+      <section class="panel" style="max-width:540px;margin:32px auto;text-align:center">
+        <div style="display:flex;justify-content:center;margin-bottom:12px">${WORKSAI_CREST_PROMINENT_SVG}</div>
+        <h1 style="margin:6px 0 8px">Owner Authentication Required</h1>
+        <p style="color:var(--text-secondary);font-size:13.5px;margin:0 0 18px">
+          Sign in with your verified owner Google account to inspect Apple Silicon download telemetry, workspace usage rates, Scoped API Keys, and invite governance.
+        </p>
+        <div id="g_id_onload"
+             data-client_id="${esc(DEFAULT_GOOGLE_CLIENT_ID)}"
+             data-context="signin"
+             data-ux_mode="popup"
+             data-callback="handleOwnerGateGoogle"
+             data-auto_prompt="false"></div>
+        <div style="display:flex;justify-content:center;margin-bottom:12px">
+          <div class="g_id_signin" data-type="standard" data-shape="rectangular" data-theme="filled_blue" data-text="signin_with" data-size="large"></div>
+        </div>
+        <div id="admin-gate-msg" role="alert" style="font-size:13px;color:#fda4af;min-height:20px"></div>
+      </section>
+      <script>
+        window.handleOwnerGateGoogle = async function(resp) {
+          const el = document.getElementById("admin-gate-msg");
+          el.textContent = "Verifying owner Google OIDC signature...";
+          const r = await fetch("/api/admin/auth/google", {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ credential: resp.credential })
+          });
+          const d = await r.json();
+          if (r.ok && d.ok) window.location.reload();
+          else el.textContent = d.error || "Owner authentication denied.";
+        };
+      </script>`;
+    return renderShell({
+      title: "Owner Admin Gate | WorksAI.org",
+      description: "Owner authentication gate for WorksAI telemetry and governance.",
+      canonical: "https://worksai.org/admin",
+      activePath: "/admin",
+      auth,
+      bodyHtml: gateBody
+    });
+  }
+
+  const dl = stats.downloads;
+  const usg = stats.usage;
+  const bodyHtml = `
+    <section class="panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:16px">
+        <div>
+          <span class="pill" style="color:#6ee7b7;border-color:rgba(16,185,129,0.45)">Owner Verified &middot; Live Edge &amp; R2 Telemetry</span>
+          <h1 style="margin:6px 0 0">WorksAI Admin Backend — Downloads &amp; Usage Stats</h1>
+        </div>
+        <button class="btn btn-secondary" type="button" onclick="window.location.reload()">Refresh Stats</button>
+      </div>
+      <div class="grid-3" style="margin-bottom:18px">
+        <div class="card">
+          <span style="font-size:12px;color:var(--text-muted);text-transform:uppercase">Apple Silicon DMG Downloads</span>
+          <strong style="font-size:1.85rem;margin:4px 0" id="adm-dmg-dl">${dl.appleSiliconDmgDownloads}</strong>
+          <span style="font-size:12.5px;color:var(--accent-cyan)">Total Downloads: ${dl.totalDownloads} &middot; Signed SHA-256: ${dl.signedVerifications}</span>
+        </div>
+        <div class="card">
+          <span style="font-size:12px;color:var(--text-muted);text-transform:uppercase">Async IT Dots &amp; Composio MCP</span>
+          <strong style="font-size:1.85rem;margin:4px 0" id="adm-dot-runs">${usg.asyncDotRunsStarted}</strong>
+          <span style="font-size:12.5px;color:var(--accent-cyan)">Completed: ${usg.asyncDotRunsCompleted} &middot; Composio MCP Calls: ${usg.composioMcpCalls}</span>
+        </div>
+        <div class="card">
+          <span style="font-size:12px;color:var(--text-muted);text-transform:uppercase">API Keys &amp; Invites</span>
+          <strong style="font-size:1.85rem;margin:4px 0" id="adm-keys-inv">${usg.keysMinted} / ${usg.invitesRedeemed}</strong>
+          <span style="font-size:12.5px;color:var(--accent-cyan)">Keys Minted: ${usg.keysMinted} &middot; Invites Redeemed: ${usg.invitesRedeemed}/${usg.invitesCreated}</span>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <h2 style="margin-top:0;font-size:1.05rem">Download Telemetry Snapshot</h2>
+          <pre style="margin:0;max-height:280px">${esc(JSON.stringify(dl, null, 2))}</pre>
+        </div>
+        <div class="card">
+          <h2 style="margin-top:0;font-size:1.05rem">Workspace, MCP &amp; Auth Usage Snapshot</h2>
+          <pre style="margin:0;max-height:280px">${esc(JSON.stringify(usg, null, 2))}</pre>
+        </div>
+      </div>
+    </section>`;
+  return renderShell({
+    title: "Owner Admin — Downloads & Usage Telemetry | WorksAI.org",
+    description: "Real-time Apple Silicon DMG download statistics, Composio MCP metrics, and API key/invite governance.",
+    canonical: "https://worksai.org/admin",
+    activePath: "/admin",
     auth,
     bodyHtml
   });
@@ -6027,6 +6381,629 @@ export async function handleWorksAiRequest(request, env = {}, store = defaultSto
       { headers: secHeaders("application/json; charset=utf-8", { "set-cookie": "worksai_session=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax" }) }
     );
   }
+  // ==========================================================================
+  // ASYNC SIGNED APPLE SILICON DMG, GOOGLE OIDC/PKCE, KEYS, INVITES, DOTS & ADMIN
+  // ==========================================================================
+  if (path === "/api/downloads/manifest" && request.method === "GET") {
+    const signed = await mintSignedDownloadToken({ surface: host, ttlSeconds: 900, env });
+    return Response.json({
+      ok: true,
+      release: DESKTOP_RELEASE_METADATA,
+      signedDownloadUrl: `https://${host}/api/downloads/macos-arm64?token=${encodeURIComponent(signed.token)}`,
+      expiresAt: signed.expiresAt
+    }, { headers: secHeaders("application/json; charset=utf-8") });
+  }
+
+  if (path === "/api/downloads/sign" && request.method === "POST") {
+    const body = await request.json().catch(() => ({}));
+    const signed = await mintSignedDownloadToken({
+      version: body.version || DESKTOP_RELEASE_METADATA.version,
+      arch: "arm64",
+      surface: host,
+      ttlSeconds: Number(body.ttlSeconds || 900),
+      env
+    });
+    return Response.json({
+      ok: true,
+      token: signed.token,
+      tokenId: signed.tokenId,
+      expiresAt: signed.expiresAt,
+      downloadUrl: `https://${host}/api/downloads/macos-arm64?token=${encodeURIComponent(signed.token)}`
+    }, { headers: secHeaders("application/json; charset=utf-8") });
+  }
+
+  if (path === "/api/downloads/macos-arm64" && request.method === "GET") {
+    return handleSignedDmgDownload(request, env, store, host);
+  }
+
+  if (path === "/api/auth/google/start" && request.method === "GET") {
+    return buildGooglePkceStartResponse(request, env);
+  }
+
+  if (path === "/api/auth/google/callback" && request.method === "GET") {
+    const pkce = await verifyGooglePkceCallbackState(request, env);
+    if (!pkce.ok) {
+      return Response.json({ ok: false, errorCode: pkce.errorCode, error: pkce.error }, { status: pkce.status, headers: secHeaders("application/json; charset=utf-8") });
+    }
+    const idTokFromQueryOrTest = url.searchParams.get("id_token") || "";
+    let verified = null;
+    if (idTokFromQueryOrTest) {
+      verified = await verifyGoogleOidcTokenWebCrypto(idTokFromQueryOrTest, env);
+    } else if (env && env.GOOGLE_CLIENT_SECRET) {
+      const cbUrl = `${url.protocol}//${url.host}/api/auth/google/callback`;
+      const tokenResp = await fetch("https://oauth2.googleapis.com/token", {
+        method: "POST",
+        headers: { "content-type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({
+          code: pkce.code,
+          client_id: env.GOOGLE_CLIENT_ID || DEFAULT_GOOGLE_CLIENT_ID,
+          client_secret: env.GOOGLE_CLIENT_SECRET,
+          redirect_uri: cbUrl,
+          grant_type: "authorization_code",
+          code_verifier: pkce.codeVerifier
+        })
+      }).catch(() => null);
+      if (tokenResp && tokenResp.ok) {
+        const tokenData = await tokenResp.json().catch(() => ({}));
+        if (tokenData.id_token) verified = await verifyGoogleOidcTokenWebCrypto(tokenData.id_token, env);
+      }
+    }
+    if (!verified || !verified.ok) {
+      return Response.json(
+        { ok: false, errorCode: verified?.errorCode || "GOOGLE_TOKEN_EXCHANGE_UNAVAILABLE", error: verified?.error || "Unable to complete Google OAuth token exchange." },
+        { status: verified?.status || 503, headers: secHeaders("application/json; charset=utf-8") }
+      );
+    }
+    let existingUser = store.users.get(verified.email);
+    if (!existingUser) {
+      if (!ALLOWED_OWNER_EMAILS.includes(verified.email)) {
+        const invCheck = await verifyAndRedeemWorkspaceInvite({ inviteCode: pkce.inviteCode, email: verified.email, surface: host, env, store });
+        if (!invCheck.ok) {
+          return Response.json(invCheck, { status: invCheck.status, headers: secHeaders("application/json; charset=utf-8") });
+        }
+        existingUser = {
+          id: "usr-g-" + verified.sub.slice(0, 12),
+          email: verified.email,
+          name: verified.name,
+          defaultTenantId: invCheck.tenantId || "tenant-worksai-prod",
+          isDemo: false,
+          role: invCheck.assignedRole || "member"
+        };
+      } else {
+        existingUser = {
+          id: "usr-owner-google",
+          email: verified.email,
+          name: verified.name,
+          defaultTenantId: "tenant-prod-enterprise",
+          isDemo: false,
+          role: "owner"
+        };
+      }
+      store.users.set(verified.email, existingUser);
+    }
+    await recordUsageTelemetry(store, env, { type: "google_login", surface: host, detail: "pkce_callback" });
+    const csrfToken = `csrf_${Date.now().toString(36)}`;
+    const sesPayload = {
+      id: "ses-g-" + Date.now().toString(36),
+      userId: existingUser.id,
+      email: existingUser.email,
+      name: existingUser.name,
+      tenantId: existingUser.defaultTenantId,
+      isDemo: Boolean(existingUser.isDemo),
+      role: existingUser.role,
+      authProvider: "google_pkce",
+      csrfToken,
+      issuedAt: new Date().toISOString(),
+      expiresAt: new Date(Date.now() + 7 * 86400 * 1000).toISOString()
+    };
+    const signedTok = await signWebCryptoSessionToken(sesPayload, env.BETTER_AUTH_SECRET || DEFAULT_AUTH_SECRET);
+    store.sessions.set(signedTok, { ...sesPayload, token: signedTok });
+    return new Response(null, {
+      status: 302,
+      headers: secHeaders("text/plain; charset=utf-8", {
+        Location: pkce.redirectTo || "/",
+        "set-cookie": `worksai_session=${signedTok}; Path=/; HttpOnly; Secure; SameSite=Lax`
+      })
+    });
+  }
+
+  if (path === "/api/auth/google" && request.method === "POST") {
+    const body = await request.json().catch(() => ({}));
+    const idToken = String(body.credential || body.idToken || "").trim();
+    const verified = await verifyGoogleOidcTokenWebCrypto(idToken, env);
+    if (!verified.ok) {
+      return Response.json(
+        { ok: false, errorCode: verified.errorCode, error: verified.error },
+        { status: verified.status, headers: secHeaders("application/json; charset=utf-8") }
+      );
+    }
+    let user = store.users.get(verified.email);
+    if (!user) {
+      if (ALLOWED_OWNER_EMAILS.includes(verified.email)) {
+        user = {
+          id: "usr-owner-google",
+          email: verified.email,
+          name: verified.name,
+          googleSub: verified.sub,
+          defaultTenantId: "tenant-prod-enterprise",
+          isDemo: false,
+          role: "owner"
+        };
+      } else {
+        const inv = await verifyAndRedeemWorkspaceInvite({
+          inviteCode: body.inviteCode || "",
+          email: verified.email,
+          surface: host,
+          env,
+          store
+        });
+        if (!inv.ok) {
+          return Response.json(inv, { status: inv.status, headers: secHeaders("application/json; charset=utf-8") });
+        }
+        user = {
+          id: "usr-g-" + verified.sub.slice(0, 12),
+          email: verified.email,
+          name: verified.name,
+          googleSub: verified.sub,
+          defaultTenantId: inv.tenantId || "tenant-worksai-prod",
+          isDemo: false,
+          role: inv.assignedRole || "member"
+        };
+      }
+      store.users.set(verified.email, user);
+    }
+    await recordUsageTelemetry(store, env, { type: "google_login", surface: host, detail: "oidc_credential" });
+    const csrfToken = `csrf_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
+    const sesPayload = {
+      id: "ses-g-" + Date.now().toString(36),
+      userId: user.id,
+      email: user.email,
+      name: user.name,
+      sub: verified.sub,
+      tenantId: user.defaultTenantId,
+      isDemo: Boolean(user.isDemo),
+      role: user.role,
+      authProvider: "google_oidc",
+      csrfToken,
+      issuedAt: new Date().toISOString(),
+      expiresAt: new Date(Date.now() + 7 * 86400 * 1000).toISOString()
+    };
+    const token = await signWebCryptoSessionToken(sesPayload, env.BETTER_AUTH_SECRET || DEFAULT_AUTH_SECRET);
+    const session = { ...sesPayload, token };
+    store.sessions.set(token, session);
+    return Response.json(
+      { ok: true, authProvider: "google_oidc", token, csrfToken, session },
+      { headers: secHeaders("application/json; charset=utf-8", { "set-cookie": `worksai_session=${token}; Path=/; HttpOnly; Secure; SameSite=Lax` }) }
+    );
+  }
+
+  if (path === "/api/auth/refresh" && request.method === "POST") {
+    if (!auth.authenticated) {
+      return Response.json({ ok: false, status: 401, reason: auth.reason, error: "Active session required to refresh token." }, { status: 401, headers: secHeaders("application/json; charset=utf-8") });
+    }
+    const csrfCheck = verifyCsrfProtection(request, auth);
+    if (!csrfCheck.ok) return Response.json(csrfCheck, { status: csrfCheck.status, headers: secHeaders("application/json; charset=utf-8") });
+    const prevToken = auth.session.token;
+    await durablyRevokeToken(prevToken, store, env, "session_refreshed");
+    await recordUsageTelemetry(store, env, { type: "session_refresh", surface: host, detail: auth.session.userId });
+    const nextPayload = {
+      ...auth.session,
+      id: "ses-ref-" + Date.now().toString(36),
+      csrfToken: `csrf_${Date.now().toString(36)}`,
+      issuedAt: new Date().toISOString(),
+      expiresAt: new Date(Date.now() + 7 * 86400 * 1000).toISOString()
+    };
+    delete nextPayload.token;
+    const nextToken = await signWebCryptoSessionToken(nextPayload, env.BETTER_AUTH_SECRET || DEFAULT_AUTH_SECRET);
+    const nextSession = { ...nextPayload, token: nextToken };
+    store.sessions.set(nextToken, nextSession);
+    return Response.json(
+      { ok: true, refreshed: true, token: nextToken, csrfToken: nextPayload.csrfToken, session: nextSession },
+      { headers: secHeaders("application/json; charset=utf-8", { "set-cookie": `worksai_session=${nextToken}; Path=/; HttpOnly; Secure; SameSite=Lax` }) }
+    );
+  }
+
+  // Scoped API Keys (/api/keys/*)
+  if (path === "/api/keys/list" && request.method === "GET") {
+    if (!auth.authenticated) {
+      return Response.json({ ok: false, errorCode: "AUTH_REQUIRED", error: "Sign in to view Scoped API Keys." }, { status: 401, headers: secHeaders("application/json; charset=utf-8") });
+    }
+    const keys = (store.scopedApiKeys || [])
+      .filter((k) => auth.session.role === "owner" || auth.session.role === "enterprise_admin" || k.accountId === auth.session.userId)
+      .map(({ fullKey: _never, ...safe }) => safe);
+    return Response.json({ ok: true, accountId: auth.session.userId, keys }, { headers: secHeaders("application/json; charset=utf-8") });
+  }
+
+  if ((path === "/api/keys/create" || path === "/api/keys/rotate") && request.method === "POST") {
+    if (!auth.authenticated) {
+      return Response.json({ ok: false, errorCode: "AUTH_REQUIRED", error: "Sign in to generate or rotate Scoped API Keys." }, { status: 401, headers: secHeaders("application/json; charset=utf-8") });
+    }
+    const csrfCheck = verifyCsrfProtection(request, auth);
+    if (!csrfCheck.ok) return Response.json(csrfCheck, { status: csrfCheck.status, headers: secHeaders("application/json; charset=utf-8") });
+    const body = await request.json().catch(() => ({}));
+    const res = await mintOrRotateScopedApiKey({
+      accountId: auth.session.userId,
+      tenantId: auth.session.tenantId,
+      boundOrigin: body.boundOrigin || "https://worksai.org",
+      label: body.label || "WorksAI MCP Key",
+      requestedScopes: body.scopes || null,
+      rotate: path === "/api/keys/rotate",
+      surface: host,
+      env,
+      store
+    });
+    return Response.json(res, { status: res.status || 200, headers: secHeaders("application/json; charset=utf-8") });
+  }
+
+  if (path === "/api/keys/revoke" && request.method === "POST") {
+    if (!auth.authenticated) {
+      return Response.json({ ok: false, errorCode: "AUTH_REQUIRED", error: "Sign in to revoke keys." }, { status: 401, headers: secHeaders("application/json; charset=utf-8") });
+    }
+    const body = await request.json().catch(() => ({}));
+    let revokedCount = 0;
+    for (const k of store.scopedApiKeys || []) {
+      if (auth.session.role !== "owner" && k.accountId !== auth.session.userId) continue;
+      if ((!body.keyId || k.keyId === body.keyId) && (!body.boundOrigin || k.boundOrigin === String(body.boundOrigin).toLowerCase())) {
+        if (!k.revoked) {
+          k.revoked = true;
+          k.revokedAt = new Date().toISOString();
+          revokedCount += 1;
+        }
+      }
+    }
+    await recordUsageTelemetry(store, env, { type: "key_revoked", surface: host, detail: `count=${revokedCount}` });
+    return Response.json({ ok: true, revokedCount }, { headers: secHeaders("application/json; charset=utf-8") });
+  }
+
+  // Workspace Invites (/api/invites/*)
+  if (path === "/api/invites/create" && request.method === "POST") {
+    if (!auth.authenticated || auth.session.isDemo) {
+      return Response.json({ ok: false, errorCode: "ADMIN_OR_WORKSPACE_AUTH_REQUIRED", error: "Production workspace admin session required to issue user invites." }, { status: 403, headers: secHeaders("application/json; charset=utf-8") });
+    }
+    const canInvite = ["owner", "admin", "tenant_admin", "enterprise_admin", "editor"].includes(auth.session.role);
+    if (!canInvite) {
+      return Response.json({ ok: false, errorCode: "INSUFFICIENT_INVITE_ROLE", error: "Your role cannot issue workspace invites." }, { status: 403, headers: secHeaders("application/json; charset=utf-8") });
+    }
+    const body = await request.json().catch(() => ({}));
+    const inv = await createWorkspaceInvite({
+      issuerUserId: auth.session.userId,
+      tenantId: auth.session.tenantId,
+      boundEmail: body.boundEmail || null,
+      assignedRole: body.assignedRole || "member",
+      label: body.label || "Workspace Invite",
+      maxUses: body.maxUses || 1,
+      expiresInHours: body.expiresInHours || 168,
+      surface: host,
+      env,
+      store
+    });
+    return Response.json(inv, { status: 201, headers: secHeaders("application/json; charset=utf-8") });
+  }
+
+  if (path === "/api/invites/list" && request.method === "GET") {
+    if (!auth.authenticated || auth.session.isDemo) {
+      return Response.json({ ok: false, errorCode: "AUTH_REQUIRED", error: "Production workspace session required to view invites." }, { status: 401, headers: secHeaders("application/json; charset=utf-8") });
+    }
+    const invites = await listWorkspaceInvites({
+      issuerUserId: auth.session.userId,
+      isOwner: auth.session.role === "owner" || auth.session.role === "enterprise_admin",
+      env,
+      store
+    });
+    return Response.json({ ok: true, count: invites.length, invites }, { headers: secHeaders("application/json; charset=utf-8") });
+  }
+
+  if (path === "/api/invites/revoke" && request.method === "POST") {
+    if (!auth.authenticated || auth.session.isDemo) {
+      return Response.json({ ok: false, errorCode: "AUTH_REQUIRED", error: "Authentication required." }, { status: 401, headers: secHeaders("application/json; charset=utf-8") });
+    }
+    const body = await request.json().catch(() => ({}));
+    const rev = await revokeWorkspaceInvite({
+      inviteId: String(body.inviteId || ""),
+      actorUserId: auth.session.userId,
+      isOwner: auth.session.role === "owner" || auth.session.role === "enterprise_admin",
+      env,
+      store
+    });
+    return Response.json(rev, { status: rev.status || 200, headers: secHeaders("application/json; charset=utf-8") });
+  }
+
+  if (path === "/api/invites/redeem" && request.method === "POST") {
+    const body = await request.json().catch(() => ({}));
+    const email = String(body.email || auth.session?.email || "").trim().toLowerCase();
+    if (!email || !email.includes("@")) {
+      return Response.json({ ok: false, errorCode: "EMAIL_REQUIRED", error: "A valid email address is required to redeem an invite." }, { status: 400, headers: secHeaders("application/json; charset=utf-8") });
+    }
+    const red = await verifyAndRedeemWorkspaceInvite({
+      inviteCode: body.inviteCode,
+      email,
+      dryRun: Boolean(body.dryRun),
+      surface: host,
+      env,
+      store
+    });
+    if (!red.ok || red.dryRun) {
+      return Response.json(red, { status: red.status || 200, headers: secHeaders("application/json; charset=utf-8") });
+    }
+    const userId = "usr-inv-" + (await sha256HexWebCrypto(email)).slice(0, 12);
+    const csrfToken = `csrf_${Date.now().toString(36)}`;
+    const sesPayload = {
+      id: "ses-inv-" + Date.now().toString(36),
+      userId,
+      email,
+      name: body.name || email.split("@")[0],
+      tenantId: red.tenantId,
+      isDemo: false,
+      role: red.assignedRole,
+      authProvider: "invite",
+      csrfToken,
+      issuedAt: new Date().toISOString(),
+      expiresAt: new Date(Date.now() + 7 * 86400 * 1000).toISOString()
+    };
+    const token = await signWebCryptoSessionToken(sesPayload, env.BETTER_AUTH_SECRET || DEFAULT_AUTH_SECRET);
+    const session = { ...sesPayload, token };
+    store.sessions.set(token, session);
+    return Response.json(
+      { ok: true, redeemed: true, inviteId: red.inviteId, token, csrfToken, session },
+      { headers: secHeaders("application/json; charset=utf-8", { "set-cookie": `worksai_session=${token}; Path=/; HttpOnly; Secure; SameSite=Lax` }) }
+    );
+  }
+
+  // Async IT Dots, Composio MCP & Desktop DMG Sync (/api/dots/* & /api/desktop/sync)
+  if (path === "/api/dots" && request.method === "GET") {
+    const uid = auth.authenticated ? auth.session.userId : "visitor";
+    return Response.json({
+      ok: true,
+      composioMcpEndpoint: COMPOSIO_HOSTED_MCP_URL,
+      dots: getOrInitUserDots(uid, store)
+    }, { headers: secHeaders("application/json; charset=utf-8") });
+  }
+
+  if (path === "/api/dots/runs" && request.method === "POST") {
+    if (!auth.authenticated) {
+      return Response.json({ ok: false, errorCode: "AUTH_REQUIRED", error: "Sign in to start an async IT dot run." }, { status: 401, headers: secHeaders("application/json; charset=utf-8") });
+    }
+    const body = await request.json().catch(() => ({}));
+    const runRes = await startDotAsyncRun({
+      userId: auth.session.userId,
+      tenantId: auth.session.tenantId,
+      dotId: body.dotId || "pip",
+      task: body.task || body.instruction || "",
+      composioQueries: body.composioQueries || null,
+      composioTools: body.composioTools || null,
+      dryRun: Boolean(body.dryRun),
+      idempotencyKey: request.headers.get("Idempotency-Key") || body.idempotencyKey || null,
+      surface: host,
+      env,
+      store
+    });
+    return Response.json(runRes, { status: runRes.status || 200, headers: secHeaders("application/json; charset=utf-8") });
+  }
+
+  const dotRunMatch = path.match(/^\/api\/dots\/runs\/([a-zA-Z0-9_-]+)(?:\/(resolve))?$/);
+  if (dotRunMatch) {
+    if (!auth.authenticated) {
+      return Response.json({ ok: false, errorCode: "AUTH_REQUIRED", error: "Authentication required." }, { status: 401, headers: secHeaders("application/json; charset=utf-8") });
+    }
+    const runId = dotRunMatch[1];
+    const isResolve = dotRunMatch[2] === "resolve";
+    if (!isResolve && request.method === "GET") {
+      const r = await getDotAsyncRun(runId, auth.session.userId, store, env);
+      return Response.json(r, { status: r.status || 200, headers: secHeaders("application/json; charset=utf-8") });
+    }
+    if (isResolve && request.method === "POST") {
+      const body = await request.json().catch(() => ({}));
+      const r = await resolveDotAsyncCard({
+        runId,
+        userId: auth.session.userId,
+        choice: body.choice || "deny",
+        surface: host,
+        env,
+        store
+      });
+      return Response.json(r, { status: r.status || 200, headers: secHeaders("application/json; charset=utf-8") });
+    }
+  }
+
+  if (path === "/api/dots/composio/status" && request.method === "GET") {
+    const summary = await getUserComposioSummary(auth.authenticated ? auth.session.userId : null, store, env);
+    return Response.json({ ok: true, ...summary }, { headers: secHeaders("application/json; charset=utf-8") });
+  }
+
+  if (path === "/api/dots/composio/discover" && request.method === "POST") {
+    if (!auth.authenticated) {
+      return Response.json({ ok: false, errorCode: "AUTH_REQUIRED", error: "Authentication required." }, { status: 401, headers: secHeaders("application/json; charset=utf-8") });
+    }
+    const body = await request.json().catch(() => ({}));
+    const d = await discoverComposioTools({
+      userId: auth.session.userId,
+      dotId: body.dotId || "pip",
+      queries: body.queries || [],
+      sessionId: body.sessionId || null,
+      generateNewSession: Boolean(body.generateNewSession),
+      searchStrategy: body.searchStrategy || "auto",
+      surface: host,
+      env,
+      store
+    });
+    return Response.json(d, { status: d.status || 200, headers: secHeaders("application/json; charset=utf-8") });
+  }
+
+  if (path === "/api/dots/composio/connect" && request.method === "POST") {
+    if (!auth.authenticated) {
+      return Response.json({ ok: false, errorCode: "AUTH_REQUIRED", error: "Authentication required." }, { status: 401, headers: secHeaders("application/json; charset=utf-8") });
+    }
+    const body = await request.json().catch(() => ({}));
+    const c = await checkOrInitiateComposioConnection({
+      userId: auth.session.userId,
+      toolkit: body.toolkit,
+      consentToConnect: Boolean(body.consentConfirmed),
+      sessionId: body.sessionId || null,
+      env,
+      store
+    });
+    return Response.json(c, { status: c.status || 200, headers: secHeaders("application/json; charset=utf-8") });
+  }
+
+  if (path === "/api/desktop/sync" && request.method === "POST") {
+    if (!auth.authenticated) {
+      return Response.json({ ok: false, errorCode: "AUTH_REQUIRED", error: "Scoped API Key or workspace session required." }, { status: 401, headers: secHeaders("application/json; charset=utf-8") });
+    }
+    const body = await request.json().catch(() => ({}));
+    const s = await syncDesktopDots({
+      userId: auth.session.userId,
+      desktopVersion: body.desktopVersion || DESKTOP_RELEASE_METADATA.version,
+      arch: body.arch || "arm64",
+      localDots: body.dots || [],
+      composioConnected: body.composioConnected || [],
+      surface: "desktop-dmg-arm64",
+      env,
+      store
+    });
+    return Response.json(s, { status: s.status || 200, headers: secHeaders("application/json; charset=utf-8") });
+  }
+
+  // API & MCP Architecture Overview Governance MCP Server (/api/mcp/governance)
+  if (path === "/api/mcp/governance" && (request.method === "GET" || request.method === "POST")) {
+    const govTools = [
+      {
+        name: "worksai.keys.generate",
+        description: "Generate or preview a 76-character SHA-256 verified Scoped API Key (wai_sk_live_*). Defaults to dryRun=true.",
+        inputSchema: { type: "object", properties: { boundOrigin: { type: "string" }, label: { type: "string" }, dryRun: { type: "boolean", default: true }, confirmWrite: { type: "boolean", default: false } } }
+      },
+      {
+        name: "worksai.keys.rotate",
+        description: "Rotate an active Scoped API Key without resetting account token quota. Defaults to dryRun=true.",
+        inputSchema: { type: "object", properties: { boundOrigin: { type: "string" }, dryRun: { type: "boolean", default: true }, confirmWrite: { type: "boolean", default: false } } }
+      },
+      {
+        name: "worksai.invites.create",
+        description: "Issue a single- or multi-use workspace user invite code (wai_inv_*). Defaults to dryRun=true.",
+        inputSchema: { type: "object", properties: { boundEmail: { type: "string" }, assignedRole: { type: "string" }, maxUses: { type: "integer", default: 1 }, dryRun: { type: "boolean", default: true }, confirmWrite: { type: "boolean", default: false } } }
+      },
+      {
+        name: "worksai.invites.verify",
+        description: "Check remaining uses and validity of a workspace invite code without redeeming it.",
+        inputSchema: { type: "object", properties: { inviteCode: { type: "string" }, email: { type: "string" } }, required: ["inviteCode"] }
+      },
+      {
+        name: "worksai.composio.status",
+        description: "Inspect active Composio MCP app connections and desktop sync state for the caller.",
+        inputSchema: { type: "object", properties: {} }
+      }
+    ];
+    if (request.method === "GET") {
+      return Response.json({ jsonrpc: "2.0", protocolVersion: "2025-03-26", serverInfo: { name: "worksai-governance-mcp", version: "1.4.0" }, tools: govTools }, { headers: secHeaders("application/json; charset=utf-8") });
+    }
+    const rpc = await request.json().catch(() => null);
+    if (!rpc || rpc.jsonrpc !== "2.0") {
+      return Response.json({ jsonrpc: "2.0", id: null, error: { code: -32600, message: "Invalid JSON-RPC 2.0 request." } }, { status: 400, headers: secHeaders("application/json; charset=utf-8") });
+    }
+    if (rpc.method === "initialize") {
+      return Response.json({ jsonrpc: "2.0", id: rpc.id ?? 1, result: { protocolVersion: "2025-03-26", capabilities: { tools: { listChanged: false } }, serverInfo: { name: "worksai-governance-mcp", version: "1.4.0" } } }, { headers: secHeaders("application/json; charset=utf-8") });
+    }
+    if (rpc.method === "tools/list") {
+      return Response.json({ jsonrpc: "2.0", id: rpc.id ?? 1, result: { tools: govTools } }, { headers: secHeaders("application/json; charset=utf-8") });
+    }
+    if (rpc.method === "tools/call") {
+      const tName = rpc.params?.name;
+      const args = rpc.params?.arguments || {};
+      const dryRun = args.dryRun !== false;
+      if (tName === "worksai.composio.status") {
+        const st = await getUserComposioSummary(auth.authenticated ? auth.session.userId : null, store, env);
+        return Response.json({ jsonrpc: "2.0", id: rpc.id ?? 1, result: { content: [{ type: "text", text: JSON.stringify(st) }], structuredContent: st, isError: false } }, { headers: secHeaders("application/json; charset=utf-8") });
+      }
+      if (tName === "worksai.invites.verify") {
+        const v = await verifyAndRedeemWorkspaceInvite({ inviteCode: args.inviteCode, email: args.email || "", dryRun: true, surface: host, env, store });
+        return Response.json({ jsonrpc: "2.0", id: rpc.id ?? 1, result: { content: [{ type: "text", text: JSON.stringify(v) }], structuredContent: v, isError: !v.ok } }, { headers: secHeaders("application/json; charset=utf-8") });
+      }
+      if (dryRun || args.confirmWrite !== true) {
+        const preview = { dryRun: true, persisted: false, tool: tName, proposedArguments: args, note: "Pass dryRun=false and confirmWrite=true with an authenticated production session to execute." };
+        return Response.json({ jsonrpc: "2.0", id: rpc.id ?? 1, result: { content: [{ type: "text", text: JSON.stringify(preview) }], structuredContent: preview, isError: false } }, { headers: secHeaders("application/json; charset=utf-8") });
+      }
+      if (!auth.authenticated || auth.session.isDemo) {
+        return Response.json({ jsonrpc: "2.0", id: rpc.id ?? 1, result: { content: [{ type: "text", text: "Production workspace authentication required." }], structuredContent: { errorCode: "AUTH_REQUIRED" }, isError: true } }, { status: 403, headers: secHeaders("application/json; charset=utf-8") });
+      }
+      if (tName === "worksai.keys.generate" || tName === "worksai.keys.rotate") {
+        const kr = await mintOrRotateScopedApiKey({ accountId: auth.session.userId, tenantId: auth.session.tenantId, boundOrigin: args.boundOrigin || "https://worksai.org", label: args.label || "MCP Minted Key", rotate: tName === "worksai.keys.rotate", surface: host, env, store });
+        return Response.json({ jsonrpc: "2.0", id: rpc.id ?? 1, result: { content: [{ type: "text", text: JSON.stringify(kr) }], structuredContent: kr, isError: !kr.ok } }, { headers: secHeaders("application/json; charset=utf-8") });
+      }
+      if (tName === "worksai.invites.create") {
+        const ir = await createWorkspaceInvite({ issuerUserId: auth.session.userId, tenantId: auth.session.tenantId, boundEmail: args.boundEmail || null, assignedRole: args.assignedRole || "member", maxUses: args.maxUses || 1, surface: host, env, store });
+        return Response.json({ jsonrpc: "2.0", id: rpc.id ?? 1, result: { content: [{ type: "text", text: JSON.stringify(ir) }], structuredContent: ir, isError: !ir.ok } }, { headers: secHeaders("application/json; charset=utf-8") });
+      }
+      return Response.json({ jsonrpc: "2.0", id: rpc.id ?? 1, error: { code: -32602, message: `Unknown governance tool '${tName}'.` } }, { status: 400, headers: secHeaders("application/json; charset=utf-8") });
+    }
+  }
+
+  // Owner Admin Backend on worksai.org (/admin & /api/admin/*)
+  const isHubOwner = Boolean(
+    auth.authenticated &&
+    !auth.session.isDemo &&
+    (auth.session.role === "owner" || ALLOWED_OWNER_EMAILS.includes(String(auth.session.email || "").toLowerCase()))
+  );
+
+  if (path === "/api/admin/auth/google" && request.method === "POST") {
+    const body = await request.json().catch(() => ({}));
+    const verified = await verifyGoogleOidcTokenWebCrypto(String(body.credential || body.idToken || ""), env);
+    if (!verified.ok) {
+      return Response.json({ ok: false, errorCode: verified.errorCode, error: verified.error }, { status: verified.status, headers: secHeaders("application/json; charset=utf-8") });
+    }
+    if (!ALLOWED_OWNER_EMAILS.includes(verified.email)) {
+      return Response.json({ ok: false, errorCode: "FORBIDDEN_NOT_OWNER", error: "Restricted to the verified WorksAI owner Google account." }, { status: 403, headers: secHeaders("application/json; charset=utf-8") });
+    }
+    await recordUsageTelemetry(store, env, { type: "google_login", surface: host, detail: "owner_admin_oidc" });
+    const csrfToken = `ownercsrf_${Date.now().toString(36)}`;
+    const ownerSes = {
+      id: "ses-owner-" + Date.now().toString(36),
+      userId: "usr-owner",
+      email: verified.email,
+      name: verified.name,
+      sub: verified.sub,
+      tenantId: "tenant-prod-enterprise",
+      isDemo: false,
+      role: "owner",
+      csrfToken,
+      issuedAt: new Date().toISOString(),
+      expiresAt: new Date(Date.now() + 12 * 3600 * 1000).toISOString()
+    };
+    const token = await signWebCryptoSessionToken(ownerSes, env.BETTER_AUTH_SECRET || DEFAULT_AUTH_SECRET);
+    store.sessions.set(token, { ...ownerSes, token });
+    return Response.json(
+      { ok: true, ownerVerified: true, email: verified.email, sub: verified.sub, csrfToken, token },
+      { headers: secHeaders("application/json; charset=utf-8", { "set-cookie": `worksai_session=${token}; Path=/; HttpOnly; Secure; SameSite=Strict` }) }
+    );
+  }
+
+  if ((path === "/api/admin/overview" || path === "/api/admin/stats") && request.method === "GET") {
+    if (!isHubOwner) {
+      return Response.json({ ok: false, errorCode: "ADMIN_AUTH_REQUIRED", error: "Owner Google OIDC authentication is required." }, { status: 401, headers: secHeaders("application/json; charset=utf-8") });
+    }
+    const stats = await getAdminStatsSnapshot(store, env);
+    const invites = await listWorkspaceInvites({ isOwner: true, env, store });
+    const keys = (store.scopedApiKeys || []).map(({ fullKey: _omit, ...safe }) => safe);
+    return Response.json({
+      ok: true,
+      service: "worksai-hub",
+      ownerEmail: auth.session.email,
+      desktopRelease: DESKTOP_RELEASE_METADATA,
+      stats,
+      mcpObservability: MCP_OBSERVABILITY,
+      invites,
+      scopedApiKeys: keys
+    }, { headers: secHeaders("application/json; charset=utf-8") });
+  }
+
+  if (path === "/admin" && request.method === "GET") {
+    const stats = isHubOwner ? await getAdminStatsSnapshot(store, env) : null;
+    return new Response(renderHubAdminPage(auth, stats, isHubOwner), {
+      status: 200,
+      headers: secHeaders("text/html; charset=utf-8", {
+        "X-Admin-Auth-State": isHubOwner ? "owner-authenticated" : "unauthenticated-gate-only"
+      })
+    });
+  }
+
   if (path === "/api/datalake/search" && request.method === "GET") {
     const results = searchDataLake(store, { q: url.searchParams.get("q") || "", category: url.searchParams.get("category") || "", appSlug: url.searchParams.get("appSlug") || "" }, auth);
     return Response.json(

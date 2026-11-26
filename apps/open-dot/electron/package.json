@@ -1,0 +1,8 @@
+{
+  "name": "works-ai",
+  "productName": "Works AI",
+  "version": "0.1.0",
+  "description": "Works AI personal agents - worksai.org",
+  "main": "main.mjs",
+  "author": "Works AI (worksai.org)"
+}

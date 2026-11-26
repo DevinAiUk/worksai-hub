@@ -1,10 +1,10 @@
 /**
- * Drizzle ORM Schema for WorksAI Hub & Data Lake Platform (`worksai.org`)
+ * Drizzle ORM Schema for WorksAI Hub, ITs Workspace & Data Lake Platform (`worksai.org` & `it.worksai.org`)
  * Isolated inside PostgreSQL schema `worksai_hub` on Neon Postgres (`flat-art-36324621`)
  * so existing production tables in `public` and `neon_auth` are never modified.
  *
  * Adapted from apptension/saas-boilerplate (MIT) — replaces Django models with
- * TypeScript + Drizzle ORM + Better Auth + Data Lake full-text indexing.
+ * TypeScript + Drizzle ORM + Better Auth + Async IT Dots + Data Lake full-text indexing.
  */
 
 export interface WorksAiTenant {
@@ -22,8 +22,9 @@ export interface BetterAuthUser {
   name: string;
   emailVerified: boolean;
   image?: string | null;
+  googleSub?: string | null;
   defaultTenantId: string;
-  role: "admin" | "member" | "viewer";
+  role: "admin" | "member" | "viewer" | "owner" | "editor";
   isDemo: boolean;
   createdAt: string;
   updatedAt: string;
@@ -37,6 +38,7 @@ export interface BetterAuthSession {
   expiresAt: string;
   ipAddress?: string | null;
   userAgent?: string | null;
+  authProvider?: "email" | "google_oidc" | "google_pkce" | "invite";
   createdAt: string;
 }
 
@@ -92,6 +94,67 @@ export interface DataLakeDocument {
   createdAt: string;
 }
 
+export interface WorksAiScopedApiKey {
+  keyId: string;
+  accountId: string;
+  tenantId: string;
+  maskedKey: string;
+  sha256Hash: string;
+  boundOrigin: string;
+  label: string;
+  scopes: string[];
+  keyLength: number;
+  usageCount: number;
+  lastUsedAt?: string | null;
+  createdAt: string;
+  expiresAt: string;
+  revoked: boolean;
+  revokedAt?: string | null;
+}
+
+export interface WorksAiUserInvite {
+  inviteId: string;
+  maskedCode: string;
+  sha256Hash: string;
+  issuerUserId: string;
+  tenantId: string;
+  boundEmail?: string | null;
+  assignedRole: "member" | "editor" | "viewer";
+  label: string;
+  maxUses: number;
+  redeemedCount: number;
+  welcomeCreditMicros: number;
+  expiresAt: string;
+  revoked: boolean;
+  revokedAt?: string | null;
+  createdAt: string;
+}
+
+export interface WorksAiDotAsyncRun {
+  runId: string;
+  dotId: string;
+  userId: string;
+  tenantId: string;
+  status: "queued" | "working" | "waiting_approval" | "waiting_connection" | "completed" | "failed" | "paused";
+  composioSessionId?: string | null;
+  pendingCard?: Record<string, unknown> | null;
+  stepsCompleted: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface WorksAiDownloadEvent {
+  eventId: string;
+  artifactSlug: string;
+  version: string;
+  arch: "arm64" | "x64" | "universal" | "noarch";
+  signedTokenId: string;
+  sha256Verified: boolean;
+  actorHash: string;
+  surface: string;
+  createdAt: string;
+}
+
 export const DRIZZLE_TABLE_NAMES = {
   schema: "worksai_hub",
   tenants: "worksai_hub.tenants",
@@ -102,4 +165,8 @@ export const DRIZZLE_TABLE_NAMES = {
   apps: "worksai_hub.apps",
   dataLakeSources: "worksai_hub.data_lake_sources",
   dataLakeDocuments: "worksai_hub.data_lake_documents",
+  scopedApiKeys: "worksai_hub.scoped_api_keys",
+  userInvites: "worksai_hub.user_invites",
+  dotAsyncRuns: "worksai_hub.dot_async_runs",
+  downloadEvents: "worksai_hub.download_events",
 } as const;

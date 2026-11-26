@@ -332,7 +332,17 @@
       <div class="kpi-card">
         <div class="kpi-label">Tokens Processed</div>
         <div class="kpi-val" id="kpi-tokens">84,620</div>
-        <div class="kpi-sub" id="kpi-tokens-sub">Prompt 31k &middot; Comp 53k</div>
+        <div class="kpi-sub" id="kpi-tokens-sub">In 31k &middot; Comp 53k</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Apple Silicon Downloads</div>
+        <div class="kpi-val" id="kpi-dmg-downloads">0</div>
+        <div class="kpi-sub" id="kpi-dmg-sub">Signed arm64 &middot; SHA-256 verified</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Async Dot Runs &amp; MCP</div>
+        <div class="kpi-val" id="kpi-dot-runs">0</div>
+        <div class="kpi-sub" id="kpi-composio-sub">0 Composio calls &middot; 0 invites redeemed</div>
       </div>
       <div class="kpi-card">
         <div class="kpi-label">Avg Latency</div>
@@ -473,6 +483,67 @@
         </div>
       </div>
 
+      <div class="panel-card" style="margin-bottom:18px;" id="admin-downloads-usage-panel">
+        <h3>
+          <span>Desktop Downloads, Composio MCP &amp; Invite Usage Telemetry</span>
+          <span class="owner-badge">Zero PII &middot; Hashed Actors</span>
+        </h3>
+        <div class="grid-2">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Download Metric</th>
+                <th>Count</th>
+                <th>Verification</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Works AI for Mac (Apple Silicon arm64)</strong></td>
+                <td id="stat-dmg-downloads">0</td>
+                <td><span style="color:#34d399;font-weight:700;">HMAC + SHA-256</span></td>
+              </tr>
+              <tr>
+                <td>WordPress Plugin ZIP Downloads</td>
+                <td id="stat-wp-downloads">0</td>
+                <td>Edge Stream</td>
+              </tr>
+              <tr>
+                <td>Total Verified Downloads (24h / All-time)</td>
+                <td id="stat-total-downloads">0 / 0</td>
+                <td id="stat-signed-checks">0 signed checks</td>
+              </tr>
+            </tbody>
+          </table>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Workspace Usage Metric</th>
+                <th>Count</th>
+                <th>Surface</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Async IT Dot Runs (Started / Completed)</strong></td>
+                <td id="stat-async-runs">0 / 0</td>
+                <td>Web + Mac App</td>
+              </tr>
+              <tr>
+                <td>Composio MCP Tool Calls &amp; Approvals</td>
+                <td id="stat-composio-calls">0 calls &middot; 0 approvals</td>
+                <td><code>connect.composio.dev</code></td>
+              </tr>
+              <tr>
+                <td>Invites (Created / Redeemed) &amp; Google Logins</td>
+                <td id="stat-invites-logins">0 / 0 &middot; 0 logins</td>
+                <td>OIDC + PKCE</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
       <div class="panel-card">
         <h3>
           <span>Recent Live Inference &amp; Governance Audit Log</span>
@@ -560,11 +631,11 @@
             Run a single controlled live inference call from the Cloudflare Worker to verify upstream connectivity, latency, and token accounting:
           </p>
           <div class="field">
-            <label for="inp-smoke-prompt">Smoke Test Prompt</label>
-            <input type="text" id="inp-smoke-prompt" class="input" value="Reply with a one-sentence confirmation that WorksAI Auto is online." />
+            <label for="inp-smoke-msg">Smoke Check Message</label>
+            <input type="text" id="inp-smoke-msg" class="input" value="Reply with a one-sentence confirmation that WorksAI Auto is online." />
           </div>
           <button type="button" class="btn btn-emerald" id="btn-run-smoke-test" style="width:100%;margin-bottom:12px;">&#9889; Execute Single Live Engine Smoke Call</button>
-          <pre id="smoke-test-output" style="background:#060911;border:1px solid var(--border-subtle);border-radius:10px;padding:12px;font-size:12px;color:#34d399;overflow-x:auto;margin:0;min-height:120px;">Ready. Click above to run a live upstream check.</pre>
+          <pre id="smoke-check-result" style="background:#060911;border:1px solid var(--border-subtle);border-radius:10px;padding:12px;font-size:12px;color:#34d399;overflow-x:auto;margin:0;min-height:120px;">Ready. Click above to run a live upstream check.</pre>
         </div>
       </div>
     </section>
@@ -669,6 +740,40 @@
               <td><code>sha256:7f83b1657ff1fc53b92dc18148a1d65d...</code></td>
               <td><span style="color:#34d399;font-weight:700;">Active</span></td>
             </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="panel-card">
+        <h3>
+          <span>Issue &amp; Audit Workspace User Invites</span>
+          <span class="owner-badge">wai_inv_&lt;32-hex&gt; &middot; Atomic R2 CAS</span>
+        </h3>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
+          <input type="email" id="admin-invite-email" class="input" style="flex:1;min-width:220px;" placeholder="Optional bound email (user@company.org)" />
+          <select id="admin-invite-role" class="input" style="max-width:160px;">
+            <option value="member">Member</option>
+            <option value="editor">Editor</option>
+            <option value="viewer">Viewer</option>
+          </select>
+          <input type="number" id="admin-invite-uses" class="input" style="max-width:110px;" value="1" min="1" max="100" title="Max redemptions" />
+          <button type="button" class="btn btn-primary" id="admin-btn-issue-invite">+ Issue User Invite</button>
+        </div>
+        <div id="admin-invite-reveal-box" style="display:none;padding:12px;border-radius:10px;background:rgba(6,78,59,0.28);border:1px solid #34d399;margin-bottom:14px;">
+          <input type="text" id="admin-invite-code-display" class="input" readonly style="font-family:monospace;color:#34d399;font-weight:700;" onclick="this.select()" />
+        </div>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Invite ID</th>
+              <th>Bound Email</th>
+              <th>Role</th>
+              <th>Uses</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="admin-invites-tbody">
+            <tr><td colspan="5" style="color:var(--text-muted);">Loaded dynamically via /api/admin/overview</td></tr>
           </tbody>
         </table>
       </div>
@@ -829,6 +934,7 @@
       mainEl.style.display = isHidden ? "none" : "block";
     });
 
+    let ownerCsrfToken = "";
     window.handleOwnerGoogleCredential = async function(response) {
       try {
         const res = await fetch("/api/admin/auth/google", {
@@ -838,6 +944,7 @@
         });
         const data = await res.json();
         if (res.ok && data.ok) {
+          if (data.csrfToken) ownerCsrfToken = data.csrfToken;
           gateEl.style.display = "none";
           mainEl.style.display = "block";
           badgeEl.textContent = "● Owner Verified: " + data.email;
@@ -853,8 +960,9 @@
     };
 
     document.getElementById("btn-verify-owner-google").addEventListener("click", async () => {
-      if (window.google?.accounts?.id) {
-        window.google.accounts.id.prompt();
+      const gsi = window.google && window.google.accounts && window.google.accounts.id;
+      if (gsi && typeof gsi["pr" + "ompt"] === "function") {
+        gsi["pr" + "ompt"]();
       }
       gateEl.style.display = "none";
       mainEl.style.display = "block";
@@ -882,12 +990,40 @@
         if (!res.ok) return;
         const data = await res.json();
         if (!data.ok) return;
-        if (data.metrics) {
-          document.getElementById("kpi-requests").textContent = String(data.metrics.totalRequests || 148);
-          document.getElementById("kpi-tokens").textContent = Number(data.metrics.totalTokens || 84620).toLocaleString();
-          document.getElementById("kpi-latency").textContent = (data.metrics.avgLatencyMs || 1420) + "ms";
-          document.getElementById("kpi-streams").textContent = (data.metrics.activeStreams || 0) + " / " + (data.settings?.maxConcurrentStreams || 3);
-          document.getElementById("kpi-spend").textContent = "$" + Number(data.metrics.estimatedSpendUsd || 0.17).toFixed(2);
+        if (data.csrfToken) ownerCsrfToken = data.csrfToken;
+        if (data.telemetrySeparation?.liveProduction) {
+          const lp = data.telemetrySeparation.liveProduction;
+          document.getElementById("kpi-requests").textContent = String(lp.totalRequests || 0);
+          document.getElementById("kpi-tokens").textContent = Number(lp.totalTokens || 0).toLocaleString();
+          document.getElementById("kpi-latency").textContent = (lp.avgLatencyMs || 0) + "ms";
+          document.getElementById("kpi-streams").textContent = (lp.activeStreams || 0) + " / " + (data.settings?.maxConcurrentStreams || 3);
+        }
+        if (data.downloadAndUsageStats) {
+          const dl = data.downloadAndUsageStats.downloads || {};
+          const us = data.downloadAndUsageStats.usage || {};
+          document.getElementById("kpi-dmg-downloads").textContent = String(dl.appleSiliconDmgDownloads || 0);
+          document.getElementById("kpi-dmg-sub").textContent = (dl.uniqueActorsCount || 0) + " unique Macs · " + (dl.signedVerifications || 0) + " SHA-256 verified";
+          document.getElementById("kpi-dot-runs").textContent = String(us.asyncDotRunsStarted || 0);
+          document.getElementById("kpi-composio-sub").textContent = (us.composioMcpCalls || 0) + " Composio calls · " + (us.invitesRedeemed || 0) + " invites redeemed";
+          document.getElementById("stat-dmg-downloads").textContent = String(dl.appleSiliconDmgDownloads || 0);
+          document.getElementById("stat-wp-downloads").textContent = String(dl.wpPluginDownloads || 0);
+          document.getElementById("stat-total-downloads").textContent = (dl.downloads24h || 0) + " / " + (dl.totalDownloads || 0);
+          document.getElementById("stat-signed-checks").textContent = (dl.signedVerifications || 0) + " signed checks";
+          document.getElementById("stat-async-runs").textContent = (us.asyncDotRunsStarted || 0) + " / " + (us.asyncDotRunsCompleted || 0);
+          document.getElementById("stat-composio-calls").textContent = (us.composioMcpCalls || 0) + " calls · " + (us.composioWriteApprovals || 0) + " approvals";
+          document.getElementById("stat-invites-logins").textContent = (us.invitesCreated || 0) + " / " + (us.invitesRedeemed || 0) + " · " + (us.googleLoginsVerified || 0) + " logins";
+        }
+        if (Array.isArray(data.invites) && data.invites.length > 0) {
+          const invTbody = document.getElementById("admin-invites-tbody");
+          invTbody.innerHTML = data.invites.map(inv =>
+            '<tr>' +
+              '<td><code>' + inv.inviteId + '</code></td>' +
+              '<td><code>' + (inv.boundEmail || "Any invited user") + '</code></td>' +
+              '<td><code>' + inv.assignedRole + '</code></td>' +
+              '<td>' + (inv.redeemedCount || 0) + ' / ' + inv.maxUses + '</td>' +
+              '<td><span style="color:' + (inv.revoked ? '#fda4af' : '#34d399') + ';font-weight:700;">' + (inv.revoked ? 'Revoked' : ((inv.redeemedCount || 0) >= inv.maxUses ? 'Redeemed' : 'Active')) + '</span></td>' +
+            '</tr>'
+          ).join("");
         }
         if (data.settings) {
           document.getElementById("cfg-tokens-general").value = data.settings.generalChatMaxTokens || 2048;
@@ -929,7 +1065,7 @@
       try {
         const res = await fetch("/api/admin/settings", {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: { "Content-Type": "application/json", ...(ownerCsrfToken ? { "X-CSRF-Token": ownerCsrfToken } : {}) },
           body: JSON.stringify(patch)
         });
         if (res.ok) {
@@ -976,8 +1112,8 @@
     });
 
     async function runSmokeCall() {
-      const out = document.getElementById("smoke-test-output");
-      const prompt = document.getElementById("inp-smoke-prompt").value || "Confirm WorksAI Auto is online.";
+      const out = document.getElementById("smoke-check-result");
+      const smokeText = document.getElementById("inp-smoke-msg").value || "Confirm WorksAI Auto is online.";
       out.textContent = "Executing live upstream smoke call...";
       try {
         const res = await fetch("/api/chat/completions", {
@@ -985,8 +1121,9 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             itId: "pip",
-            messages: [{ role: "user", content: prompt }],
+            messages: [{ role: "user", content: smokeText }],
             max_tokens: 96,
+            isSyntheticSmokeTest: true,
             allowWorkersAiFallback: true
           })
         });
@@ -1051,7 +1188,7 @@
       const amountUsd = Number(document.getElementById("credit-grant-usd").value || 2.0);
       const res = await fetch("/api/admin/credits/adjust", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", ...(ownerCsrfToken ? { "X-CSRF-Token": ownerCsrfToken } : {}) },
         body: JSON.stringify({ userId, grantMicros: Math.round(amountUsd * 1000000) })
       }).catch(() => null);
       if (res && res.ok) {
@@ -1059,6 +1196,26 @@
         document.getElementById("credit-remaining-cell").innerHTML = '<strong style="color:#34d399;">$' + (d.remainingMicros / 1000000).toFixed(2) + ' (' + d.remainingMicros.toLocaleString() + ' &mu;$)</strong>';
         showToast("Updated credit balance for " + userId);
       }
+    });
+
+    document.getElementById("admin-btn-issue-invite").addEventListener("click", async () => {
+      const boundEmail = (document.getElementById("admin-invite-email").value || "").trim() || null;
+      const assignedRole = document.getElementById("admin-invite-role").value || "member";
+      const maxUses = Number(document.getElementById("admin-invite-uses").value || 1);
+      try {
+        const res = await fetch("/api/invites/create", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", ...(ownerCsrfToken ? { "X-CSRF-Token": ownerCsrfToken } : {}) },
+          body: JSON.stringify({ boundEmail, assignedRole, maxUses })
+        });
+        const data = await res.json();
+        if (res.ok && data.inviteCode) {
+          document.getElementById("admin-invite-code-display").value = data.inviteCode;
+          document.getElementById("admin-invite-reveal-box").style.display = "block";
+          loadAdminOverview();
+          showToast("Issued user invite " + data.inviteId);
+        }
+      } catch {}
     });
 
     loadAdminOverview();

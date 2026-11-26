@@ -19,22 +19,28 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Run Lint & Brand/Secret Hygiene Gate
+      - name: Build Production Bundle
+        run: npm run build
+
+      - name: Run Lint & Brand/Secret/Copy Hygiene Gate
         run: npm run lint
 
       - name: Run TypeScript & ESM Syntax Verification
         run: npm run typecheck
 
       - name: Validate SQL Migrations Exist & Are Non-Empty
-        run: test -s migrations/0001_worksai_hub.sql && test -s migrations/0002_seed_worksai_hub.sql
+        run: test -s migrations/0001_worksai_hub.sql && test -s migrations/0002_seed_worksai_hub.sql && test -s migrations/0004_async_dots_invites_downloads.sql
 
-      - name: Run WorksAI Hub Automated Unit, Negative Security & Durable R2 Revocation Tests
+      - name: Verify Desktop App Entitlements & Release Manifest Generator (`apps/open-dot`)
+        run: |
+          test -s apps/open-dot/build/entitlements.mac.plist
+          node --check apps/open-dot/scripts/desktop-sign-verify.mjs
+          node apps/open-dot/scripts/desktop-sign-verify.mjs
+
+      - name: Run WorksAI Hub Automated Unit, Async Composio MCP, Invites & Signed DMG Tests
         run: npm test
 
       - name: Run WorksAI ITs v4.4.1 Production Security & 28-Scenario OpenRouter Free Test Matrix
         run: |
           node apps/worksai-dots/tests/worksai-its-v4-3-1-full.test.mjs
           node apps/worksai-dots/tests/worksai-its-v4-4-0-openrouter.test.mjs
-
-      - name: Build Production Bundle
-        run: npm run build

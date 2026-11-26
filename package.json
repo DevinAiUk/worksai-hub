@@ -10,9 +10,10 @@
     "url": "https://github.com/DevinAiUk/worksai-hub.git"
   },
   "scripts": {
-    "lint": "node --input-type=module -e \"import fs from 'node:fs'; ['src/worker.mjs','src/db/schema.ts','README.md'].forEach(f=>{const c=fs.readFileSync(f,'utf8'); if(/devinai\\.uk|devonfolio/i.test(c)) process.exit(1);}); console.log('ESM lint & brand-hygiene passed.');\"",
-    "typecheck": "npx --yes --package=typescript@5.8.2 tsc --noEmit && node --check src/worker.mjs && node --check tests/worksai-hub.test.mjs",
-    "test": "node --test tests/worksai-hub.test.mjs",
-    "build": "node scripts/build-bundle.mjs"
+    "lint": "node scripts/lint-hygiene.mjs",
+    "typecheck": "npx --yes --package=typescript@5.8.2 tsc --noEmit && node --check src/worker.mjs && node --check apps/worksai-dots/src/worker.mjs && node --check tests/worksai-hub.test.mjs && node --check tests/worksai-async-dots-mcp-admin.test.mjs",
+    "test": "node --test tests/worksai-hub.test.mjs test/worker.test.mjs tests/worksai-async-dots-mcp-admin.test.mjs",
+    "build": "node scripts/build-bundle.mjs",
+    "desktop:sign-verify": "node apps/open-dot/scripts/desktop-sign-verify.mjs"
   }
 }
