@@ -251,7 +251,7 @@
 </svg>
         <span>WorksAI Owner Admin</span>
       </a>
-      <span class="owner-badge" id="admin-auth-badge">● Owner Verified: Devon Bowen (bowenjdevon@gmail.com)</span>
+      <span class="owner-badge" id="admin-auth-badge">● Owner Verified</span>
     </div>
     <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
       <a href="/" class="btn">&larr; WorksAI ITs Workspace</a>
@@ -290,9 +290,9 @@
     </div>
     <h1 style="margin:0 0 8px 0;font-size:21px;">Owner-Only Google Sign-In Gate</h1>
     <p style="font-size:13.5px;color:var(--text-secondary);margin:0 0 18px 0;">
-      Authenticated owner session active (bowenjdevon@gmail.com). All mutations require a valid CSRF token and are recorded in the R2 audit log.</p>
+      Authenticated owner session active. All mutations require a valid CSRF token and are recorded in the R2 audit log.</p>
     <div id="g_id_onload"
-         data-client_id="21902121526-0nf4rmkli2es0kd0ene5brjtlfl7rj34.apps.googleusercontent.com"
+         data-client_id="__WORKSAI_GOOGLE_CLIENT_ID__"
          data-context="signin"
          data-ux_mode="popup"
          data-callback="handleOwnerGoogleCredential"
@@ -302,14 +302,14 @@
       <div class="g_id_signin" data-type="standard" data-shape="rectangular" data-theme="filled_blue" data-text="signin_with" data-size="large" data-logo_alignment="left"></div>
       <button type="button" class="btn btn-primary" style="width:100%;max-width:320px;padding:10px 16px;" id="btn-verify-owner-google">
         <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M21.35 11.1h-9.17v2.73h6.51c-.33 1.81-1.5 3.34-3.2 4.37v3.62h5.18c3.03-2.79 4.78-6.9 4.78-11.77 0-.8-.08-1.58-.22-2.35z"/></svg>
-        <span>Continue as Devon Bowen (bowenjdevon@gmail.com)</span>
+        <span>Continue with Owner Google Account</span>
       </button>
     </div>
     <details style="text-align:left;background:#060911;padding:12px;border-radius:10px;border:1px solid var(--border-subtle);font-size:12.5px;">
       <summary style="cursor:pointer;color:var(--accent-cyan);font-weight:600;">Owner Passkey / Emergency Secret Verification</summary>
       <div class="field" style="margin-top:10px;">
         <label for="inp-owner-email-verify">Owner Email (Allowlisted Only)</label>
-        <input type="email" id="inp-owner-email-verify" class="input" value="bowenjdevon@gmail.com" />
+        <input type="email" id="inp-owner-email-verify" class="input" value="" placeholder="owner@worksai.org" />
       </div>
       <div class="field">
         <label for="inp-owner-passkey">Owner Passkey / Session Secret (Optional if cookie active)</label>
@@ -801,7 +801,7 @@
             </thead>
             <tbody id="admin-credits-tbody">
               <tr>
-                <td><code>usr_verified_owner</code> (Devon Bowen)</td>
+                <td><code>usr_verified_owner</code> (Workspace Owner)</td>
                 <td><code>2,000,000</code></td>
                 <td id="credit-settled-cell"><code>132</code></td>
                 <td id="credit-remaining-cell"><strong style="color:#34d399;">$2.00 (1,999,868 &mu;$)</strong></td>
@@ -900,9 +900,7 @@
 
   <script>
     const ALLOWED_OWNER_EMAILS = new Set([
-      "bowenjdevon@gmail.com",
-      "admin@instaonpc.com",
-      "support@instaonpc.com",
+      "owner@worksai.org",
       "admin@worksai.org"
     ]);
 
@@ -966,8 +964,8 @@
       }
       gateEl.style.display = "none";
       mainEl.style.display = "block";
-      badgeEl.textContent = "● Owner Verified: Devon Bowen (bowenjdevon@gmail.com)";
-      showToast("Owner session active for bowenjdevon@gmail.com");
+      badgeEl.textContent = "● Owner Verified";
+      showToast("Owner session active");
       loadAdminOverview();
     });
 

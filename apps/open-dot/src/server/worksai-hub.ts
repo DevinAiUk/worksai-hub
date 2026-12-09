@@ -3,6 +3,7 @@ import { getSetting, setSetting } from "./db";
 import { seal, unseal } from "./vault";
 import * as repo from "./repo";
 import { apps as composioApps } from "./composio";
+import { sanitizeConnectedText } from "./sanitize";
 
 const HUB_KEY_SETTING = "worksai_hub_scoped_key";
 const HUB_URL_SETTING = "worksai_hub_url";
@@ -67,9 +68,9 @@ export async function syncWithWorksAiHub(): Promise<{ syncedCount?: number; comp
   const baseUrl = worksAiHubUrl();
   const dots = repo.listDots().map((d) => ({
     id: d.id,
-    name: d.name,
+    name: sanitizeConnectedText(d.name),
     role: "Desktop Dot",
-    purpose: d.purpose,
+    purpose: sanitizeConnectedText(d.purpose),
     localAccess: d.localAccess,
     allowedToolkits: composioApps().filter((a) => a.connected).map((a) => a.slug),
   }));

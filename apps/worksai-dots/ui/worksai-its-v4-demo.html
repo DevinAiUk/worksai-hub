@@ -1196,11 +1196,11 @@ export async function executeApprovedItAction(session, approvalId) {
 
       <div id="auth-pane-signin">
         <button type="button" class="btn btn-primary" style="width:100%;margin-bottom:14px;padding:11px;" id="continue-google-btn">
-          Continue with Google (bowenjdevon@gmail.com)
+          Continue with Google (Demo)
         </button>
         <div class="form-field">
           <label for="signin-email">Email address</label>
-          <input type="email" id="signin-email" value="" placeholder="bowenjdevon@gmail.com" />
+          <input type="email" id="signin-email" value="" placeholder="demo@worksai.org" />
         </div>
         <div class="form-field">
           <label for="signin-password">Password</label>
@@ -1232,7 +1232,7 @@ export async function executeApprovedItAction(session, approvalId) {
         </p>
         <div class="form-field">
           <label for="forgot-email">Account email</label>
-          <input type="email" id="forgot-email" value="" placeholder="bowenjdevon@gmail.com" />
+          <input type="email" id="forgot-email" value="" placeholder="demo@worksai.org" />
         </div>
         <button type="button" class="btn btn-primary" style="width:100%;padding:11px;" id="submit-forgot-btn">Send recovery instructions</button>
         <div id="forgot-feedback" style="display:none;margin-top:12px;padding:10px;border-radius:8px;background:rgba(16,185,129,0.14);color:#6ee7b7;font-size:13px;">
@@ -1251,7 +1251,7 @@ export async function executeApprovedItAction(session, approvalId) {
     let connGroupFilter = "all";
     let connListMode = false;
     let userConnections = {
-      gmail: { status: "connected", connectedAs: "bowenjdevon@gmail.com" },
+      gmail: { status: "connected", connectedAs: "demo@worksai.org" },
       github: { status: "connected", connectedAs: "DevinAiUk" },
       slack: { status: "needs_attention", connectedAs: "worksai-ops (Reconnect needed)" }
     };
@@ -1400,7 +1400,7 @@ export async function executeApprovedItAction(session, approvalId) {
           if (userConnections[slug]?.status === "connected") {
             delete userConnections[slug];
           } else {
-            userConnections[slug] = { status: "connected", connectedAs: "bowenjdevon@gmail.com" };
+            userConnections[slug] = { status: "connected", connectedAs: "demo@worksai.org" };
           }
           renderConnectionsGrid();
           renderItsGrid();
@@ -1463,7 +1463,7 @@ export async function executeApprovedItAction(session, approvalId) {
       document.getElementById("forgot-feedback").style.display = "block";
     });
     document.getElementById("submit-signin-btn").addEventListener("click", () => {
-      document.getElementById("signin-btn-label").textContent = "bowenjdevon@gmail.com";
+      document.getElementById("signin-btn-label").textContent = "demo@worksai.org";
       authModal.classList.remove("open");
     });
 

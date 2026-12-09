@@ -16,12 +16,15 @@ import {
 import {
   buildGooglePkceStartResponse,
   createWorkspaceInvite,
+  isAllowedOwnerEmail,
   listWorkspaceInvites,
+  resolveGoogleClientId,
   revokeWorkspaceInvite,
   verifyAndRedeemWorkspaceInvite,
   verifyGoogleOidcTokenWebCrypto,
   verifyGooglePkceCallbackState
 } from "./async/auth-keys-invites.mjs";
+import { sanitizePayloadDeep } from "./async/sanitizer.mjs";
 import {
   getDotAsyncRun,
   getOrInitUserDots,
@@ -1757,9 +1760,31 @@ export const EXAONE_ENDPOINT = "https://api.exaone.ai/v1/chat/completions";
 export const EXAONE_MODEL_ID = "k-exaone_v2.5";
 export const WELCOME_CREDIT_GRANT_MICROS = 2000000; // $2.00 = 2,000,000 microdollars (integer currency units, never tokens)
 export const SERVICE_CREDIT_TARIFF_MICROS_PER_TOKEN = 2; // $2.00 per 1,000,000 tokens
-export const PRIMARY_OWNER_EMAIL = "bowenjdevon@gmail.com";
-export const ALLOWED_OWNER_EMAILS = Object.freeze(["bowenjdevon@gmail.com"]);
-export const GOOGLE_OIDC_CLIENT_ID = "21902121526-0nf4rmkli2es0kd0ene5brjtlfl7rj34.apps.googleusercontent.com";
+export const PRIMARY_OWNER_EMAIL = "";
+export const ALLOWED_OWNER_EMAILS = Object.freeze([]);
+export const GOOGLE_OIDC_CLIENT_ID = "";
+
+let ephemeralDotsSigningSecret = null;
+function resolveDotsSigningSecret(env = {}) {
+  const configured = env && (env.BETTER_AUTH_SECRET || env.JWT_SECRET);
+  if (configured) return configured;
+  if (env && env.WORKSAI_ENV === "production") {
+    throw new Error("BETTER_AUTH_SECRET or JWT_SECRET must be configured in production.");
+  }
+  if (!ephemeralDotsSigningSecret) {
+    ephemeralDotsSigningSecret = crypto.randomBytes(32).toString("hex");
+  }
+  return ephemeralDotsSigningSecret;
+}
+
+function renderUiHtmlWithEnv(htmlTemplate, env = {}) {
+  const clientId = resolveGoogleClientId(env)
+    .replace(/&/g, "&amp;")
+    .replace(/"/g, "&quot;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+  return String(htmlTemplate || "").replace(/__WORKSAI_GOOGLE_CLIENT_ID__/g, clientId);
+}
 export const SCOPED_KEY_REGEX = /^wai_sk_live_[0-9a-f]{64}$/;
 export const SCOPED_KEY_ASCII_LENGTH = 76; // "wai_sk_live_" (12) + 64 hex chars = 76 ASCII characters
 export const PERMITTED_SELF_SERVICE_SCOPES = Object.freeze(["chat:invoke", "rag:query", "rag:manage", "mcp:read"]);
@@ -1901,7 +1926,10 @@ export async function verifyGoogleOidcIdToken(idToken, env = {}, store = {}) {
   if (payload.iss !== "https://accounts.google.com" && payload.iss !== "accounts.google.com") {
     return { ok: false, status: 401, errorCode: "INVALID_OIDC_ISSUER", error: "Invalid OIDC issuer." };
   }
-  const expectedAud = (env && env.GOOGLE_CLIENT_ID) || GOOGLE_OIDC_CLIENT_ID;
+  const expectedAud = resolveGoogleClientId(env);
+  if (!expectedAud) {
+    return { ok: false, status: 503, errorCode: "GOOGLE_CLIENT_ID_NOT_CONFIGURED", error: "Google OAuth client ID is not configured in worker environment." };
+  }
   if (payload.aud !== expectedAud) {
     return { ok: false, status: 401, errorCode: "INVALID_OIDC_AUDIENCE", error: "OIDC token audience (aud) does not match WorksAI client ID." };
   }
@@ -1958,7 +1986,7 @@ export async function verifyGoogleOidcIdToken(idToken, env = {}, store = {}) {
   }
 
   const email = String(payload.email || "").trim().toLowerCase();
-  if (email !== PRIMARY_OWNER_EMAIL) {
+  if (!isAllowedOwnerEmail(email, env)) {
     return {
       ok: false,
       status: 403,
@@ -2124,49 +2152,14 @@ export function isAllowedHost(hostStr, env = {}) {
 // ============================================================================
 // SECRET SCRUBBING, PROMPT-INJECTION & SSRF DEFENSES
 // ============================================================================
-const SECRET_DETECTORS = [
-  { type: "OPENAI_API_KEY", regex: /\bsk-(?:proj-|live-|test-)?[A-Za-z0-9_-]{20,}\b/g, replacement: "[REDACTED_OPENAI_KEY]" },
-  { type: "AWS_ACCESS_KEY", regex: /\b(?:AKIA|ASIA)[0-9A-Z]{16}\b/g, replacement: "[REDACTED_AWS_KEY]" },
-  { type: "GITHUB_PAT", regex: /\bgh[pousr]_[A-Za-z0-9]{20,}\b/g, replacement: "[REDACTED_GITHUB_TOKEN]" },
-  { type: "SLACK_TOKEN", regex: /\bxox[baprs]-[A-Za-z0-9-]{10,}\b/g, replacement: "[REDACTED_SLACK_TOKEN]" },
-  { type: "GOOGLE_API_KEY", regex: /\bAIza[0-9A-Za-z_-]{35}\b/g, replacement: "[REDACTED_GOOGLE_API_KEY]" },
-  { type: "PEM_PRIVATE_KEY", regex: /-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z0-9 ]*PRIVATE KEY-----/g, replacement: "[REDACTED_PEM_PRIVATE_KEY]" },
-  { type: "BEARER_JWT", regex: /\b(?:wai_prod_v1|wai_demo_v1|wai_appr_v1|wai_v1|eyJ[A-Za-z0-9_-]{10,})\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\b/g, replacement: "[REDACTED_SESSION_TOKEN]" },
-  { type: "DATABASE_URL", regex: /\b(?:postgres|postgresql|mysql|mongodb(?:\+srv)?|redis):\/\/[^\s"'<>]+/gi, replacement: "[REDACTED_DATABASE_URI]" },
-  { type: "EMAIL_PII", regex: /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g, replacement: "[REDACTED_EMAIL]" },
-  { type: "PHONE_PII", regex: /\b(?:\+?1[-.\s]?)?\(?[2-9][0-9]{2}\)?[-.\s][2-9][0-9]{2}[-.\s][0-9]{4}\b/g, replacement: "[REDACTED_PHONE]" }
-];
-
 export function scrubSecretsDeep(input) {
-  const detectedTypes = new Set();
-  let redactedCount = 0;
-
-  function scrubString(str) {
-    let out = String(str);
-    for (const det of SECRET_DETECTORS) {
-      const matches = out.match(det.regex);
-      if (matches && matches.length > 0) {
-        detectedTypes.add(det.type);
-        redactedCount += matches.length;
-        out = out.replace(det.regex, det.replacement);
-      }
-    }
-    return out;
-  }
-
-  function walk(val) {
-    if (typeof val === "string") return scrubString(val);
-    if (Array.isArray(val)) return val.map(walk);
-    if (val && typeof val === "object") {
-      const copy = {};
-      for (const [k, v] of Object.entries(val)) copy[k] = walk(v);
-      return copy;
-    }
-    return val;
-  }
-
-  const sanitized = walk(input);
-  return { sanitized, redactedCount, detectedTypes: Array.from(detectedTypes), rawSecretLogged: false };
+  const res = sanitizePayloadDeep(input, { redactPii: true, redactClientIds: true, stripSensitiveKeys: false });
+  return {
+    sanitized: res.sanitized,
+    redactedCount: res.redactedCount,
+    detectedTypes: res.detections,
+    rawSecretLogged: false
+  };
 }
 
 const PROMPT_INJECTION_PATTERNS = [
@@ -4168,7 +4161,7 @@ export async function handleWorksAiDotsRequest(request, env, store) {
     };
   }
 
-  const signingSecret = (env && (env.BETTER_AUTH_SECRET || env.JWT_SECRET)) || "worksai-v431-default-hmac-secret-key-2026";
+  const signingSecret = resolveDotsSigningSecret(env);
   const isEmergencyStopped = Boolean(
     store.adminSettings?.emergencyStop ||
     (env && String(env.CHAT_EMERGENCY_STOP || "").toLowerCase() === "true")
@@ -4181,7 +4174,7 @@ export async function handleWorksAiDotsRequest(request, env, store) {
     const bearerTok = authHeader.startsWith("Bearer ") ? authHeader.slice(7).trim() : "";
     const rawToken = cookies["wai_owner_session"] || bearerTok;
     const verified = verifyHmacToken(rawToken, signingSecret);
-    if (!verified || verified.role !== "owner" || verified.email !== PRIMARY_OWNER_EMAIL) return null;
+    if (!verified || verified.role !== "owner" || !isAllowedOwnerEmail(verified.email, env)) return null;
     if (store.revokedSessionIds.has(verified.sid)) return null;
     return verified;
   }
@@ -4540,7 +4533,7 @@ export async function handleWorksAiDotsRequest(request, env, store) {
   if (request.method === "GET" && pathName === "/admin") {
     const ownerSess = getVerifiedOwnerSession(request);
     if (!ownerSess) {
-      return new Response(ADMIN_GATE_ONLY_HTML, {
+      return new Response(renderUiHtmlWithEnv(ADMIN_GATE_ONLY_HTML, env), {
         status: 200,
         headers: {
           "Content-Type": "text/html; charset=utf-8",
@@ -4551,7 +4544,7 @@ export async function handleWorksAiDotsRequest(request, env, store) {
         }
       });
     }
-    return new Response(ADMIN_CONSOLE_HTML, {
+    return new Response(renderUiHtmlWithEnv(ADMIN_CONSOLE_HTML, env), {
       status: 200,
       headers: {
         "Content-Type": "text/html; charset=utf-8",
@@ -4592,7 +4585,7 @@ export async function handleWorksAiDotsRequest(request, env, store) {
 
   // WorksAI ITs v4.3.1 Primary Production Workspace UI on GET / and GET /its (Zero demo fixtures!)
   if (request.method === "GET" && (pathName === "/" || pathName === "/its")) {
-    return new Response(V4_RELEASE_HTML, {
+    return new Response(renderUiHtmlWithEnv(V4_RELEASE_HTML, env), {
       status: 200,
       headers: {
         "Content-Type": "text/html; charset=utf-8",
@@ -4685,7 +4678,7 @@ export async function handleWorksAiDotsRequest(request, env, store) {
         headers: { "content-type": "application/x-www-form-urlencoded" },
         body: new URLSearchParams({
           code: pkce.code,
-          client_id: env.GOOGLE_CLIENT_ID || GOOGLE_OIDC_CLIENT_ID,
+          client_id: resolveGoogleClientId(env),
           client_secret: env.GOOGLE_CLIENT_SECRET,
           redirect_uri: cbUrl,
           grant_type: "authorization_code",
@@ -4702,7 +4695,7 @@ export async function handleWorksAiDotsRequest(request, env, store) {
     }
     const emailHash = await sha256Hex(verified.email);
     const userId = "acct_" + emailHash.slice(0, 12);
-    const isOwnerEmail = ALLOWED_OWNER_EMAILS.includes(verified.email);
+    const isOwnerEmail = isAllowedOwnerEmail(verified.email, env);
     let assignedRole = isOwnerEmail ? "owner" : "member";
     if (!isOwnerEmail && !store.accountLedgers.has(userId)) {
       const invCheck = await verifyAndRedeemWorkspaceInvite({ inviteCode: pkce.inviteCode, email: verified.email, surface: host, env, store });
@@ -4747,7 +4740,7 @@ export async function handleWorksAiDotsRequest(request, env, store) {
     }
     const emailHash = await sha256Hex(verified.email);
     const userId = "acct_" + emailHash.slice(0, 12);
-    const isOwnerEmail = ALLOWED_OWNER_EMAILS.includes(verified.email);
+    const isOwnerEmail = isAllowedOwnerEmail(verified.email, env);
     let assignedRole = isOwnerEmail ? "owner" : "member";
     if (!isOwnerEmail && !store.accountLedgers.has(userId)) {
       const invCheck = await verifyAndRedeemWorkspaceInvite({
@@ -5465,7 +5458,7 @@ export async function handleWorksAiDotsRequest(request, env, store) {
       name: verification.name,
       csrfToken,
       sessionToken: signedSessionCookie,
-      clientId: GOOGLE_OIDC_CLIENT_ID
+      clientId: resolveGoogleClientId(env)
     }, {
       status: 200,
       headers: {
@@ -5541,7 +5534,7 @@ export async function handleWorksAiDotsRequest(request, env, store) {
         version: RELEASE_VERSION,
         csrfToken: ownerSess.csrfToken,
         ownerIdentity: { email: ownerSess.email, sub: ownerSess.sub },
-        googleClientId: GOOGLE_OIDC_CLIENT_ID,
+        googleClientId: resolveGoogleClientId(env),
         desktopRelease: DESKTOP_RELEASE_METADATA,
         downloadAndUsageStats,
         invites,

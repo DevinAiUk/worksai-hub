@@ -7,6 +7,7 @@ import type { Tool as McpTool } from "@modelcontextprotocol/sdk/types.js";
 import { emit } from "./bus";
 import { getSetting, setSetting } from "./db";
 import { seal, unseal } from "./vault";
+import { sanitizeConnectedText } from "./sanitize";
 import type { RuleDecision, ToolkitState } from "@/lib/types";
 
 // Composio For You: Composio's consumer product. The user signs in with their own Composio account
@@ -188,7 +189,7 @@ export async function callTool(name: string, args: Record<string, unknown>): Pro
     const client = await ensureClient();
     const res = await client.callTool({ name, arguments: args }, undefined, { timeout: 5 * 60_000 });
     const content = (res.content ?? []) as { type: string; text?: string }[];
-    const text = content.map((c) => (c.type === "text" ? c.text : `[${c.type}]`)).join("\n");
+    const text = sanitizeConnectedText(content.map((c) => (c.type === "text" ? c.text : `[${c.type}]`)).join("\n"));
     return (res.isError ? "Error: " : "") + clip(text || "(no output)");
   };
   try {

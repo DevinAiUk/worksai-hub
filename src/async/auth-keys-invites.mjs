@@ -15,9 +15,41 @@ import {
   sha256HexAsync
 } from "./downloads-and-telemetry.mjs";
 
-export const DEFAULT_GOOGLE_CLIENT_ID = "21902121526-0nf4rmkli2es0kd0ene5brjtlfl7rj34.apps.googleusercontent.com";
-export const PRIMARY_OWNER_EMAIL = "bowenjdevon@gmail.com";
-export const ALLOWED_OWNER_EMAILS = Object.freeze(["bowenjdevon@gmail.com"]);
+export const DEFAULT_GOOGLE_CLIENT_ID = "";
+export const PRIMARY_OWNER_EMAIL = "";
+export const ALLOWED_OWNER_EMAILS = Object.freeze([]);
+
+export function resolveGoogleClientId(env = {}) {
+  return String((env && env.GOOGLE_CLIENT_ID) || DEFAULT_GOOGLE_CLIENT_ID || "").trim();
+}
+
+export function getAllowedOwnerEmails(env = {}) {
+  const raw = (env && (env.ALLOWED_OWNER_EMAILS || env.OWNER_EMAILS || env.PRIMARY_OWNER_EMAIL)) || "";
+  const list = String(raw)
+    .split(",")
+    .map((e) => e.trim().toLowerCase())
+    .filter(Boolean);
+  return list.length > 0 ? list : [...ALLOWED_OWNER_EMAILS];
+}
+
+export function isAllowedOwnerEmail(email, env = {}) {
+  const clean = String(email || "").trim().toLowerCase();
+  if (!clean) return false;
+  return getAllowedOwnerEmails(env).includes(clean);
+}
+
+let ephemeralPkceSecret = null;
+function resolvePkceStateSecret(env = {}) {
+  const configured = env?.BETTER_AUTH_SECRET || env?.JWT_SECRET;
+  if (configured) return configured;
+  if (env?.WORKSAI_ENV === "production") {
+    throw new Error("BETTER_AUTH_SECRET or JWT_SECRET must be configured in production.");
+  }
+  if (!ephemeralPkceSecret) {
+    ephemeralPkceSecret = bytesToHex(randomBytes(32));
+  }
+  return ephemeralPkceSecret;
+}
 export const SCOPED_KEY_PREFIX = "wai_sk_live_";
 export const SCOPED_KEY_ASCII_LENGTH = 76;
 export const SCOPED_KEY_REGEX = /^wai_sk_live_[0-9a-f]{64}$/;
@@ -122,7 +154,10 @@ export async function verifyGoogleOidcTokenWebCrypto(idToken, env = {}) {
     return { ok: false, status: 401, errorCode: "INVALID_OIDC_ISSUER", error: "Invalid OIDC issuer." };
   }
 
-  const expectedAud = (env && env.GOOGLE_CLIENT_ID) || DEFAULT_GOOGLE_CLIENT_ID;
+  const expectedAud = resolveGoogleClientId(env);
+  if (!expectedAud) {
+    return { ok: false, status: 503, errorCode: "GOOGLE_CLIENT_ID_NOT_CONFIGURED", error: "Google OAuth client ID is not configured in worker environment." };
+  }
   const audMatch = Array.isArray(payload.aud) ? payload.aud.includes(expectedAud) : payload.aud === expectedAud;
   if (!audMatch) {
     return { ok: false, status: 401, errorCode: "INVALID_OIDC_AUDIENCE", error: "OIDC token audience does not match WorksAI client ID." };
@@ -185,7 +220,13 @@ export async function buildGooglePkceStartResponse(request, env = {}) {
   const url = new URL(request.url);
   const redirectTo = url.searchParams.get("redirect") || "/";
   const inviteCode = url.searchParams.get("invite") || "";
-  const clientId = (env && env.GOOGLE_CLIENT_ID) || DEFAULT_GOOGLE_CLIENT_ID;
+  const clientId = resolveGoogleClientId(env);
+  if (!clientId) {
+    return Response.json(
+      { ok: false, errorCode: "GOOGLE_CLIENT_ID_NOT_CONFIGURED", error: "Google OAuth client ID is not configured in worker environment." },
+      { status: 503, headers: { "Cache-Control": "private, no-store" } }
+    );
+  }
   const callbackUrl = `${url.protocol}//${url.host}/api/auth/google/callback`;
 
   const verifierBytes = randomBytes(32);
@@ -202,7 +243,7 @@ export async function buildGooglePkceStartResponse(request, env = {}) {
     inviteCode: String(inviteCode).slice(0, 64),
     exp: Math.floor(Date.now() / 1000) + 600
   };
-  const secret = env?.BETTER_AUTH_SECRET || env?.JWT_SECRET || "worksai-pkce-state-secret-2026";
+  const secret = resolvePkceStateSecret(env);
   const stateB64 = b64uEncodeJson(statePayload);
   const stateSig = await hmacSignB64u(stateB64, secret);
   const signedState = `${stateB64}.${stateSig}`;
@@ -238,7 +279,12 @@ export async function verifyGooglePkceCallbackState(request, env = {}) {
     return { ok: false, status: 400, errorCode: "INVALID_PKCE_CALLBACK", error: "Missing OAuth code or PKCE state cookie." };
   }
   const [stateB64, stateSig] = decodeURIComponent(match[1].trim()).split(".");
-  const secret = env?.BETTER_AUTH_SECRET || env?.JWT_SECRET || "worksai-pkce-state-secret-2026";
+  let secret;
+  try {
+    secret = resolvePkceStateSecret(env);
+  } catch {
+    return { ok: false, status: 503, errorCode: "AUTH_SECRET_NOT_CONFIGURED", error: "Session signing secret is not configured." };
+  }
   if (!stateB64 || !stateSig || !(await hmacVerifyB64u(stateB64, stateSig, secret))) {
     return { ok: false, status: 401, errorCode: "PKCE_STATE_SIGNATURE_INVALID", error: "PKCE state signature mismatch." };
   }

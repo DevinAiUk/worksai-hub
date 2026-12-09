@@ -3,7 +3,15 @@
  * Works across Cloudflare Workers (WebCrypto + R2) and Node.js 22+.
  */
 
-const DEFAULT_SIGNING_SECRET = "worksai-dmg-hmac-sha256-signing-secret-2026";
+import { sanitizeText } from "./sanitizer.mjs";
+
+let ephemeralDevSigningSecret = null;
+function getEphemeralDevSigningSecret() {
+  if (!ephemeralDevSigningSecret) {
+    ephemeralDevSigningSecret = bytesToHex(getRandomBytes(32));
+  }
+  return ephemeralDevSigningSecret;
+}
 
 export const DESKTOP_RELEASE_METADATA = Object.freeze({
   productName: "Works AI",
@@ -71,7 +79,7 @@ export async function hmacSignB64u(messageStr, secretStr) {
   const subtle = await subtleCrypto();
   const key = await subtle.importKey(
     "raw",
-    new TextEncoder().encode(String(secretStr || DEFAULT_SIGNING_SECRET)),
+    new TextEncoder().encode(String(secretStr || getEphemeralDevSigningSecret())),
     { name: "HMAC", hash: "SHA-256" },
     false,
     ["sign"]
@@ -85,7 +93,7 @@ export async function hmacVerifyB64u(messageStr, sigB64u, secretStr) {
     const subtle = await subtleCrypto();
     const key = await subtle.importKey(
       "raw",
-      new TextEncoder().encode(String(secretStr || DEFAULT_SIGNING_SECRET)),
+      new TextEncoder().encode(String(secretStr || getEphemeralDevSigningSecret())),
       { name: "HMAC", hash: "SHA-256" },
       false,
       ["verify"]
@@ -197,7 +205,7 @@ export async function persistTelemetrySnapshot(store, env = {}) {
   tel.updatedAt = new Date().toISOString();
   const bucket = getR2Bucket(env);
   if (bucket && typeof bucket.put === "function") {
-    await bucket.put("admin/telemetry_v5.json", JSON.stringify(serializeTelemetryForR2(tel))).catch(() => {});
+    await bucket.put("admin/telemetry_v5.json", JSON.stringify(serializeTelemetryForR2(tel))).catch(() => { });
   }
 }
 
@@ -235,7 +243,7 @@ export async function hydrateTelemetryFromR2(store, env = {}) {
           if (parsed.usage.bySurface) tel.usage.bySurface = parsed.usage.bySurface;
           if (Array.isArray(parsed.usage.recentEvents)) tel.usage.recentEvents = parsed.usage.recentEvents.slice(0, 50);
         }
-      } catch {}
+      } catch { }
     }
   }
   tel._hydratedFromR2 = true;
@@ -326,13 +334,16 @@ export async function recordUsageTelemetry(store, env = {}, {
     if (tokens > 0) tel.usage.byDot[dKey].tokens += Number(tokens);
   }
 
+  const safeDetail = sanitizeText(String(detail || ""), { redactPii: true, redactClientIds: true }).sanitizedText;
+  const safeSurface = sanitizeText(String(surface || ""), { redactPii: true, redactClientIds: true }).sanitizedText;
+
   tel.usage.recentEvents.unshift({
     eventId: "usg_" + bytesToHex(getRandomBytes(6)),
     type,
     dotId: dotId ? String(dotId).slice(0, 24) : null,
-    surface,
+    surface: safeSurface,
     tokens: Number(tokens || 0),
-    detail: String(detail || "").slice(0, 120),
+    detail: safeDetail.slice(0, 120),
     createdAt: new Date().toISOString()
   });
   if (tel.usage.recentEvents.length > 50) tel.usage.recentEvents.length = 50;
@@ -345,7 +356,12 @@ export async function getAdminStatsSnapshot(store, env = {}) {
 }
 
 function resolveDownloadSecret(env = {}) {
-  return env?.DOWNLOAD_SIGNING_SECRET || env?.BETTER_AUTH_SECRET || env?.JWT_SECRET || DEFAULT_SIGNING_SECRET;
+  const configured = env?.DOWNLOAD_SIGNING_SECRET || env?.BETTER_AUTH_SECRET || env?.JWT_SECRET;
+  if (configured) return configured;
+  if (env?.WORKSAI_ENV === "production") {
+    throw new Error("DOWNLOAD_SIGNING_SECRET or BETTER_AUTH_SECRET must be configured in production.");
+  }
+  return getEphemeralDevSigningSecret();
 }
 
 export async function mintSignedDownloadToken({

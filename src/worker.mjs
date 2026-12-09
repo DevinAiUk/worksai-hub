@@ -20,14 +20,21 @@ import {
   PRIMARY_OWNER_EMAIL,
   buildGooglePkceStartResponse,
   createWorkspaceInvite,
+  isAllowedOwnerEmail,
   listWorkspaceInvites,
   mintOrRotateScopedApiKey,
+  resolveGoogleClientId,
   revokeWorkspaceInvite,
   verifyAndRedeemWorkspaceInvite,
   verifyGoogleOidcTokenWebCrypto,
   verifyGooglePkceCallbackState,
   verifyScopedApiKeyBearer
 } from "./async/auth-keys-invites.mjs";
+import {
+  detectUnredactedSecrets,
+  sanitizePayloadDeep,
+  sanitizeText
+} from "./async/sanitizer.mjs";
 import {
   getDotAsyncRun,
   getOrInitUserDots,
@@ -1203,7 +1210,28 @@ const LEGACY_WP_TO_SLUG = Object.fromEntries([
   ...ARTICLES_CATALOG.map((a) => [a.slug, a.slug])
 ]);
 
-const DEFAULT_AUTH_SECRET = "worksai-webcrypto-hmac-sha256-key-2026-prod";
+let ephemeralDevAuthSecret = null;
+function getEphemeralDevAuthSecret() {
+  if (!ephemeralDevAuthSecret) {
+    const buf = new Uint8Array(32);
+    if (globalThis.crypto && typeof globalThis.crypto.getRandomValues === "function") {
+      globalThis.crypto.getRandomValues(buf);
+    } else {
+      for (let i = 0; i < buf.length; i++) buf[i] = Math.floor(Math.random() * 256);
+    }
+    ephemeralDevAuthSecret = Array.from(buf, (b) => b.toString(16).padStart(2, "0")).join("");
+  }
+  return ephemeralDevAuthSecret;
+}
+
+function resolveAuthSecret(env = {}) {
+  const configured = env?.BETTER_AUTH_SECRET || env?.JWT_SECRET;
+  if (configured) return configured;
+  if (env?.WORKSAI_ENV === "production") {
+    throw new Error("BETTER_AUTH_SECRET or JWT_SECRET must be configured in production.");
+  }
+  return getEphemeralDevAuthSecret();
+}
 
 async function getSubtleCrypto() {
   if (globalThis.crypto && globalThis.crypto.subtle) {
@@ -1281,7 +1309,7 @@ export async function verifyPasswordPbkdf2(password, saltStr, expectedHex) {
   return constantTimeEqual(enc.encode(actualHex), enc.encode(String(expectedHex)));
 }
 
-export async function signWebCryptoSessionToken(sessionPayload, secret = DEFAULT_AUTH_SECRET) {
+export async function signWebCryptoSessionToken(sessionPayload, secret = getEphemeralDevAuthSecret()) {
   const subtle = await getSubtleCrypto();
   const payloadB64 = b64urlEncode(JSON.stringify(sessionPayload));
   const key = await subtle.importKey(
@@ -1296,7 +1324,7 @@ export async function signWebCryptoSessionToken(sessionPayload, secret = DEFAULT
   return `ws_ses_v2.${payloadB64}.${sigB64}`;
 }
 
-export async function verifyWebCryptoSessionToken(token, secret = DEFAULT_AUTH_SECRET) {
+export async function verifyWebCryptoSessionToken(token, secret = getEphemeralDevAuthSecret()) {
   try {
     const parts = String(token || "").split(".");
     if (parts.length !== 3 || (parts[0] !== "ws_ses_v2" && parts[0] !== "ba_sig_v1")) {
@@ -1522,7 +1550,7 @@ export async function resolveAuth(req, store = defaultStore, env = {}) {
     return { authenticated: false, session: null, reason: revReason };
   }
   if (tok.startsWith("ws_ses_v2.") || tok.startsWith("ba_sig_v1.")) {
-    const verified = await verifyWebCryptoSessionToken(tok, env.BETTER_AUTH_SECRET || DEFAULT_AUTH_SECRET);
+    const verified = await verifyWebCryptoSessionToken(tok, resolveAuthSecret(env));
     if (!verified.valid) {
       return { authenticated: false, session: null, reason: verified.reason };
     }
@@ -1625,16 +1653,30 @@ export async function ingestDataLakeRecord(store, body, auth, env = {}) {
   }
 
   const mimeType = String(body?.mimeType || "").trim().toLowerCase();
-  const title = String(body?.title || "").trim().replace(/#/g, "");
-  const content = String(body?.content || "").trim();
+  const title = sanitizeText(String(body?.title || "").trim().replace(/#/g, ""), { redactPii: true, redactClientIds: true }).sanitizedText;
+  let content = String(body?.content || "").trim();
   if (!ALLOWED_MIME_TYPES.has(mimeType)) {
     return { ok: false, status: 415, error: `Unsupported media type '${mimeType}'. Allowed: text/markdown, application/json, text/csv, text/plain.` };
   }
   if (!title || !content) {
     return { ok: false, status: 400, error: "Both title and content are required." };
   }
-  if (/-----BEGIN [A-Z ]*PRIVATE KEY-----/.test(content)) {
-    return { ok: false, status: 422, error: "ClipGuard Security Policy: private key material detected and rejected." };
+  const secretCheck = detectUnredactedSecrets(content);
+  let sanitizationReport = { sanitized: false, detections: [], redactedCount: 0 };
+  if (secretCheck.hasSecrets) {
+    if (body?.sanitize === true) {
+      const scrubbed = sanitizeText(content, { redactPii: Boolean(body?.redactPii), redactClientIds: true });
+      content = scrubbed.sanitizedText;
+      sanitizationReport = { sanitized: true, detections: scrubbed.detections, redactedCount: scrubbed.redactedCount };
+    } else {
+      return {
+        ok: false,
+        status: 422,
+        errorCode: "DATALAKE_UNREDACTED_SECRET_REJECTED",
+        detections: secretCheck.detections,
+        error: `ClipGuard Security Policy: unredacted secret or GCP credential material detected (${secretCheck.detections.join(", ")}) and rejected.`
+      };
+    }
   }
   if (mimeType === "application/json") {
     try { JSON.parse(content); } catch {
@@ -1642,7 +1684,8 @@ export async function ingestDataLakeRecord(store, body, auth, env = {}) {
     }
   }
   const id = `dl-doc-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
-  const r2InternalUuidKey = `obj/${await sha256HexWebCrypto(id + ':' + (env?.BETTER_AUTH_SECRET || DEFAULT_AUTH_SECRET))}/payload`;
+  const authSecret = resolveAuthSecret(env);
+  const r2InternalUuidKey = `obj/${await sha256HexWebCrypto(id + ':' + authSecret)}/payload`;
 
   if (env && env.DATALAKE_BUCKET && typeof env.DATALAKE_BUCKET.put === "function") {
     await env.DATALAKE_BUCKET.put(r2InternalUuidKey, content, {
@@ -1665,7 +1708,7 @@ export async function ingestDataLakeRecord(store, body, auth, env = {}) {
     category: String(body.category || "Architecture"),
     mimeType,
     content,
-    summary: content.slice(0, 140).replace(/#/g, ""),
+    summary: sanitizeText(content.slice(0, 140).replace(/#/g, ""), { redactPii: true, redactClientIds: true }).sanitizedText,
     tags: ["ingested", "worksai"],
     r2ObjectKey: `r2://worksai-datalake/${auth.session.tenantId}/${id}`,
     r2InternalUuidKey,
@@ -1674,7 +1717,7 @@ export async function ingestDataLakeRecord(store, body, auth, env = {}) {
   };
   store.documents.unshift(doc);
   const { r2InternalUuidKey: _hidden, ...publicDoc } = doc;
-  return { ok: true, status: 201, r2Stored: Boolean(env?.DATALAKE_BUCKET), document: publicDoc };
+  return { ok: true, status: 201, r2Stored: Boolean(env?.DATALAKE_BUCKET), sanitizationReport, document: publicDoc };
 }
 
 export async function getAuthorizedDataLakeObject(store, docId, auth, env = {}) {
@@ -1683,7 +1726,7 @@ export async function getAuthorizedDataLakeObject(store, docId, auth, env = {}) 
   }
   let doc = store.documents.find((d) => d.id === docId);
   let r2Obj = null;
-  const derivedOpaqueKey = `obj/${await sha256HexWebCrypto(docId + ':' + (env?.BETTER_AUTH_SECRET || DEFAULT_AUTH_SECRET))}/payload`;
+  const derivedOpaqueKey = `obj/${await sha256HexWebCrypto(docId + ':' + resolveAuthSecret(env))}/payload`;
   if (env && env.DATALAKE_BUCKET && typeof env.DATALAKE_BUCKET.get === "function") {
     r2Obj = await env.DATALAKE_BUCKET.get(doc ? doc.r2InternalUuidKey : derivedOpaqueKey);
     if (!doc && r2Obj && r2Obj.customMetadata) {
@@ -2488,7 +2531,20 @@ function renderMcpPage(auth) {
   });
 }
 
-function renderAuthPage(auth) {
+function renderAuthPage(auth, env = {}) {
+  const googleClientId = resolveGoogleClientId(env);
+  const googleSignInBlock = googleClientId
+    ? `<div id="g_id_onload"
+               data-client_id="${esc(googleClientId)}"
+               data-context="signin"
+               data-ux_mode="popup"
+               data-callback="handleHubGoogleCredential"
+               data-auto_prompt="false"></div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px">
+            <div class="g_id_signin" data-type="standard" data-shape="rectangular" data-theme="filled_blue" data-text="signin_with" data-size="large"></div>
+            <a class="btn" id="g-pkce-link" href="/api/auth/google/start">Sign in with Google (OAuth PKCE)</a>
+          </div>`
+    : `<p style="font-size:12.5px;color:var(--text-muted);margin:0 0 14px">Google Sign-In requires <code>GOOGLE_CLIENT_ID</code> to be bound in Worker environment variables.</p>`;
   const bodyHtml = `
     <script src="https://accounts.google.com/gsi/client" async defer></script>
     <section class="panel">
@@ -2502,16 +2558,7 @@ function renderAuthPage(auth) {
           <h2 style="margin-top:0;font-size:1.1rem">Continue with Google or Invite Code</h2>
           <label for="g-invite-code" style="font-size:12.5px;font-weight:600">Workspace Invite Code (For first-time account activation)</label>
           <input id="g-invite-code" type="text" placeholder="wai_inv_..." />
-          <div id="g_id_onload"
-               data-client_id="${esc(DEFAULT_GOOGLE_CLIENT_ID)}"
-               data-context="signin"
-               data-ux_mode="popup"
-               data-callback="handleHubGoogleCredential"
-               data-auto_prompt="false"></div>
-          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px">
-            <div class="g_id_signin" data-type="standard" data-shape="rectangular" data-theme="filled_blue" data-text="signin_with" data-size="large"></div>
-            <a class="btn" id="g-pkce-link" href="/api/auth/google/start">Sign in with Google (OAuth PKCE)</a>
-          </div>
+          ${googleSignInBlock}
           <hr style="border:none;border-top:1px solid var(--border-titanium);margin:14px 0" />
           <form id="ba-login-form">
             <h3 style="margin:0 0 8px;font-size:1rem">Sign In with Workspace Email</h3>
@@ -2623,8 +2670,20 @@ function renderAuthPage(auth) {
   });
 }
 
-function renderHubAdminPage(auth, stats, isOwnerVerified) {
+function renderHubAdminPage(auth, stats, isOwnerVerified, env = {}) {
   if (!isOwnerVerified) {
+    const googleClientId = resolveGoogleClientId(env);
+    const gateSignInBlock = googleClientId
+      ? `<div id="g_id_onload"
+             data-client_id="${esc(googleClientId)}"
+             data-context="signin"
+             data-ux_mode="popup"
+             data-callback="handleOwnerGateGoogle"
+             data-auto_prompt="false"></div>
+        <div style="display:flex;justify-content:center;margin-bottom:12px">
+          <div class="g_id_signin" data-type="standard" data-shape="rectangular" data-theme="filled_blue" data-text="signin_with" data-size="large"></div>
+        </div>`
+      : `<p style="font-size:12.5px;color:var(--text-muted);margin:0 0 12px">Bind <code>GOOGLE_CLIENT_ID</code> and <code>ALLOWED_OWNER_EMAILS</code> in Worker settings to enable Owner Google Sign-In.</p>`;
     const gateBody = `
       <script src="https://accounts.google.com/gsi/client" async defer></script>
       <section class="panel" style="max-width:540px;margin:32px auto;text-align:center">
@@ -2633,15 +2692,7 @@ function renderHubAdminPage(auth, stats, isOwnerVerified) {
         <p style="color:var(--text-secondary);font-size:13.5px;margin:0 0 18px">
           Sign in with your verified owner Google account to inspect Apple Silicon download telemetry, workspace usage rates, Scoped API Keys, and invite governance.
         </p>
-        <div id="g_id_onload"
-             data-client_id="${esc(DEFAULT_GOOGLE_CLIENT_ID)}"
-             data-context="signin"
-             data-ux_mode="popup"
-             data-callback="handleOwnerGateGoogle"
-             data-auto_prompt="false"></div>
-        <div style="display:flex;justify-content:center;margin-bottom:12px">
-          <div class="g_id_signin" data-type="standard" data-shape="rectangular" data-theme="filled_blue" data-text="signin_with" data-size="large"></div>
-        </div>
+        ${gateSignInBlock}
         <div id="admin-gate-msg" role="alert" style="font-size:13px;color:#fda4af;min-height:20px"></div>
       </section>
       <script>
@@ -5068,29 +5119,12 @@ export function analyzeMarkdownGraph(notes, workspaceRoot = "/workspace") {
 /** worksai-08: WorksAi ClipGuard */
 export function scrubClipboardSecrets(rawText) {
   const text = String(rawText ?? "");
-  const detections = [];
-  let scrubbed = text;
-
-  const patterns = [
-    { type: "OPENAI_API_KEY", regex: /\bsk-(?:proj-)?[A-Za-z0-9_-]{16,}\b/g, replacement: "[REDACTED_OPENAI_KEY]" },
-    { type: "GITHUB_PAT", regex: /\bgh[pousr]_[A-Za-z0-9]{20,}\b/g, replacement: "[REDACTED_GITHUB_TOKEN]" },
-    { type: "AWS_ACCESS_KEY", regex: /\bAKIA[0-9A-Z]{16}\b/g, replacement: "[REDACTED_AWS_KEY]" },
-    { type: "PRIVATE_KEY", regex: /-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z ]*PRIVATE KEY-----/g, replacement: "[REDACTED_PRIVATE_KEY]" },
-    { type: "EMAIL_PII", regex: /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g, replacement: "[REDACTED_EMAIL]" }
-  ];
-
-  for (const p of patterns) {
-    if (p.regex.test(scrubbed)) {
-      detections.push(p.type);
-      scrubbed = scrubbed.replace(p.regex, p.replacement);
-    }
-  }
-
+  const res = sanitizeText(text, { redactPii: true, redactClientIds: true });
   return {
     originalLength: text.length,
-    scrubbedText: scrubbed,
-    detections,
-    safeForLlmPaste: detections.length === 0 || !scrubbed.includes("sk-")
+    scrubbedText: res.sanitizedText,
+    detections: res.detections,
+    safeForLlmPaste: res.detections.length === 0 || (!res.sanitizedText.includes("sk-") && !res.sanitizedText.includes("AIza"))
   };
 }
 
@@ -5761,7 +5795,7 @@ function executeSpecificMcpTool(toolMeta, args, identity) {
     };
   }
 
-  const structuredContent = {
+  const rawStructuredContent = {
     ...specificOutput,
     tool: tName,
     appSlug: toolMeta.appSlug,
@@ -5771,6 +5805,7 @@ function executeSpecificMcpTool(toolMeta, args, identity) {
     tenantScope: identity && identity.authenticated ? identity.tenantId : "demo-sandbox",
     executedAt: new Date().toISOString()
   };
+  const structuredContent = sanitizePayloadDeep(rawStructuredContent, { redactPii: false, redactClientIds: true }).sanitized;
 
   MCP_HANDOFF_STORE.set(handle, {
     handle,
@@ -6277,7 +6312,7 @@ export async function handleWorksAiRequest(request, env = {}, store = defaultSto
         issuedAt: new Date().toISOString(),
         expiresAt: "2027-12-31T23:59:59Z"
       },
-      env.BETTER_AUTH_SECRET || DEFAULT_AUTH_SECRET
+      resolveAuthSecret(env)
     );
     const ses = { ...baseSes, csrfToken, token: signedTok };
     store.sessions.set(signedTok, ses);
@@ -6325,7 +6360,7 @@ export async function handleWorksAiRequest(request, env = {}, store = defaultSto
       issuedAt: new Date().toISOString(),
       expiresAt: body.expiresAt || "2027-12-31T23:59:59Z"
     };
-    const token = await signWebCryptoSessionToken(payload, env.BETTER_AUTH_SECRET || DEFAULT_AUTH_SECRET);
+    const token = await signWebCryptoSessionToken(payload, resolveAuthSecret(env));
     const session = { ...payload, token };
     store.sessions.set(token, session);
     return Response.json(
@@ -6352,7 +6387,7 @@ export async function handleWorksAiRequest(request, env = {}, store = defaultSto
       expiresAt: "2027-12-31T23:59:59Z"
     };
     delete newPayload.token;
-    const newToken = await signWebCryptoSessionToken(newPayload, env.BETTER_AUTH_SECRET || DEFAULT_AUTH_SECRET);
+    const newToken = await signWebCryptoSessionToken(newPayload, resolveAuthSecret(env));
     const newSession = { ...newPayload, token: newToken };
     store.sessions.set(newToken, newSession);
     return Response.json(
@@ -6436,7 +6471,7 @@ export async function handleWorksAiRequest(request, env = {}, store = defaultSto
         headers: { "content-type": "application/x-www-form-urlencoded" },
         body: new URLSearchParams({
           code: pkce.code,
-          client_id: env.GOOGLE_CLIENT_ID || DEFAULT_GOOGLE_CLIENT_ID,
+          client_id: resolveGoogleClientId(env),
           client_secret: env.GOOGLE_CLIENT_SECRET,
           redirect_uri: cbUrl,
           grant_type: "authorization_code",
@@ -6456,7 +6491,7 @@ export async function handleWorksAiRequest(request, env = {}, store = defaultSto
     }
     let existingUser = store.users.get(verified.email);
     if (!existingUser) {
-      if (!ALLOWED_OWNER_EMAILS.includes(verified.email)) {
+      if (!isAllowedOwnerEmail(verified.email, env)) {
         const invCheck = await verifyAndRedeemWorkspaceInvite({ inviteCode: pkce.inviteCode, email: verified.email, surface: host, env, store });
         if (!invCheck.ok) {
           return Response.json(invCheck, { status: invCheck.status, headers: secHeaders("application/json; charset=utf-8") });
@@ -6496,7 +6531,7 @@ export async function handleWorksAiRequest(request, env = {}, store = defaultSto
       issuedAt: new Date().toISOString(),
       expiresAt: new Date(Date.now() + 7 * 86400 * 1000).toISOString()
     };
-    const signedTok = await signWebCryptoSessionToken(sesPayload, env.BETTER_AUTH_SECRET || DEFAULT_AUTH_SECRET);
+    const signedTok = await signWebCryptoSessionToken(sesPayload, resolveAuthSecret(env));
     store.sessions.set(signedTok, { ...sesPayload, token: signedTok });
     return new Response(null, {
       status: 302,
@@ -6519,7 +6554,7 @@ export async function handleWorksAiRequest(request, env = {}, store = defaultSto
     }
     let user = store.users.get(verified.email);
     if (!user) {
-      if (ALLOWED_OWNER_EMAILS.includes(verified.email)) {
+      if (isAllowedOwnerEmail(verified.email, env)) {
         user = {
           id: "usr-owner-google",
           email: verified.email,
@@ -6568,7 +6603,7 @@ export async function handleWorksAiRequest(request, env = {}, store = defaultSto
       issuedAt: new Date().toISOString(),
       expiresAt: new Date(Date.now() + 7 * 86400 * 1000).toISOString()
     };
-    const token = await signWebCryptoSessionToken(sesPayload, env.BETTER_AUTH_SECRET || DEFAULT_AUTH_SECRET);
+    const token = await signWebCryptoSessionToken(sesPayload, resolveAuthSecret(env));
     const session = { ...sesPayload, token };
     store.sessions.set(token, session);
     return Response.json(
@@ -6594,7 +6629,7 @@ export async function handleWorksAiRequest(request, env = {}, store = defaultSto
       expiresAt: new Date(Date.now() + 7 * 86400 * 1000).toISOString()
     };
     delete nextPayload.token;
-    const nextToken = await signWebCryptoSessionToken(nextPayload, env.BETTER_AUTH_SECRET || DEFAULT_AUTH_SECRET);
+    const nextToken = await signWebCryptoSessionToken(nextPayload, resolveAuthSecret(env));
     const nextSession = { ...nextPayload, token: nextToken };
     store.sessions.set(nextToken, nextSession);
     return Response.json(
@@ -6740,7 +6775,7 @@ export async function handleWorksAiRequest(request, env = {}, store = defaultSto
       issuedAt: new Date().toISOString(),
       expiresAt: new Date(Date.now() + 7 * 86400 * 1000).toISOString()
     };
-    const token = await signWebCryptoSessionToken(sesPayload, env.BETTER_AUTH_SECRET || DEFAULT_AUTH_SECRET);
+    const token = await signWebCryptoSessionToken(sesPayload, resolveAuthSecret(env));
     const session = { ...sesPayload, token };
     store.sessions.set(token, session);
     return Response.json(
@@ -6940,7 +6975,7 @@ export async function handleWorksAiRequest(request, env = {}, store = defaultSto
   const isHubOwner = Boolean(
     auth.authenticated &&
     !auth.session.isDemo &&
-    (auth.session.role === "owner" || ALLOWED_OWNER_EMAILS.includes(String(auth.session.email || "").toLowerCase()))
+    (auth.session.role === "owner" || isAllowedOwnerEmail(auth.session.email, env))
   );
 
   if (path === "/api/admin/auth/google" && request.method === "POST") {
@@ -6949,7 +6984,7 @@ export async function handleWorksAiRequest(request, env = {}, store = defaultSto
     if (!verified.ok) {
       return Response.json({ ok: false, errorCode: verified.errorCode, error: verified.error }, { status: verified.status, headers: secHeaders("application/json; charset=utf-8") });
     }
-    if (!ALLOWED_OWNER_EMAILS.includes(verified.email)) {
+    if (!isAllowedOwnerEmail(verified.email, env)) {
       return Response.json({ ok: false, errorCode: "FORBIDDEN_NOT_OWNER", error: "Restricted to the verified WorksAI owner Google account." }, { status: 403, headers: secHeaders("application/json; charset=utf-8") });
     }
     await recordUsageTelemetry(store, env, { type: "google_login", surface: host, detail: "owner_admin_oidc" });
@@ -6967,7 +7002,7 @@ export async function handleWorksAiRequest(request, env = {}, store = defaultSto
       issuedAt: new Date().toISOString(),
       expiresAt: new Date(Date.now() + 12 * 3600 * 1000).toISOString()
     };
-    const token = await signWebCryptoSessionToken(ownerSes, env.BETTER_AUTH_SECRET || DEFAULT_AUTH_SECRET);
+    const token = await signWebCryptoSessionToken(ownerSes, resolveAuthSecret(env));
     store.sessions.set(token, { ...ownerSes, token });
     return Response.json(
       { ok: true, ownerVerified: true, email: verified.email, sub: verified.sub, csrfToken, token },
@@ -6996,7 +7031,7 @@ export async function handleWorksAiRequest(request, env = {}, store = defaultSto
 
   if (path === "/admin" && request.method === "GET") {
     const stats = isHubOwner ? await getAdminStatsSnapshot(store, env) : null;
-    return new Response(renderHubAdminPage(auth, stats, isHubOwner), {
+    return new Response(renderHubAdminPage(auth, stats, isHubOwner, env), {
       status: 200,
       headers: secHeaders("text/html; charset=utf-8", {
         "X-Admin-Auth-State": isHubOwner ? "owner-authenticated" : "unauthenticated-gate-only"
@@ -7076,7 +7111,7 @@ export async function handleWorksAiRequest(request, env = {}, store = defaultSto
   }
 
   if (path === "/auth") {
-    return new Response(renderAuthPage(auth), { status: 200, headers: secHeaders() });
+    return new Response(renderAuthPage(auth, env), { status: 200, headers: secHeaders() });
   }
 
   return Response.json({ ok: false, error: `Route ${path} not found on ${host}` }, { status: 404, headers: secHeaders("application/json; charset=utf-8") });

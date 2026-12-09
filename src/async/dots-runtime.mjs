@@ -18,6 +18,7 @@ import {
   recordUsageTelemetry,
   sha256HexAsync
 } from "./downloads-and-telemetry.mjs";
+import { sanitizePayloadDeep, sanitizeText } from "./sanitizer.mjs";
 
 function randomId(prefix) {
   const arr = new Uint8Array(8);
@@ -130,7 +131,8 @@ function matchUserRuleDecision(userId, dotId, description, defaultDecision, stor
 async function persistRunToR2(run, env = {}) {
   const bucket = getR2Bucket(env);
   if (bucket && typeof bucket.put === "function") {
-    await bucket.put(`dot_runs/${run.userId}/${run.runId}.json`, JSON.stringify(run)).catch(() => {});
+    const sanitizedRun = sanitizePayloadDeep(run, { redactPii: false, redactClientIds: true }).sanitized;
+    await bucket.put(`dot_runs/${run.userId}/${run.runId}.json`, JSON.stringify(sanitizedRun)).catch(() => { });
   }
 }
 
@@ -145,7 +147,7 @@ export async function getDotAsyncRun(runId, userId, store, env = {}) {
         try {
           run = JSON.parse(await obj.text());
           store.dotRunsById.set(runId, run);
-        } catch {}
+        } catch { }
       }
     }
   }
@@ -177,7 +179,7 @@ export async function startDotAsyncRun({
   if (!userId) {
     return { ok: false, status: 401, errorCode: "AUTH_REQUIRED", error: "Sign in to start an async dot task." };
   }
-  const cleanTask = String(task || "").trim();
+  const cleanTask = sanitizeText(String(task || "").trim(), { redactPii: false, redactClientIds: true }).sanitizedText;
   if (!cleanTask) {
     return { ok: false, status: 400, errorCode: "TASK_REQUIRED", error: "Task instruction is required." };
   }
@@ -364,7 +366,7 @@ export async function startDotAsyncRun({
       if (bucket && typeof bucket.put === "function") {
         await bucket.put(`dot_approvals/${cardId}.json`, JSON.stringify({ ...card, userId, runId }), {
           onlyIf: { etagDoesNotMatch: "*" }
-        }).catch(() => {});
+        }).catch(() => { });
       }
 
       run.status = "waiting_approval";
@@ -544,19 +546,21 @@ export async function syncDesktopDots({
 
   if (Array.isArray(localDots)) {
     for (const ld of localDots.slice(0, 20)) {
-      const cleanId = String(ld?.id || "").trim().toLowerCase();
+      const cleanId = sanitizeText(String(ld?.id || "").trim().toLowerCase(), { redactPii: true, redactClientIds: true }).sanitizedText;
       if (!cleanId) continue;
+      const cleanName = ld.name ? sanitizeText(String(ld.name).trim().slice(0, 60), { redactPii: true, redactClientIds: true }).sanitizedText : "";
+      const cleanPurpose = ld.purpose ? sanitizeText(String(ld.purpose).trim().slice(0, 240), { redactPii: true, redactClientIds: true }).sanitizedText : "";
       const existing = hubDots.find((d) => d.id === cleanId);
       if (existing) {
-        if (ld.name) existing.name = String(ld.name).trim().slice(0, 60);
-        if (ld.purpose) existing.purpose = String(ld.purpose).trim().slice(0, 240);
+        if (cleanName) existing.name = cleanName;
+        if (cleanPurpose) existing.purpose = cleanPurpose;
         existing.updatedAt = new Date().toISOString();
-      } else if (ld.name) {
+      } else if (cleanName) {
         hubDots.push({
           id: cleanId,
-          name: String(ld.name).trim().slice(0, 60),
+          name: cleanName,
           role: "Custom Work",
-          purpose: String(ld.purpose || "").trim().slice(0, 240),
+          purpose: cleanPurpose,
           allowedToolkits: ["gmail", "googlecalendar", "slack", "notion", "github"],
           status: "idle",
           activity: null,

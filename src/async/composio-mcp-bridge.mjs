@@ -15,6 +15,7 @@ import {
   recordUsageTelemetry,
   sha256HexAsync
 } from "./downloads-and-telemetry.mjs";
+import { sanitizePayloadDeep, sanitizeText } from "./sanitizer.mjs";
 
 export const COMPOSIO_HOSTED_MCP_URL = "https://connect.composio.dev/mcp";
 export const COMPOSIO_SUGGESTED_TOOLKITS = Object.freeze([
@@ -31,7 +32,6 @@ export const COMPOSIO_SUGGESTED_TOOLKITS = Object.freeze([
 ]);
 
 const READ_ONLY_TOOL_VERB = /_(GET|LIST|SEARCH|FETCH|FIND|READ|RETRIEVE|QUERY|DESCRIBE|LOOKUP|VIEW|CHECK|COUNT)(_|$)/i;
-const SENSITIVE_TOKEN_RE = /(?:wai_sk_live_[0-9a-f]{32,}|sk-[a-zA-Z0-9_-]{20,}|ghp_[a-zA-Z0-9]{20,}|eyJ[a-zA-Z0-9_-]{16,}\.[a-zA-Z0-9_-]{16,}\.[a-zA-Z0-9_-]{16,})/g;
 
 function randomHex(byteLen = 16) {
   const arr = new Uint8Array(byteLen);
@@ -64,7 +64,7 @@ export function classifyComposioBatchDecision(tools = []) {
 }
 
 export function scrubComposioResultText(rawText = "") {
-  return String(rawText || "").replace(SENSITIVE_TOKEN_RE, "[REDACTED_CREDENTIAL]");
+  return sanitizeText(String(rawText || ""), { redactPii: false, redactClientIds: true }).sanitizedText;
 }
 
 async function loadUserComposioRecord(userId, store, env = {}) {
@@ -103,7 +103,8 @@ async function saveUserComposioRecord(userId, record, store, env = {}) {
   const bucket = getR2Bucket(env);
   if (bucket && typeof bucket.put === "function") {
     const { accessToken: _omitAccess, refreshToken: _omitRefresh, ...safeMetadata } = record;
-    await bucket.put(`composio_accounts/${userId}.json`, JSON.stringify(safeMetadata)).catch(() => {});
+    const sanitizedMetadata = sanitizePayloadDeep(safeMetadata, { redactPii: false, redactClientIds: true }).sanitized;
+    await bucket.put(`composio_accounts/${userId}.json`, JSON.stringify(sanitizedMetadata)).catch(() => {});
   }
   return record;
 }
@@ -228,7 +229,7 @@ export async function callComposioHostedMcp({
       try { structured = JSON.parse(joinedText.trim()); } catch {}
     }
     if (structured) {
-      try { structured = JSON.parse(scrubComposioResultText(JSON.stringify(structured))); } catch {}
+      structured = sanitizePayloadDeep(structured, { redactPii: false, redactClientIds: true }).sanitized;
     }
 
     return {
@@ -644,6 +645,8 @@ export async function executeComposioTools({
 
   if (!execRes.ok) return execRes;
 
+  const rawResults = execRes.structured?.data || execRes.structured || { text: execRes.text };
+  const sanitizedResults = sanitizePayloadDeep(rawResults, { redactPii: false, redactClientIds: true }).sanitized;
   const outcome = {
     ok: true,
     status: 200,
@@ -651,7 +654,7 @@ export async function executeComposioTools({
     writeExecuted: isWriteBatch,
     decision,
     sessionId: wfSession || null,
-    results: execRes.structured?.data || execRes.structured || { text: execRes.text },
+    results: sanitizedResults,
     provenance: {
       dotId,
       toolkits,
