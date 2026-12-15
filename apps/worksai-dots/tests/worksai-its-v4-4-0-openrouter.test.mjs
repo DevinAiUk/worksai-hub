@@ -114,7 +114,8 @@ const r2Bucket = createMockR2Bucket();
 const baseEnv = {
   WORKSAI_DATA_LAKE: r2Bucket,
   BETTER_AUTH_SECRET: "test-hmac-secret-v440-worksai-32bytes-long!!",
-  GOOGLE_CLIENT_ID: "21902121526-0nf4rmkli2es0kd0ene5brjtlfl7rj34.apps.googleusercontent.com",
+  GOOGLE_CLIENT_ID: "test-client.apps.googleusercontent.com",
+  ALLOWED_OWNER_EMAILS: "owner@example.com",
   TEST_GOOGLE_JWKS: { keys: [jwkPub] },
   OPENROUTER_API_KEY: "sk-or-v1-test-valid-server-secret-key-998877665544332211",
   EXAONE_API_KEY: "exaone-test-valid-server-secret-key-112233445566"
@@ -131,7 +132,7 @@ const ownerJwt = signGoogleOidcJwt({
   iss: "https://accounts.google.com",
   aud: baseEnv.GOOGLE_CLIENT_ID,
   sub: "google-owner-sub-devon-bowen-001",
-  email: "bowenjdevon@gmail.com",
+  email: baseEnv.ALLOWED_OWNER_EMAILS,
   email_verified: true,
   name: "Devon Bowen",
   exp: Math.floor(Date.now() / 1000) + 3600
