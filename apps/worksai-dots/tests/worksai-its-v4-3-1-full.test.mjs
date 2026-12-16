@@ -7,13 +7,14 @@ import workerModule, {
   SCOPED_KEY_ASCII_LENGTH,
   SCOPED_KEY_REGEX,
   WELCOME_CREDIT_GRANT_MICROS,
-  GOOGLE_OIDC_CLIENT_ID,
-  PRIMARY_OWNER_EMAIL,
   V4_RELEASE_HTML,
   V4_DEMO_HTML,
   ADMIN_GATE_ONLY_HTML,
   scrubTelemetryEvent
 } from '../dist/worksai-dots-worker.mjs';
+
+const TEST_CLIENT_ID = 'test-client.apps.googleusercontent.com';
+const TEST_OWNER_EMAIL = 'owner@example.com';
 
 // Mock R2 Bucket with full ETag & conditional onlyIf.etagMatches CAS support
 class MockR2Bucket {
@@ -86,7 +87,8 @@ async function runAllTests() {
     DEMO_SIGNING_SECRET: 'test-demo-signing-secret-2026-v431-long',
     JWT_SECRET: 'test-jwt-secret-2026-v431-long-enough-32',
     EXAONE_API_KEY: 'exaone_live_test_key_1234567890abcdef',
-    GOOGLE_CLIENT_ID: GOOGLE_OIDC_CLIENT_ID,
+    GOOGLE_CLIENT_ID: TEST_CLIENT_ID,
+    ALLOWED_OWNER_EMAILS: TEST_OWNER_EMAIL,
     TEST_GOOGLE_JWKS: { keys: [jwk] },
     WORKSAI_DATA_LAKE: r2,
     AI: {
@@ -152,7 +154,7 @@ async function runAllTests() {
     const nowSec = Math.floor(Date.now() / 1000);
     const nonOwnerJwt = signTestJwt({
       iss: 'https://accounts.google.com',
-      aud: GOOGLE_OIDC_CLIENT_ID,
+      aud: TEST_CLIENT_ID,
       sub: 'google-sub-intruder-999',
       email: 'intruder@gmail.com',
       email_verified: true,
@@ -171,9 +173,9 @@ async function runAllTests() {
     // 2D. Expired Google OIDC token for owner -> 401 OIDC_TOKEN_EXPIRED
     const expiredJwt = signTestJwt({
       iss: 'https://accounts.google.com',
-      aud: GOOGLE_OIDC_CLIENT_ID,
+      aud: TEST_CLIENT_ID,
       sub: 'google-sub-devon-001',
-      email: PRIMARY_OWNER_EMAIL,
+      email: TEST_OWNER_EMAIL,
       email_verified: true,
       iat: nowSec - 7200,
       exp: nowSec - 60
@@ -191,7 +193,7 @@ async function runAllTests() {
       iss: 'https://accounts.google.com',
       aud: 'wrong-client-id.apps.googleusercontent.com',
       sub: 'google-sub-devon-001',
-      email: PRIMARY_OWNER_EMAIL,
+      email: TEST_OWNER_EMAIL,
       email_verified: true,
       iat: nowSec - 60,
       exp: nowSec + 3600
@@ -207,9 +209,9 @@ async function runAllTests() {
     // 2F. Forged signature -> 401 INVALID_OIDC_SIGNATURE
     const forgedJwt = nonOwnerJwt.split('.')[0] + '.' + Buffer.from(JSON.stringify({
       iss: 'https://accounts.google.com',
-      aud: GOOGLE_OIDC_CLIENT_ID,
+      aud: TEST_CLIENT_ID,
       sub: 'google-sub-devon-001',
-      email: PRIMARY_OWNER_EMAIL,
+      email: TEST_OWNER_EMAIL,
       email_verified: true,
       exp: nowSec + 3600
     })).toString('base64url') + '.' + nonOwnerJwt.split('.')[2];
@@ -221,12 +223,12 @@ async function runAllTests() {
     assert.equal(resForged.status, 401);
     assert.equal((await resForged.json()).errorCode, 'INVALID_OIDC_SIGNATURE');
 
-    // 2G. Valid Owner Google OIDC login (bowenjdevon@gmail.com) -> 200 + binds sub + sets HttpOnly cookie
+    // 2G. Valid Owner Google OIDC login -> 200 + binds sub + sets HttpOnly cookie
     const validOwnerJwt = signTestJwt({
       iss: 'https://accounts.google.com',
-      aud: GOOGLE_OIDC_CLIENT_ID,
+      aud: TEST_CLIENT_ID,
       sub: 'google-sub-devon-bowen-verified',
-      email: PRIMARY_OWNER_EMAIL,
+      email: TEST_OWNER_EMAIL,
       email_verified: true,
       name: 'Devon Bowen',
       iat: nowSec - 10,
@@ -240,16 +242,16 @@ async function runAllTests() {
     assert.equal(resOwnerOk.status, 200);
     const ownerData = await resOwnerOk.json();
     assert.equal(ownerData.ownerVerified, true);
-    assert.equal(ownerData.email, PRIMARY_OWNER_EMAIL);
+    assert.equal(ownerData.email, TEST_OWNER_EMAIL);
     ownerCookie = `wai_owner_session=${ownerData.sessionToken}`;
     ownerCsrf = ownerData.csrfToken;
 
     // 2H. Mismatched sub for same email after sub binding -> 403 OWNER_SUB_MISMATCH
     const mismatchedSubJwt = signTestJwt({
       iss: 'https://accounts.google.com',
-      aud: GOOGLE_OIDC_CLIENT_ID,
+      aud: TEST_CLIENT_ID,
       sub: 'google-sub-different-subject-id',
-      email: PRIMARY_OWNER_EMAIL,
+      email: TEST_OWNER_EMAIL,
       email_verified: true,
       iat: nowSec - 10,
       exp: nowSec + 3600

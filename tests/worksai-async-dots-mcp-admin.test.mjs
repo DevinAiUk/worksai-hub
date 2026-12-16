@@ -11,7 +11,8 @@ import {
   handleWorksAiDotsRequest
 } from "../apps/worksai-dots/dist/worksai-dots-worker.mjs";
 
-const TEST_GOOGLE_CLIENT_ID = "21902121526-0nf4rmkli2es0kd0ene5brjtlfl7rj34.apps.googleusercontent.com";
+const TEST_GOOGLE_CLIENT_ID = "test-client.apps.googleusercontent.com";
+const TEST_OWNER_EMAIL = "owner@example.com";
 
 async function generateTestGoogleOidcPair() {
   const { publicKey, privateKey } = crypto.generateKeyPairSync("rsa", { modulusLength: 2048 });
@@ -57,7 +58,10 @@ describe("WorksAI Async IT Dots, Composio MCP, Signed Apple Silicon DMG, Invites
     assert.ok(hubHtml.includes("/api/downloads/macos-arm64"));
 
     const dotsStore = createWorksAiDotsStore({ supportsAtomicCas: true });
-    const dotsRes = await handleWorksAiDotsRequest(new Request("https://it.worksai.org/"), { WORKSAI_ENV: "production" }, dotsStore);
+    const dotsRes = await handleWorksAiDotsRequest(new Request("https://it.worksai.org/"), {
+      WORKSAI_ENV: "production",
+      BETTER_AUTH_SECRET: crypto.randomBytes(32).toString("hex")
+    }, dotsStore);
     assert.equal(dotsRes.status, 200);
     const dotsHtml = await dotsRes.text();
     const stageIdx = dotsHtml.indexOf("class=\"stage-container\"");
@@ -121,6 +125,8 @@ describe("WorksAI Async IT Dots, Composio MCP, Signed Apple Silicon DMG, Invites
       WORKSAI_ENV: "production",
       BETTER_AUTH_SECRET: "worksai-test-better-auth-secret-32-chars-minimum!!",
       JWT_SECRET: "worksai-test-better-auth-secret-32-chars-minimum!!",
+      GOOGLE_CLIENT_ID: TEST_GOOGLE_CLIENT_ID,
+      ALLOWED_OWNER_EMAILS: TEST_OWNER_EMAIL,
       TEST_GOOGLE_JWKS: jwks,
       WORKSAI_DATA_LAKE: r2,
       DATALAKE_BUCKET: r2
@@ -155,7 +161,7 @@ describe("WorksAI Async IT Dots, Composio MCP, Signed Apple Silicon DMG, Invites
     assert.equal(uninvitedRes.status, 403);
 
     // 3. Owner signs in via /api/admin/auth/google and issues a single-use invite via /api/mcp/governance
-    const ownerToken = mintIdToken({ email: "bowenjdevon@gmail.com", sub: "google-sub-owner-001", name: "Devon Bowen" });
+    const ownerToken = mintIdToken({ email: TEST_OWNER_EMAIL, sub: "google-sub-owner-001", name: "Devon Bowen" });
     const ownerLoginRes = await handleWorksAiRequest(
       new Request("https://worksai.org/api/admin/auth/google", {
         method: "POST",
@@ -317,6 +323,8 @@ describe("WorksAI Async IT Dots, Composio MCP, Signed Apple Silicon DMG, Invites
       WORKSAI_ENV: "production",
       BETTER_AUTH_SECRET: "worksai-test-better-auth-secret-32-chars-minimum!!",
       JWT_SECRET: "worksai-test-better-auth-secret-32-chars-minimum!!",
+      GOOGLE_CLIENT_ID: TEST_GOOGLE_CLIENT_ID,
+      ALLOWED_OWNER_EMAILS: TEST_OWNER_EMAIL,
       TEST_GOOGLE_JWKS: jwks,
       WORKSAI_DATA_LAKE: r2,
       COMPOSIO_MCP_FETCH: mockComposioFetch
@@ -324,7 +332,7 @@ describe("WorksAI Async IT Dots, Composio MCP, Signed Apple Silicon DMG, Invites
     const dotsStore = createWorksAiDotsStore({ supportsAtomicCas: true });
 
     // Sign in owner on it.worksai.org
-    const ownerJwt = mintIdToken({ email: "bowenjdevon@gmail.com", sub: "owner-sub-dots-1", name: "Devon Bowen" });
+    const ownerJwt = mintIdToken({ email: TEST_OWNER_EMAIL, sub: "owner-sub-dots-1", name: "Devon Bowen" });
     const adminLoginRes = await handleWorksAiDotsRequest(
       new Request("https://it.worksai.org/api/admin/auth/google", {
         method: "POST",

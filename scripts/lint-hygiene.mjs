@@ -1,3 +1,4 @@
+import { randomBytes } from "node:crypto";
 import fs from "node:fs";
 import workerHub from "../src/worker.mjs";
 import workerDots from "../apps/worksai-dots/dist/worksai-dots-worker.mjs";
@@ -50,8 +51,9 @@ const dotsUrls = [
   "https://it.worksai.org/admin"
 ];
 
+const dotsEnv = { WORKSAI_ENV: "production", BETTER_AUTH_SECRET: randomBytes(32).toString("hex") };
 for (const u of dotsUrls) {
-  const res = await workerDots.fetch(new Request(u), { WORKSAI_ENV: "production" });
+  const res = await workerDots.fetch(new Request(u), dotsEnv);
   const html = await res.text();
   const visible = extractVisibleText(html);
   const match = visible.match(FORBIDDEN_COPY);
